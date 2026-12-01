@@ -2,7 +2,8 @@
 
 A terminal client for YouTube: search, watch, browse channels, playlists
 and comments, keep a list of favourite channels and get notified of their
-new videos, all without a Google account. For Linux and Windows.
+new videos, all without a Google account. Twitch, SOOP and SoundCloud
+too, without an account either. For Linux and Windows.
 
 ![Search results, with the selected video and its thumbnail on the right](doc/screenshots/search.svg)
 
@@ -30,7 +31,9 @@ browsing.
   you want, and a desktop notification for each new video, even with vts
   closed.
 - **Twitch and SOOP too.** `b` goes to Twitch (in purple), then to SOOP
-  (in blue), or Alt+1, Alt+2, Alt+3 straight to YouTube, Twitch, SOOP: your favourite channels, those live first, played in mpv
+  (in blue), then SoundCloud, or Alt+1 to Alt+4 straight to YouTube,
+  Twitch, SOOP, SoundCloud: your favourite channels, those live first,
+  played in mpv
   without Twitch's ads (through Streamlink, which comes with vts), in the
   quality you choose, and recorded to a file if you want. Categories
   (StarCraft, 스타크래프트...) list everyone live in them, the most watched
@@ -39,6 +42,14 @@ browsing.
   SOOP its past broadcasts, highlights, Catch, all its videos and its
   posts, and `/` finds videos by their title. Resumed where you stopped,
   downloaded with `d`. No account either.
+- **SoundCloud** (in orange): artists, tracks, albums and playlists, found
+  with `/` or a link; an artist's page with its tracks, the most played
+  ones, albums, playlists, reposts and likes; the sound plays in mpv,
+  resumed, and downloads (`d`, or `D` for a whole album or artist). Your
+  favourite artists' new tracks are on SoundCloud's Home and come with
+  `vts check`, notified like YouTube's new videos. Tracks of labels that
+  SoundCloud streams encrypted can't play (marked "protected"); those of
+  SoundCloud Go+ play as its 30 s preview.
 - **Your library, on your computer.** History, Watch later and your own
   playlists, never sent anywhere.
 - **Thumbnails in the terminal,** as pictures where the terminal can show
@@ -62,6 +73,7 @@ age-restricted and members-only videos.
 | ![Home: the new videos of your favourite channels](doc/screenshots/home.svg) | ![A video page: description, chapters and what comes next](doc/screenshots/video.svg) |
 | ![Search suggestions as you type](doc/screenshots/suggestions.svg) | ![Settings: each one explained, changed in place](doc/screenshots/settings.svg) |
 | ![Twitch: your favourite channels, the live ones first](doc/screenshots/twitch.svg) | ![SOOP: a channel, live now, and its past broadcasts](doc/screenshots/soop.svg) |
+| ![SoundCloud: an artist, its tabs, its most played tracks](doc/screenshots/soundcloud.svg) | |
 
 In the app, `?` shows the keys. The main ones:
 
@@ -69,7 +81,7 @@ In the app, `?` shows the keys. The main ones:
 | ------------------- | ------------------------------------------------- |
 | `1` `2` `3` `4`     | Home, Favourites, Library, Settings               |
 | `b`                 | the next site: YouTube, Twitch, SOOP |
-| Alt+`1` `2` `3`     | YouTube, Twitch, SOOP                             |
+| Alt+`1` `2` `3` `4` | YouTube, Twitch, SOOP, SoundCloud                 |
 | `/`                 | search (recent searches, suggestions as you type, `F` for filters; Esc cancels); a link or an @handle opens what it names, a handle without its @ is found too |
 | Enter, Backspace    | open, back                                        |
 | `p` `P` `a`         | play, play from here on, sound only               |
@@ -153,7 +165,8 @@ Nothing to do by hand: vts keeps itself and what it uses up to date.
   information is described in a data file, and once a day the app (or
   `vts check`) fetches the latest one from this repository, checks it,
   and keeps it only if it is complete and newer. Twitch's and SOOP's
-  descriptions (`twitch.json`, `soop.json`) are kept up to date the
+  descriptions (`twitch.json`, `soop.json`, `soundcloud.json`) are kept
+  up to date the
   same way.
 - Once a day the app asks GitHub whether there is a newer vts. If there
   is, it is installed after you quit the app, in the background, and
@@ -229,7 +242,7 @@ sends nothing anywhere: no account, no telemetry.
 | Library: favourites, history, Watch later, playlists, recent searches, the list of downloads (SQLite) | `%LOCALAPPDATA%\vts\vts.db` (with `vts.db-wal` and `vts.db-shm`) |
 | The site you were on, for `start_site = last` | `%LOCALAPPDATA%\vts\last-site` |
 | vts updating itself: the newer version to install when you quit (`vts-pending`), the one installed (`vts-commit`), what happened, said at the next start (`self-update.json`) | `%LOCALAPPDATA%\vts` |
-| Cache, safe to delete: thumbnails (`thumbs`), the latest rules (`rules.json`) and descriptions of Twitch and SOOP (`twitch.json`, `soop.json`), YouTube's web client version (`client`), when updates last ran (`checked-*`), yt-dlp's version (`yt-dlp-version`), the app's log (`vts.log`), mpv's (`mpv.log`) and Streamlink's (`streamlink.log`) | `%LOCALAPPDATA%\vts\cache` |
+| Cache, safe to delete: thumbnails (`thumbs`), the latest rules (`rules.json`) and descriptions of Twitch, SOOP and SoundCloud (`twitch.json`, `soop.json`, `soundcloud.json`), SoundCloud's key (`soundcloud-key`), YouTube's web client version (`client`), when updates last ran (`checked-*`), yt-dlp's version (`yt-dlp-version`), the app's log (`vts.log`), mpv's (`mpv.log`) and Streamlink's (`streamlink.log`) | `%LOCALAPPDATA%\vts\cache` |
 | Downloads and recordings of live streams | your Downloads folder, or the `downloads` setting |
 | What `D` downloaded, to skip it next time (`downloads_skip`) | `%LOCALAPPDATA%\vts\downloaded.txt` |
 | The program | `%USERPROFILE%\.local\bin\vts.exe`, and its Python environment in pipx's folder (`py -m pipx environment` says where), Streamlink (for Twitch's and SOOP's live streams) inside it |

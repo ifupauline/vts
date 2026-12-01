@@ -25,6 +25,8 @@ THEMES = {
     "twitch": {256: (135, 183, 92), 8: ("MAGENTA", "MAGENTA", "MAGENTA")},
     # the blue of Korea's flag, lighter for the second lines
     "soop": {256: (33, 117, 25), 8: ("BLUE", "CYAN", "BLUE")},
+    # SoundCloud's orange
+    "soundcloud": {256: (208, 215, 166), 8: ("YELLOW", "YELLOW", "YELLOW")},
 }
 _theme = "youtube"
 _bg = -1

@@ -1,0 +1,624 @@
+{
+ "collection": [
+  {
+   "artwork_url": "https://i1.sndcdn.com/artworks-000085857162-xdxy5c-large.jpg",
+   "caption": null,
+   "commentable": true,
+   "comment_count": 1786,
+   "created_at": "2014-07-22T00:51:21Z",
+   "description": "Had a play around with this Seekae jam\r\n\r\nwww.facebook.com/flumemusic\r\nwww.flumemusic.com\r\n@seekae\r\nwww.facebook.com/seekaemusic\r\n\r\n\r\n\r\n",
+   "downloadable": true,
+   "download_count": 93758,
+   "duration": 303772,
+   "full_duration": 303780,
+   "embeddable_by": "all",
+   "genre": "freedownload",
+   "has_downloads_left": true,
+   "id": 159723640,
+   "kind": "track",
+   "label_name": "Future Classic",
+   "last_modified": "2022-05-14T07:18:56Z",
+   "license": "all-rights-reserved",
+   "likes_count": 192794,
+   "permalink": "seekae-test-recognise-flume-re-work",
+   "permalink_url": "https://soundcloud.com/flume/seekae-test-recognise-flume-re-work",
+   "playback_count": 11870389,
+   "public": true,
+   "publisher_metadata": {
+    "id": 159723640,
+    "urn": "soundcloud:tracks:159723640",
+    "artist": "Seekae",
+    "contains_music": true,
+    "isrc": "AUFF01400535"
+   },
+   "purchase_title": "Seekae",
+   "purchase_url": "http://www.facebook.com/seekaemusic",
+   "release_date": "2014-07-22T00:00:00Z",
+   "reposts_count": 23093,
+   "secret_token": null,
+   "sharing": "public",
+   "state": "finished",
+   "streamable": true,
+   "tag_list": "seekae flume",
+   "title": "Seekae - Test & Recognise (Flume Re-work)",
+   "uri": "https://api.soundcloud.com/tracks/soundcloud%3Atracks%3A159723640",
+   "urn": "soundcloud:tracks:159723640",
+   "user_id": 2976616,
+   "visuals": null,
+   "waveform_url": "https://wave.sndcdn.com/DWrL1lAN8BkP_m.json",
+   "display_date": "2014-07-22T00:51:21Z",
+   "media": {
+    "transcodings": [
+     {
+      "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:159723640/4785c29b-8549-4216-8aa7-dbad004a8156/stream/hls",
+      "preset": "aac_160k",
+      "duration": 303772,
+      "snipped": false,
+      "format": {
+       "protocol": "hls",
+       "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+      },
+      "quality": "sq",
+      "is_legacy_transcoding": false
+     },
+     {
+      "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:159723640/ff746c8c-c81a-4de1-b62f-93905c66fcd9/stream/hls",
+      "preset": "aac_96k",
+      "duration": 303772,
+      "snipped": false,
+      "format": {
+       "protocol": "hls",
+       "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+      },
+      "quality": "lq",
+      "is_legacy_transcoding": false
+     },
+     {
+      "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:159723640/645ca8d8-1400-4fb7-a2dc-cdccdc2b0bb7/stream/hls",
+      "preset": "abr_sq",
+      "duration": 303772,
+      "snipped": false,
+      "format": {
+       "protocol": "hls",
+       "mime_type": "audio/mpegurl"
+      },
+      "quality": "sq",
+      "is_legacy_transcoding": false
+     }
+    ]
+   },
+   "station_urn": "soundcloud:system-playlists:track-stations:159723640",
+   "station_permalink": "track-stations:159723640",
+   "track_authorization": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJnZW8iOiJVUyIsInN1YiI6IiIsInJpZCI6IjUyZDIxODA4LTZkNzQtNDc1Ny1iZjBiLWRmZmZjODFiMTY2ZiIsImlhdCI6MTc5NjE2NjQ3NH0.OlE7zzShZcUe_k1SgSO7CHouqJiFCcgqbsbK9FtKe4w",
+   "monetization_model": "BLACKBOX",
+   "policy": "MONETIZE",
+   "user": {
+    "avatar_url": "https://i1.sndcdn.com/avatars-sAZPcKyZpXJ0J0u5-JHfNSg-large.jpg",
+    "city": "Sydney",
+    "comments_count": 0,
+    "country_code": "AU",
+    "created_at": null,
+    "creator_subscriptions": [
+     {
+      "product": {
+       "id": "creator-pro-unlimited"
+      }
+     }
+    ],
+    "creator_subscription": {
+     "product": {
+      "id": "creator-pro-unlimited"
+     }
+    },
+    "description": "Management: flume@threesixzero.com",
+    "followers_count": 2229169,
+    "followings_count": 202,
+    "first_name": "",
+    "full_name": "",
+    "groups_count": 0,
+    "id": 2976616,
+    "kind": "user",
+    "last_modified": "2026-02-13T20:55:02Z",
+    "last_name": "",
+    "likes_count": 153,
+    "playlist_likes_count": 9,
+    "permalink": "flume",
+    "permalink_url": "https://soundcloud.com/flume",
+    "playlist_count": 46,
+    "reposts_count": null,
+    "track_count": 412,
+    "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A2976616",
+    "urn": "soundcloud:users:2976616",
+    "username": "Flume",
+    "verified": true,
+    "visuals": {
+     "urn": "soundcloud:users:2976616",
+     "enabled": true,
+     "visuals": [
+      {
+       "urn": "soundcloud:visuals:252511293",
+       "entry_time": 0,
+       "visual_url": "https://i1.sndcdn.com/visuals-000002976616-s7OpfC-original.jpg"
+      }
+     ],
+     "tracking": null
+    },
+    "badges": {
+     "pro": false,
+     "creator_mid_tier": false,
+     "pro_unlimited": true,
+     "verified": true
+    },
+    "station_urn": "soundcloud:system-playlists:artist-stations:2976616",
+    "station_permalink": "artist-stations:2976616",
+    "date_of_birth": null
+   }
+  },
+  {
+   "artwork_url": "https://i1.sndcdn.com/artworks-000143264206-mtz96c-large.jpg",
+   "caption": null,
+   "commentable": true,
+   "comment_count": 5159,
+   "created_at": "2016-01-15T19:17:20Z",
+   "description": "NEW MUSIC! 'Never Be Like You feat. Kai'. We were sending ideas back and forth online, then met up in NYC and this is what we did.\n\nOrder the Skin vinyl at http://flu.me\nWatch the \"Never Be Like You\" film clip: http://smarturl.it/FlumeVEVO\n\nStream Skin: http://smarturl.it/SkinStream\nSpotify: http://smarturl.it/SkinSpotify\n\nDownload Skin on iTunes: http://smarturl.it/SkiniTunes\nAmazon: http://smarturl.it/SkinAmazon\nGoogle Play: http://smarturl.it/SkinGooglePlay\nBeatport: http://smarturl.it/SkinBeatport\n\nFollow @Flume\nFacebook: https://www.facebook.com/flumemusic\nInstagram: https://www.instagram.com/flumemusic\nTwitter: https://twitter.com/flumemusic\nSpotify: http://smarturl.it/FlumeEssentialsSP\nSoundCloud: https://soundcloud.com/flume\nApple Music: http://smarturl.it/FlumeConnect\n\nFollow Kai\nFacebook: https://www.facebook.com/listentokaimusic\nInstagram: https://www.instagram.com/listentokai\nTwitter: https://twitter.com/listentokai\nSoundCloud: @listentokai\nWebsite: http://www.listentokai.com",
+   "downloadable": false,
+   "download_count": 0,
+   "duration": 235017,
+   "full_duration": 235019,
+   "embeddable_by": "all",
+   "genre": "SKIN",
+   "has_downloads_left": false,
+   "id": 242136202,
+   "kind": "track",
+   "label_name": "Future Classic",
+   "last_modified": "2022-07-04T09:53:09Z",
+   "license": "all-rights-reserved",
+   "likes_count": 1205312,
+   "permalink": "never-be-like-you-feat-kai",
+   "permalink_url": "https://soundcloud.com/flume/never-be-like-you-feat-kai",
+   "playback_count": 73680841,
+   "public": true,
+   "publisher_metadata": {
+    "id": 242136202,
+    "urn": "soundcloud:tracks:242136202"
+   },
+   "purchase_title": "Download 'Skin'",
+   "purchase_url": "http://smarturl.it/SkiniTunes",
+   "release_date": "2016-01-12T00:00:00Z",
+   "reposts_count": 152396,
+   "secret_token": null,
+   "sharing": "public",
+   "state": "finished",
+   "streamable": true,
+   "tag_list": "Electronic Flume Skin \"Future Classic\" Transgressive Mom+Pop NeverBeLikeYou",
+   "title": "Never Be Like You feat. Kai",
+   "uri": "https://api.soundcloud.com/tracks/soundcloud%3Atracks%3A242136202",
+   "urn": "soundcloud:tracks:242136202",
+   "user_id": 2976616,
+   "visuals": {
+    "urn": "soundcloud:tracks:242136202",
+    "enabled": true,
+    "visuals": [
+     {
+      "urn": "soundcloud:visuals:6076519",
+      "entry_time": 0,
+      "visual_url": "https://va.sndcdn.com/bg/soundcloud:sounds:242136202/FCL160A_SoundcloudVisualTrack1240x400_Resized.jpg"
+     }
+    ],
+    "tracking": null
+   },
+   "waveform_url": "https://wave.sndcdn.com/MbBdtPjFhZLX_m.json",
+   "display_date": "2016-01-15T19:58:21Z",
+   "media": {
+    "transcodings": [
+     {
+      "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:242136202/e7447802-9fd9-4077-9696-849572c54ac8/stream/hls",
+      "preset": "aac_160k",
+      "duration": 235017,
+      "snipped": false,
+      "format": {
+       "protocol": "hls",
+       "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+      },
+      "quality": "sq",
+      "is_legacy_transcoding": false
+     },
+     {
+      "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:242136202/445c3d94-78ff-485b-8fb5-77b0d6ac4f9d/stream/hls",
+      "preset": "aac_96k",
+      "duration": 235017,
+      "snipped": false,
+      "format": {
+       "protocol": "hls",
+       "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+      },
+      "quality": "lq",
+      "is_legacy_transcoding": false
+     },
+     {
+      "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:242136202/e1537bf3-3078-4f47-81db-c7e5e976bc3c/stream/hls",
+      "preset": "abr_sq",
+      "duration": 235017,
+      "snipped": false,
+      "format": {
+       "protocol": "hls",
+       "mime_type": "audio/mpegurl"
+      },
+      "quality": "sq",
+      "is_legacy_transcoding": false
+     }
+    ]
+   },
+   "station_urn": "soundcloud:system-playlists:track-stations:242136202",
+   "station_permalink": "track-stations:242136202",
+   "track_authorization": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJnZW8iOiJVUyIsInN1YiI6IiIsInJpZCI6ImQzMmM5NzI0LTFhMGQtNDk3OC1hYzg1LWRmY2Q0NmVjZDE2MyIsImlhdCI6MTc5NjE2NjQ3NH0.EihSka8Q9HIJw3XGLitA1jswrkHD7-5z2J7egZY0qBE",
+   "monetization_model": "BLACKBOX",
+   "policy": "MONETIZE",
+   "user": {
+    "avatar_url": "https://i1.sndcdn.com/avatars-sAZPcKyZpXJ0J0u5-JHfNSg-large.jpg",
+    "city": "Sydney",
+    "comments_count": 0,
+    "country_code": "AU",
+    "created_at": null,
+    "creator_subscriptions": [
+     {
+      "product": {
+       "id": "creator-pro-unlimited"
+      }
+     }
+    ],
+    "creator_subscription": {
+     "product": {
+      "id": "creator-pro-unlimited"
+     }
+    },
+    "description": "Management: flume@threesixzero.com",
+    "followers_count": 2229169,
+    "followings_count": 202,
+    "first_name": "",
+    "full_name": "",
+    "groups_count": 0,
+    "id": 2976616,
+    "kind": "user",
+    "last_modified": "2026-02-13T20:55:02Z",
+    "last_name": "",
+    "likes_count": 153,
+    "playlist_likes_count": 9,
+    "permalink": "flume",
+    "permalink_url": "https://soundcloud.com/flume",
+    "playlist_count": 46,
+    "reposts_count": null,
+    "track_count": 412,
+    "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A2976616",
+    "urn": "soundcloud:users:2976616",
+    "username": "Flume",
+    "verified": true,
+    "visuals": {
+     "urn": "soundcloud:users:2976616",
+     "enabled": true,
+     "visuals": [
+      {
+       "urn": "soundcloud:visuals:252511293",
+       "entry_time": 0,
+       "visual_url": "https://i1.sndcdn.com/visuals-000002976616-s7OpfC-original.jpg"
+      }
+     ],
+     "tracking": null
+    },
+    "badges": {
+     "pro": false,
+     "creator_mid_tier": false,
+     "pro_unlimited": true,
+     "verified": true
+    },
+    "station_urn": "soundcloud:system-playlists:artist-stations:2976616",
+    "station_permalink": "artist-stations:2976616",
+    "date_of_birth": null
+   }
+  },
+  {
+   "artwork_url": "https://i1.sndcdn.com/artworks-000050305011-e8ynd4-large.jpg",
+   "caption": null,
+   "commentable": true,
+   "comment_count": 14594,
+   "created_at": "2013-06-11T07:18:00Z",
+   "description": "My official remix for @Disclosuremusic \"You & Me\"\r\n\r\nGet this in VINYL: http://smarturl.it/SpaceCadetBundle\r\n\r\nDownload The Flume Deluxe Edition on iTunes here:\r\nhttp://smarturl.it/flume_deluxe\r\n\r\nhttp://www.facebook.com/flumemusic",
+   "downloadable": false,
+   "download_count": 0,
+   "duration": 282926,
+   "full_duration": 282931,
+   "embeddable_by": "all",
+   "genre": "OrchestralCrunkwave",
+   "has_downloads_left": false,
+   "id": 96379023,
+   "kind": "track",
+   "label_name": "",
+   "last_modified": "2022-06-30T05:14:46Z",
+   "license": "all-rights-reserved",
+   "likes_count": 1203000,
+   "permalink": "disclosure-you-me-flume-remix",
+   "permalink_url": "https://soundcloud.com/flume/disclosure-you-me-flume-remix",
+   "playback_count": 78274339,
+   "public": true,
+   "publisher_metadata": {
+    "id": 96379023,
+    "urn": "soundcloud:tracks:96379023",
+    "contains_music": true,
+    "isrc": "GBUM71305972"
+   },
+   "purchase_title": null,
+   "purchase_url": "http://smarturl.it/flume_deluxe",
+   "release_date": null,
+   "reposts_count": 184865,
+   "secret_token": null,
+   "sharing": "public",
+   "state": "finished",
+   "streamable": true,
+   "tag_list": "disclosure \"you & me\" flume remix \"you and me\"",
+   "title": "Disclosure - You & Me (Flume Remix)",
+   "uri": "https://api.soundcloud.com/tracks/soundcloud%3Atracks%3A96379023",
+   "urn": "soundcloud:tracks:96379023",
+   "user_id": 2976616,
+   "visuals": null,
+   "waveform_url": "https://wave.sndcdn.com/PEPEnVEvnxwb_m.json",
+   "display_date": "2013-06-11T07:18:00Z",
+   "media": {
+    "transcodings": [
+     {
+      "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:96379023/4ad65c7b-3962-4757-8778-27c79cfbc668/stream/hls",
+      "preset": "aac_160k",
+      "duration": 282926,
+      "snipped": false,
+      "format": {
+       "protocol": "hls",
+       "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+      },
+      "quality": "sq",
+      "is_legacy_transcoding": false
+     },
+     {
+      "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:96379023/8039e9a8-4230-4128-a5a3-c5b917965476/stream/hls",
+      "preset": "aac_96k",
+      "duration": 282926,
+      "snipped": false,
+      "format": {
+       "protocol": "hls",
+       "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+      },
+      "quality": "lq",
+      "is_legacy_transcoding": false
+     },
+     {
+      "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:96379023/7cd67ad1-077b-4588-ad8c-4c557a2a8bd2/stream/hls",
+      "preset": "abr_sq",
+      "duration": 282926,
+      "snipped": false,
+      "format": {
+       "protocol": "hls",
+       "mime_type": "audio/mpegurl"
+      },
+      "quality": "sq",
+      "is_legacy_transcoding": false
+     }
+    ]
+   },
+   "station_urn": "soundcloud:system-playlists:track-stations:96379023",
+   "station_permalink": "track-stations:96379023",
+   "track_authorization": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJnZW8iOiJVUyIsInN1YiI6IiIsInJpZCI6IjQ1MWRjMjFjLTY3NzMtNGQ0Yi04ZGVlLTRjYTcyNTllZmExZSIsImlhdCI6MTc5NjE2NjQ3NH0.sBken1vorkYVF2qaePdX0XIzN148kLJVungWq_wWAE8",
+   "monetization_model": "BLACKBOX",
+   "policy": "MONETIZE",
+   "user": {
+    "avatar_url": "https://i1.sndcdn.com/avatars-sAZPcKyZpXJ0J0u5-JHfNSg-large.jpg",
+    "city": "Sydney",
+    "comments_count": 0,
+    "country_code": "AU",
+    "created_at": null,
+    "creator_subscriptions": [
+     {
+      "product": {
+       "id": "creator-pro-unlimited"
+      }
+     }
+    ],
+    "creator_subscription": {
+     "product": {
+      "id": "creator-pro-unlimited"
+     }
+    },
+    "description": "Management: flume@threesixzero.com",
+    "followers_count": 2229169,
+    "followings_count": 202,
+    "first_name": "",
+    "full_name": "",
+    "groups_count": 0,
+    "id": 2976616,
+    "kind": "user",
+    "last_modified": "2026-02-13T20:55:02Z",
+    "last_name": "",
+    "likes_count": 153,
+    "playlist_likes_count": 9,
+    "permalink": "flume",
+    "permalink_url": "https://soundcloud.com/flume",
+    "playlist_count": 46,
+    "reposts_count": null,
+    "track_count": 412,
+    "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A2976616",
+    "urn": "soundcloud:users:2976616",
+    "username": "Flume",
+    "verified": true,
+    "visuals": {
+     "urn": "soundcloud:users:2976616",
+     "enabled": true,
+     "visuals": [
+      {
+       "urn": "soundcloud:visuals:252511293",
+       "entry_time": 0,
+       "visual_url": "https://i1.sndcdn.com/visuals-000002976616-s7OpfC-original.jpg"
+      }
+     ],
+     "tracking": null
+    },
+    "badges": {
+     "pro": false,
+     "creator_mid_tier": false,
+     "pro_unlimited": true,
+     "verified": true
+    },
+    "station_urn": "soundcloud:system-playlists:artist-stations:2976616",
+    "station_permalink": "artist-stations:2976616",
+    "date_of_birth": null
+   }
+  },
+  {
+   "artwork_url": "https://i1.sndcdn.com/artworks-000077403039-k956ck-large.jpg",
+   "caption": null,
+   "commentable": true,
+   "comment_count": 12074,
+   "created_at": "2014-04-23T22:10:20Z",
+   "description": "Official audio for the Flume Remix of Lorde 'Tennis Court'\r\n\r\nGet the Flume: Deluxe Edition now\r\niTunes: http://smarturl.it/flume_deluxe\r\nVinyl: www.flumemusic.com/deluxe2lp\r\n\r\nGet Lorde 'Pure Heroine': http://smarturl.it/PureHeroineExtended\r\n\r\nLive visuals by Toby & Pete\r\nwww.tobyandpete.com\r\n\r\n@flume\r\nwww.facebook.com/flumemusic\r\nwww.flumemusic.com\r\n@lordemusic\r\nwww.facebook.com/lordemusic\r\nwww.lorde.co.nz",
+   "downloadable": false,
+   "download_count": 0,
+   "duration": 364062,
+   "full_duration": 364076,
+   "embeddable_by": "all",
+   "genre": "FLUME X LORDE",
+   "has_downloads_left": false,
+   "id": 146159376,
+   "kind": "track",
+   "label_name": "",
+   "last_modified": "2022-07-12T13:55:47Z",
+   "license": "all-rights-reserved",
+   "likes_count": 983485,
+   "permalink": "lorde-tennis-court-flume-remix",
+   "permalink_url": "https://soundcloud.com/flume/lorde-tennis-court-flume-remix",
+   "playback_count": 63595597,
+   "public": true,
+   "publisher_metadata": null,
+   "purchase_title": null,
+   "purchase_url": null,
+   "release_date": null,
+   "reposts_count": 167339,
+   "secret_token": null,
+   "sharing": "public",
+   "state": "finished",
+   "streamable": true,
+   "tag_list": "BIG",
+   "title": "Lorde - Tennis Court (Flume Remix)",
+   "uri": "https://api.soundcloud.com/tracks/soundcloud%3Atracks%3A146159376",
+   "urn": "soundcloud:tracks:146159376",
+   "user_id": 2976616,
+   "visuals": null,
+   "waveform_url": "https://wave.sndcdn.com/aoy5TDkPDTwE_m.json",
+   "display_date": "2014-04-23T22:10:20Z",
+   "media": {
+    "transcodings": [
+     {
+      "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:146159376/be21c37d-6d19-48d0-b421-0180d78632ae/stream/hls",
+      "preset": "aac_160k",
+      "duration": 364062,
+      "snipped": false,
+      "format": {
+       "protocol": "hls",
+       "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+      },
+      "quality": "sq",
+      "is_legacy_transcoding": false
+     },
+     {
+      "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:146159376/f057a6ef-2aef-4827-80b1-a6b9f2daf582/stream/hls",
+      "preset": "aac_96k",
+      "duration": 364062,
+      "snipped": false,
+      "format": {
+       "protocol": "hls",
+       "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+      },
+      "quality": "lq",
+      "is_legacy_transcoding": false
+     },
+     {
+      "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:146159376/cd8aa55c-f9fc-43d5-b5b5-e47b0f5e6cc9/stream/hls",
+      "preset": "abr_sq",
+      "duration": 364062,
+      "snipped": false,
+      "format": {
+       "protocol": "hls",
+       "mime_type": "audio/mpegurl"
+      },
+      "quality": "sq",
+      "is_legacy_transcoding": false
+     }
+    ]
+   },
+   "station_urn": "soundcloud:system-playlists:track-stations:146159376",
+   "station_permalink": "track-stations:146159376",
+   "track_authorization": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJnZW8iOiJVUyIsInN1YiI6IiIsInJpZCI6ImFkZWVkM2E0LWI2NTktNDBkZC1iMjhiLTU3NTk5MGQ0MzZjOSIsImlhdCI6MTc5NjE2NjQ3NH0.q-JIRJypajQJPNFFJeIeuitFTY2cMzYfufz06Ugvzzs",
+   "monetization_model": "BLACKBOX",
+   "policy": "MONETIZE",
+   "user": {
+    "avatar_url": "https://i1.sndcdn.com/avatars-sAZPcKyZpXJ0J0u5-JHfNSg-large.jpg",
+    "city": "Sydney",
+    "comments_count": 0,
+    "country_code": "AU",
+    "created_at": null,
+    "creator_subscriptions": [
+     {
+      "product": {
+       "id": "creator-pro-unlimited"
+      }
+     }
+    ],
+    "creator_subscription": {
+     "product": {
+      "id": "creator-pro-unlimited"
+     }
+    },
+    "description": "Management: flume@threesixzero.com",
+    "followers_count": 2229169,
+    "followings_count": 202,
+    "first_name": "",
+    "full_name": "",
+    "groups_count": 0,
+    "id": 2976616,
+    "kind": "user",
+    "last_modified": "2026-02-13T20:55:02Z",
+    "last_name": "",
+    "likes_count": 153,
+    "playlist_likes_count": 9,
+    "permalink": "flume",
+    "permalink_url": "https://soundcloud.com/flume",
+    "playlist_count": 46,
+    "reposts_count": null,
+    "track_count": 412,
+    "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A2976616",
+    "urn": "soundcloud:users:2976616",
+    "username": "Flume",
+    "verified": true,
+    "visuals": {
+     "urn": "soundcloud:users:2976616",
+     "enabled": true,
+     "visuals": [
+      {
+       "urn": "soundcloud:visuals:252511293",
+       "entry_time": 0,
+       "visual_url": "https://i1.sndcdn.com/visuals-000002976616-s7OpfC-original.jpg"
+      }
+     ],
+     "tracking": null
+    },
+    "badges": {
+     "pro": false,
+     "creator_mid_tier": false,
+     "pro_unlimited": true,
+     "verified": true
+    },
+    "station_urn": "soundcloud:system-playlists:artist-stations:2976616",
+    "station_permalink": "artist-stations:2976616",
+    "date_of_birth": null
+   }
+  }
+ ],
+ "total_results": 40882,
+ "next_href": null,
+ "query_urn": "soundcloud:search:a27767268519417baf1b1c1aa05cbdec"
+}

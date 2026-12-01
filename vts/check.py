@@ -5,6 +5,9 @@ at a time), each entry not seen before is new. The first time a channel
 is checked, what its feed holds is only noted, so adding a favourite
 doesn't bring fifteen notifications.
 
+SoundCloud's favourite artists the same way: their newest tracks, each
+not seen before new.
+
 And who is live now among the favourites of YouTube, Twitch and SOOP
 (vts check by hand: not for the timer).
 """
@@ -12,6 +15,7 @@ And who is live now among the favourites of YouTube, Twitch and SOOP
 from concurrent.futures import ThreadPoolExecutor
 
 from vts import feed, log, notify, sites
+from vts.library import LibError
 from vts.rules import Page
 from vts.youtube import AGAIN, YouTubeError
 
@@ -46,11 +50,52 @@ def _take_feed(lib, fav, data, c):
         c.fresh.add(it)
 
 
+def _take_items(lib, fav, items, c):
+    """what a site gave for the favourite @fav: as a feed's entries"""
+    first = not lib.seen_any(fav.id)
+    c.first += first
+    for it in items:
+        it.f["channel_id"] = fav.id
+        it.f.setdefault("channel", fav.name)
+        try:
+            fresh = lib.seen_add(it)
+        except LibError:
+            continue
+        if fresh and not first:
+            c.fresh.add(it)
+
+
+def run_soundcloud(lib, c=None):
+    """the newest tracks of the favourite artists of SoundCloud; LibError"""
+    c = c or Check()
+    favs = lib.favs("soundcloud")
+    if not favs:
+        return c
+    c.channels += len(favs)
+    site = sites.get("soundcloud")
+
+    def newest(f):
+        try:
+            return site.newest(f.id)
+        except sites.SiteError as e:
+            return e
+    with ThreadPoolExecutor(PARALLEL) as pool:
+        got = list(pool.map(newest, favs))
+    for f, r in zip(favs, got):
+        if isinstance(r, sites.SiteError):
+            log.warn(f"{f.name}: its tracks can't be read ({r})")
+            c.failed += 1
+            continue
+        _take_items(lib, f, r, c)
+    return c
+
+
 def run(yt, lib):
-    """check every favourite; LibError"""
+    """check every favourite, of YouTube and SoundCloud; LibError"""
     c = Check()
+    run_soundcloud(lib, c)
     favs = lib.favs()
-    c.channels = len(favs)
+    c.channels += len(favs)
     if not favs:
         return c
     # without Shorts when they don't count: a feed of its own
@@ -136,9 +181,7 @@ def live(yt, lib):
             lv.found["youtube"] += r[:LIVE_PER_CHANNEL]
             if len(r) > LIVE_PER_CHANNEL:
                 lv.more[f.id] = len(r) - LIVE_PER_CHANNEL
-    for key in sites.SITES:
-        if key == "youtube":
-            continue
+    for key in sites.LIVE_SITES:
         favs = lib.favs(site=key)
         if not favs:
             continue

@@ -37,7 +37,8 @@ def home(tmp_path, monkeypatch, youtube):
     monkeypatch.delenv("FAKE_PIP_FAIL", raising=False)
     os.makedirs(selfupdate.platform.data_dir(), exist_ok=True)
     yield tmp_path
-    for name in ("/twitch.json", "/soop.json", "/latest-commit"):
+    for name in ("/twitch.json", "/soop.json", "/soundcloud.json",
+                 "/latest-commit"):
         post(youtube.url + name, b"")
     sites.forget("twitch")
     sites.forget("soop")

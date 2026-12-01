@@ -658,6 +658,13 @@ class Whole:
 
 def whole_url(it, tab=None):
     """the address of a YouTube playlist, or of a channel's tab"""
+    if sites.site_of(it["id"]) == "soundcloud":
+        # a playlist, or all of an artist's tracks, by their number
+        if it.kind == "playlist" and sites.valid_playlist_id(it["id"]) or \
+                it.kind == "channel" and tab in (None, "tracks") and \
+                sites.valid_channel_id(it["id"]):
+            return sites.page_url(it["id"])
+        raise ValueError("not a playlist or an artist")
     if it.kind == "playlist" and valid_playlist_id(it["id"]):
         return f"https://www.youtube.com/playlist?list={it['id']}"
     if it.kind == "channel" and valid_channel_id(it["id"]) and tab in (

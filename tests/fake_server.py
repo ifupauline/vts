@@ -55,6 +55,9 @@ thumbs = []
 rules = [None]
 rules_asked = [0]
 latest = [None]
+# SoundCloud's key in the page of the tests, and the keys asked with
+SOUNDCLOUD_KEY = "TestKeyTestKeyTestKeyTestKey0123"
+sc_keys = []
 site_files = {}
 
 
@@ -155,6 +158,30 @@ class Handler(BaseHTTPRequestHandler):
                 self.send(403, "")
             else:
                 self.send(404, "{}")
+        elif fixtures and url.path.startswith("/soundcloud/"):
+            # SoundCloud's answers: by the address asked, its key left out;
+            # the API wants the key of the page (tests/fixtures/youtube/
+            # soundcloud-m.html), as SoundCloud does
+            asked = self.path[len("/soundcloud/"):]
+            host, _, rest = asked.partition("/")
+            q = urllib.parse.parse_qsl(url.query, keep_blank_values=True)
+            key = dict(q).get("client_id")
+            plain = urllib.parse.urlencode(
+                [(k, v) for k, v in q if k != "client_id"])
+            path = f"{host}{url.path[len('/soundcloud/') + len(host):]}" \
+                + (f"?{plain}" if plain else "")
+            e = fixture_for("soundcloud", json.dumps({"path": path}))
+            with lock:
+                sc_keys.append(key)
+            if host.startswith("api") and key != SOUNDCLOUD_KEY:
+                self.send(401, '{"error": "unauthorized"}')
+            elif e:
+                ctype = "text/html" if e["file"].endswith(".html") \
+                    else "application/json"
+                self.send(200, read_fixture(e["file"]),
+                          [("Content-Type", ctype)])
+            else:
+                self.send(404, "{}")
         elif fixtures and url.path == "/" and self.command == "GET":
             self.send(200, read_fixture("home.html"),
                       [("Content-Type", "text/html")])
@@ -215,7 +242,7 @@ class Handler(BaseHTTPRequestHandler):
                     self.send(200, latest[0])
                 else:
                     self.send(404, "{}")
-        elif url.path in ("/twitch.json", "/soop.json"):
+        elif url.path in ("/twitch.json", "/soop.json", "/soundcloud.json"):
             # newer descriptions of Twitch and SOOP in "the repository"
             with lock:
                 if self.command == "POST":

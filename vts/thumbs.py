@@ -12,7 +12,6 @@ installed (they look better), from Pillow's own half blocks otherwise.
 """
 
 import base64
-import concurrent.futures
 import io
 import os
 import subprocess
@@ -334,7 +333,6 @@ class Thumbs:
         except OSError as e:
             raise Unavailable(f"{self.dir}: {e.strerror}") from None
         platform.prune_dir(self.dir, KEEP_DAYS * 86400)
-        self._pool = concurrent.futures.ThreadPoolExecutor(MAX_DOWNLOADS)
         self._lock = threading.Lock()
         self._pending = {}
         self._done = []
@@ -344,7 +342,9 @@ class Thumbs:
         self._order = []
 
     def close(self):
-        self._pool.shutdown(wait=False, cancel_futures=True)
+        # the downloads under way: daemon threads, left to the exit (a
+        # pool's threads would hold vts open until they end)
+        pass
 
     def busy(self):
         return bool(self._pending)
@@ -416,8 +416,10 @@ class Thumbs:
             data = platform.read_file(path, MAX_FILE, binary=True)
         except FileNotFoundError:
             if len(self._pending) < MAX_DOWNLOADS:
-                self._pending[ident] = self._pool.submit(self._download,
-                                                         ident)
+                t = threading.Thread(target=self._download, args=(ident,),
+                                     daemon=True)
+                self._pending[ident] = t
+                t.start()
             return None
         except (OSError, ValueError):
             self._failed.add(ident)

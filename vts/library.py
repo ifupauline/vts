@@ -16,7 +16,7 @@ import xml.parsers.expat
 
 from vts import platform
 from vts import sites
-from vts.rules import (KINDS, Item, Page, valid_channel_id, valid_video_id)
+from vts.rules import (KINDS, Item, Page, valid_channel_id)
 from vts.text import clean
 
 VERSION = 2  # of the database layout
@@ -415,7 +415,7 @@ class Library:
 
     def seen_add(self, it):
         """note the feed entry @it as seen: whether it is new"""
-        if not valid_video_id(it["id"]) or not valid_channel_id(
+        if not sites.valid_video_id(it["id"]) or not sites.valid_channel_id(
                 it["channel_id"]):
             raise LibError("not a video of a channel", INVALID)
         return self._run(
@@ -429,16 +429,18 @@ class Library:
         return self._run("SELECT 1 FROM seen WHERE channel_id = ? LIMIT 1",
                          (channel_id,)).fetchone() is not None
 
-    def seen_recent(self, limit=0):
-        """the latest uploads of the favourites, newest first: Home"""
+    def seen_recent(self, limit=0, site="youtube"):
+        """the latest uploads of the favourites of @site, newest first:
+        Home"""
         page = Page()
+        where, args = sites.sql_filter(site, "s.channel_id")
         for vid, kind, title, name, cid, published in self._run(
                 "SELECT s.video_id, s.kind, s.title, f.name, s.channel_id,"
                 " s.published FROM seen s JOIN favorites f"
                 " ON f.channel_id = s.channel_id"
-                " WHERE f.shorts OR s.kind != 'short'"
+                f" WHERE (f.shorts OR s.kind != 'short') AND {where}"
                 " ORDER BY s.published DESC LIMIT ?",
-                (limit if limit > 0 else -1,)):
+                args + (limit if limit > 0 else -1,)):
             page.add(Item(kind if kind in KINDS else "video", id=vid,
                           title=title, channel=name, channel_id=cid,
                           date=published))

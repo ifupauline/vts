@@ -95,7 +95,8 @@ def test_settings_screen(app):
 
 def test_sites(app):
     t = app()
-    assert " vts  YouTube  Twitch  SOOP  › Home" in t.line(0), t.line(0)
+    assert " vts  YouTube  Twitch  SOOP  SoundCloud  › Home" in t.line(0), \
+        t.line(0)
     bar = t.screen.buffer[0]
     youtube_bg = bar[7].bg
     # YouTube stands out (reversed), the others don't
@@ -109,9 +110,14 @@ def test_sites(app):
     twitch_bg = bar[0].bg
     assert bar[16].reverse and twitch_bg != youtube_bg, (bar[0], youtube_bg)
     assert t.keys("b", "No SOOP favourites yet."), t.text()
-    assert t.screen.buffer[0][0].bg not in (youtube_bg, twitch_bg)
+    soop_bg = t.screen.buffer[0][0].bg
+    assert soop_bg not in (youtube_bg, twitch_bg)
+    # SoundCloud, in orange, then YouTube again
+    assert t.keys("b", "No SoundCloud artists yet."), t.text()
+    assert t.screen.buffer[0][0].bg not in (youtube_bg, twitch_bg, soop_bg)
     t.keys("b", None, 0.3)
-    assert t.wait(lambda: "YouTube  Twitch  SOOP  › Library" in t.line(0)), \
+    assert t.wait(lambda: "YouTube  Twitch  SOOP  SoundCloud  › Library"
+                  in t.line(0)), \
         t.line(0)
     assert t.screen.buffer[0][0].bg == youtube_bg
 
@@ -123,7 +129,8 @@ def test_alt_digits(app):
     assert t.keys("\x1b3", "No SOOP favourites yet."), t.text()
     assert t.keys("\x1b2", "No Twitch favourites yet."), t.text()
     t.keys("\x1b1", None, 0.3)
-    assert t.wait(lambda: "YouTube  Twitch  SOOP  › Library" in t.line(0)), \
+    assert t.wait(lambda: "YouTube  Twitch  SOOP  SoundCloud  › Library"
+                  in t.line(0)), \
         t.line(0)
     # Esc alone still goes back
     t.keys("2", "Favourites")
@@ -417,6 +424,61 @@ def test_site_channel_tabs(app):
     t.keys("김지성\r", None, 0.3)
     assert t.wait(lambda: "Found for 김지성" in t.text() and "김지성" in
                   t.text()), t.text()
+
+
+def test_soundcloud(app):
+    t = app()
+    # Alt+4: SoundCloud, in orange, its Home empty
+    t.keys("\x1b4", "No SoundCloud artists yet.")
+    assert "SoundCloud" in t.line(0), t.line(0)
+    # / finds artists, tracks, playlists and albums
+    t.keys("/", "Find a SoundCloud artist")
+    assert t.keys("flume\r", "Find: flume"), t.text()
+    assert t.wait(lambda: "Artists" in t.text() and "Tracks" in t.text()
+                  and "followers" in t.text()), t.text()
+    # its page: its tabs, its tracks; f keeps it
+    t.keys("\r", None, 0.3)
+    assert t.wait(lambda: "Tracks  Popular  Albums  Playlists  Reposts  "
+                  "Likes" in t.text() and "Tracks" in t.text(), 10), t.text()
+    assert "Not live" not in t.text()
+    assert t.keys("f", "Flume is a favourite"), t.text()
+    # a track of a label: protected, said, not played
+    t.keys("j", None, 0.2)
+    t.keys("p", "protected"), t.text()
+    assert not mpv_runs(app.log)
+    # Popular: p plays one, the sound only, through yt-dlp
+    t.keys("\t", None, 0.5)
+    assert t.wait(lambda: "Popular (" in t.text() or "Never Be Like You"
+                  in t.text()), t.text()
+    t.keys("gp", "Playing")
+    assert t.wait(lambda: mpv_runs(app.log)), t.text()
+    run = mpv_runs(app.log)[-1]
+    assert any(a.startswith("https://api.soundcloud.com/tracks/")
+               for a in run), run
+    t.keys("x", "Stopped")
+    # Albums: Enter opens one, all its tracks
+    t.keys("\t", None, 0.5)
+    assert t.wait(lambda: "Albums (" in t.text() or "DUMB" in t.text()), \
+        t.text()
+    t.keys("g", None, 0.2)
+    for _ in range(5):
+        if "▌DUMB" in t.text().replace(" ", "") or "▌ DUMB" in t.text():
+            break
+        t.keys("j", None, 0.2)
+    t.keys("\r", None, 0.5)
+    assert t.wait(lambda: "album · Flume · 10 tracks" in t.text(), 10), \
+        t.text()
+    # its tracks: protected, so said and not played, nor downloaded
+    t.keys("\r", "only SoundCloud's own player")
+    t.keys("d", "only SoundCloud's own player")
+    # d on a track of Popular: the sound, as SoundCloud has it or not
+    t.keys("\x7f", None, 0.5)
+    t.keys("[g", None, 0.5)
+    t.keys("d", "As SoundCloud has it")
+    t.keys("\x1b", None, 0.3)
+    # Home: the newest tracks of the artists kept
+    t.keys("1", None, 0.5)
+    assert t.wait(lambda: "New from your artists" in t.text(), 10), t.text()
 
 
 def mpv_runs(log):

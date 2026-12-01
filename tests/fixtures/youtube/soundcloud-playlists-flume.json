@@ -1,0 +1,1478 @@
+{
+ "collection": [
+  {
+   "artwork_url": null,
+   "created_at": "2025-07-31T17:19:38Z",
+   "description": null,
+   "duration": 615131,
+   "embeddable_by": "all",
+   "genre": "",
+   "id": 2059315872,
+   "kind": "playlist",
+   "label_name": null,
+   "last_modified": "2025-08-20T23:20:20Z",
+   "license": "all-rights-reserved",
+   "likes_count": 117,
+   "managed_by_feeds": false,
+   "permalink": "emma-louise-flume-dumb",
+   "permalink_url": "https://soundcloud.com/flume/sets/emma-louise-flume-dumb",
+   "public": true,
+   "purchase_title": null,
+   "purchase_url": null,
+   "release_date": null,
+   "reposts_count": 7,
+   "secret_token": null,
+   "sharing": "public",
+   "tag_list": "",
+   "title": "Emma Louise & Flume - DUMB",
+   "uri": "https://api.soundcloud.com/playlists/soundcloud%3Aplaylists%3A2059315872",
+   "user_id": 2976616,
+   "set_type": "",
+   "is_album": false,
+   "published_at": "2025-07-31T17:19:38Z",
+   "display_date": "2025-07-31T17:19:38Z",
+   "user": {
+    "avatar_url": "https://i1.sndcdn.com/avatars-sAZPcKyZpXJ0J0u5-JHfNSg-large.jpg",
+    "first_name": "",
+    "followers_count": 2229169,
+    "full_name": "",
+    "id": 2976616,
+    "kind": "user",
+    "last_modified": "2026-02-13T20:55:02Z",
+    "last_name": "",
+    "permalink": "flume",
+    "permalink_url": "https://soundcloud.com/flume",
+    "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A2976616",
+    "urn": "soundcloud:users:2976616",
+    "username": "Flume",
+    "verified": true,
+    "city": "Sydney",
+    "country_code": "AU",
+    "badges": {
+     "pro": false,
+     "creator_mid_tier": false,
+     "pro_unlimited": true,
+     "verified": true
+    },
+    "station_urn": "soundcloud:system-playlists:artist-stations:2976616",
+    "station_permalink": "artist-stations:2976616"
+   },
+   "tracks": [
+    {
+     "artwork_url": "https://i1.sndcdn.com/artworks-MO3aabwNOUkR-0-large.jpg",
+     "caption": null,
+     "commentable": true,
+     "comment_count": 56,
+     "created_at": "2025-06-26T12:58:44Z",
+     "description": null,
+     "downloadable": false,
+     "download_count": 0,
+     "duration": 190266,
+     "full_duration": 190250,
+     "embeddable_by": "all",
+     "genre": "Electronic",
+     "has_downloads_left": false,
+     "id": 2119858671,
+     "kind": "track",
+     "label_name": "Flume",
+     "last_modified": "2025-09-13T03:29:11Z",
+     "license": "all-rights-reserved",
+     "likes_count": 3216,
+     "permalink": "shine-glow-glisten",
+     "permalink_url": "https://soundcloud.com/flume/shine-glow-glisten",
+     "playback_count": 95959,
+     "public": true,
+     "publisher_metadata": {
+      "id": 2119858671,
+      "urn": "soundcloud:tracks:2119858671",
+      "artist": "Emma Louise, Flume",
+      "album_title": "Shine, Glow, Glisten",
+      "contains_music": true,
+      "upc_or_ean": "5034644856605",
+      "isrc": "US38Y2548241",
+      "explicit": false,
+      "p_line": "2025 Flume",
+      "p_line_for_display": "℗ 2025 Flume",
+      "c_line": "2025 Flume",
+      "c_line_for_display": "© 2025 Flume",
+      "writer_composer": "Harley Streten, Emma Louise Lobb",
+      "release_title": "Shine, Glow, Glisten"
+     },
+     "purchase_title": null,
+     "purchase_url": null,
+     "release_date": "2025-07-30T00:00:00Z",
+     "reposts_count": 149,
+     "secret_token": null,
+     "sharing": "public",
+     "state": "finished",
+     "streamable": true,
+     "tag_list": "",
+     "title": "Shine, Glow, Glisten",
+     "uri": "https://api.soundcloud.com/tracks/soundcloud%3Atracks%3A2119858671",
+     "urn": "soundcloud:tracks:2119858671",
+     "user_id": 2976616,
+     "visuals": null,
+     "waveform_url": "https://wave.sndcdn.com/EP9LLWh4JzV8_m.json",
+     "display_date": "2025-07-30T00:00:00Z",
+     "media": {
+      "transcodings": [
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:2119858671/36c3025d-70b6-476e-bc7c-832174ac9a42/stream/cbc-encrypted-hls",
+        "preset": "aac_160k",
+        "duration": 190266,
+        "snipped": false,
+        "format": {
+         "protocol": "cbc-encrypted-hls",
+         "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+        },
+        "quality": "sq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:2119858671/36c3025d-70b6-476e-bc7c-832174ac9a42/stream/ctr-encrypted-hls",
+        "preset": "aac_160k",
+        "duration": 190266,
+        "snipped": false,
+        "format": {
+         "protocol": "ctr-encrypted-hls",
+         "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+        },
+        "quality": "sq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:2119858671/fb882a08-79c9-4ae0-8970-a8cbd4122449/stream/cbc-encrypted-hls",
+        "preset": "aac_96k",
+        "duration": 190266,
+        "snipped": false,
+        "format": {
+         "protocol": "cbc-encrypted-hls",
+         "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+        },
+        "quality": "lq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:2119858671/fb882a08-79c9-4ae0-8970-a8cbd4122449/stream/ctr-encrypted-hls",
+        "preset": "aac_96k",
+        "duration": 190266,
+        "snipped": false,
+        "format": {
+         "protocol": "ctr-encrypted-hls",
+         "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+        },
+        "quality": "lq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:2119858671/8f28156e-d37c-4207-a832-bdf3e8b7e863/stream/cbc-encrypted-hls",
+        "preset": "abr_sq",
+        "duration": 190266,
+        "snipped": false,
+        "format": {
+         "protocol": "cbc-encrypted-hls",
+         "mime_type": "audio/mpegurl"
+        },
+        "quality": "sq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:2119858671/8f28156e-d37c-4207-a832-bdf3e8b7e863/stream/ctr-encrypted-hls",
+        "preset": "abr_sq",
+        "duration": 190266,
+        "snipped": false,
+        "format": {
+         "protocol": "ctr-encrypted-hls",
+         "mime_type": "audio/mpegurl"
+        },
+        "quality": "sq",
+        "is_legacy_transcoding": false
+       }
+      ]
+     },
+     "station_urn": "soundcloud:system-playlists:track-stations:2119858671",
+     "station_permalink": "track-stations:2119858671",
+     "track_authorization": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJnZW8iOiJVUyIsInN1YiI6IiIsInJpZCI6ImE5NzMyMjVhLWUyMDUtNDY4NC05MGIxLTFiNzE5ZGI1MzFjYSIsImlhdCI6MTc5NjE2NjQ3Nn0.3lB5Hd469QmQpur3ctPgzjrVtirIwlwhIi1-Jq-BxAs",
+     "monetization_model": "AD_SUPPORTED",
+     "policy": "MONETIZE",
+     "user": {
+      "avatar_url": "https://i1.sndcdn.com/avatars-sAZPcKyZpXJ0J0u5-JHfNSg-large.jpg",
+      "first_name": "",
+      "followers_count": 2229169,
+      "full_name": "",
+      "id": 2976616,
+      "kind": "user",
+      "last_modified": "2026-02-13T20:55:02Z",
+      "last_name": "",
+      "permalink": "flume",
+      "permalink_url": "https://soundcloud.com/flume",
+      "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A2976616",
+      "urn": "soundcloud:users:2976616",
+      "username": "Flume",
+      "verified": true,
+      "city": "Sydney",
+      "country_code": "AU",
+      "badges": {
+       "pro": false,
+       "creator_mid_tier": false,
+       "pro_unlimited": true,
+       "verified": true
+      },
+      "station_urn": "soundcloud:system-playlists:artist-stations:2976616",
+      "station_permalink": "artist-stations:2976616"
+     }
+    },
+    {
+     "artwork_url": "https://i1.sndcdn.com/artworks-lwua8jfF0wu0-0-large.jpg",
+     "caption": null,
+     "commentable": true,
+     "comment_count": 90,
+     "created_at": "2025-06-26T13:00:47Z",
+     "description": null,
+     "downloadable": false,
+     "download_count": 0,
+     "duration": 254343,
+     "full_duration": 254328,
+     "embeddable_by": "all",
+     "genre": "Electronic",
+     "has_downloads_left": false,
+     "id": 2119862316,
+     "kind": "track",
+     "label_name": "Flume",
+     "last_modified": "2025-09-13T03:31:00Z",
+     "license": "all-rights-reserved",
+     "likes_count": 3934,
+     "permalink": "easy-goodbye",
+     "permalink_url": "https://soundcloud.com/flume/easy-goodbye",
+     "playback_count": 104217,
+     "public": true,
+     "publisher_metadata": {
+      "id": 2119862316,
+      "urn": "soundcloud:tracks:2119862316",
+      "artist": "Emma Louise, Flume",
+      "album_title": "Easy Goodbye",
+      "contains_music": true,
+      "upc_or_ean": "5034644783178",
+      "isrc": "US38Y2548243",
+      "explicit": false,
+      "p_line": "2025 Flume",
+      "p_line_for_display": "℗ 2025 Flume",
+      "c_line": "2025 Flume",
+      "c_line_for_display": "© 2025 Flume",
+      "writer_composer": "Harley Streten, Emma Louise Lobb",
+      "release_title": "Easy Goodbye"
+     },
+     "purchase_title": null,
+     "purchase_url": null,
+     "release_date": "2025-07-18T00:00:00Z",
+     "reposts_count": 191,
+     "secret_token": null,
+     "sharing": "public",
+     "state": "finished",
+     "streamable": true,
+     "tag_list": "",
+     "title": "Easy Goodbye",
+     "uri": "https://api.soundcloud.com/tracks/soundcloud%3Atracks%3A2119862316",
+     "urn": "soundcloud:tracks:2119862316",
+     "user_id": 2976616,
+     "visuals": null,
+     "waveform_url": "https://wave.sndcdn.com/O7oiNowtksKj_m.json",
+     "display_date": "2025-07-18T00:00:00Z",
+     "media": {
+      "transcodings": [
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:2119862316/cc511577-e7e2-4065-85cd-912e2990819b/stream/cbc-encrypted-hls",
+        "preset": "aac_160k",
+        "duration": 254343,
+        "snipped": false,
+        "format": {
+         "protocol": "cbc-encrypted-hls",
+         "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+        },
+        "quality": "sq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:2119862316/cc511577-e7e2-4065-85cd-912e2990819b/stream/ctr-encrypted-hls",
+        "preset": "aac_160k",
+        "duration": 254343,
+        "snipped": false,
+        "format": {
+         "protocol": "ctr-encrypted-hls",
+         "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+        },
+        "quality": "sq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:2119862316/9adc8793-54ed-4787-9210-fbdf71bbd4da/stream/cbc-encrypted-hls",
+        "preset": "aac_96k",
+        "duration": 254343,
+        "snipped": false,
+        "format": {
+         "protocol": "cbc-encrypted-hls",
+         "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+        },
+        "quality": "lq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:2119862316/9adc8793-54ed-4787-9210-fbdf71bbd4da/stream/ctr-encrypted-hls",
+        "preset": "aac_96k",
+        "duration": 254343,
+        "snipped": false,
+        "format": {
+         "protocol": "ctr-encrypted-hls",
+         "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+        },
+        "quality": "lq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:2119862316/89702e01-8873-4241-ace6-609cac7b60fc/stream/cbc-encrypted-hls",
+        "preset": "abr_sq",
+        "duration": 254343,
+        "snipped": false,
+        "format": {
+         "protocol": "cbc-encrypted-hls",
+         "mime_type": "audio/mpegurl"
+        },
+        "quality": "sq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:2119862316/89702e01-8873-4241-ace6-609cac7b60fc/stream/ctr-encrypted-hls",
+        "preset": "abr_sq",
+        "duration": 254343,
+        "snipped": false,
+        "format": {
+         "protocol": "ctr-encrypted-hls",
+         "mime_type": "audio/mpegurl"
+        },
+        "quality": "sq",
+        "is_legacy_transcoding": false
+       }
+      ]
+     },
+     "station_urn": "soundcloud:system-playlists:track-stations:2119862316",
+     "station_permalink": "track-stations:2119862316",
+     "track_authorization": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJnZW8iOiJVUyIsInN1YiI6IiIsInJpZCI6Ijg2NWI5NjlhLTNlZTItNDU1Ny04NTU3LTA5YzcwZDUzOWM4YSIsImlhdCI6MTc5NjE2NjQ3Nn0.vbTzqr950uLX2BYl4AyGEBcGrmAIbWtdAZ6knkkExzI",
+     "monetization_model": "AD_SUPPORTED",
+     "policy": "MONETIZE",
+     "user": {
+      "avatar_url": "https://i1.sndcdn.com/avatars-sAZPcKyZpXJ0J0u5-JHfNSg-large.jpg",
+      "first_name": "",
+      "followers_count": 2229169,
+      "full_name": "",
+      "id": 2976616,
+      "kind": "user",
+      "last_modified": "2026-02-13T20:55:02Z",
+      "last_name": "",
+      "permalink": "flume",
+      "permalink_url": "https://soundcloud.com/flume",
+      "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A2976616",
+      "urn": "soundcloud:users:2976616",
+      "username": "Flume",
+      "verified": true,
+      "city": "Sydney",
+      "country_code": "AU",
+      "badges": {
+       "pro": false,
+       "creator_mid_tier": false,
+       "pro_unlimited": true,
+       "verified": true
+      },
+      "station_urn": "soundcloud:system-playlists:artist-stations:2976616",
+      "station_permalink": "artist-stations:2976616"
+     }
+    },
+    {
+     "artwork_url": "https://i1.sndcdn.com/artworks-8sges9fSKhvB-0-large.jpg",
+     "caption": null,
+     "commentable": true,
+     "comment_count": 73,
+     "created_at": "2025-06-26T12:56:44Z",
+     "description": null,
+     "downloadable": false,
+     "download_count": 0,
+     "duration": 170573,
+     "full_duration": 170553,
+     "embeddable_by": "all",
+     "genre": "Electronic",
+     "has_downloads_left": false,
+     "id": 2119854987,
+     "kind": "track",
+     "label_name": "Flume",
+     "last_modified": "2025-09-13T03:28:40Z",
+     "license": "all-rights-reserved",
+     "likes_count": 3952,
+     "permalink": "monsoon",
+     "permalink_url": "https://soundcloud.com/flume/monsoon",
+     "playback_count": 112178,
+     "public": true,
+     "publisher_metadata": {
+      "id": 2119854987,
+      "urn": "soundcloud:tracks:2119854987",
+      "artist": "Emma Louise, Flume",
+      "album_title": "Monsoon",
+      "contains_music": true,
+      "upc_or_ean": "5034644942124",
+      "isrc": "US38Y2548240",
+      "explicit": false,
+      "p_line": "2025 Flume",
+      "p_line_for_display": "℗ 2025 Flume",
+      "c_line": "2025 Flume",
+      "c_line_for_display": "© 2025 Flume",
+      "writer_composer": "Harley Streten, Emma Louise Lobb",
+      "release_title": "Monsoon"
+     },
+     "purchase_title": null,
+     "purchase_url": null,
+     "release_date": "2025-08-20T00:00:00Z",
+     "reposts_count": 177,
+     "secret_token": null,
+     "sharing": "public",
+     "state": "finished",
+     "streamable": true,
+     "tag_list": "",
+     "title": "Monsoon",
+     "uri": "https://api.soundcloud.com/tracks/soundcloud%3Atracks%3A2119854987",
+     "urn": "soundcloud:tracks:2119854987",
+     "user_id": 2976616,
+     "visuals": null,
+     "waveform_url": "https://wave.sndcdn.com/A5YfZwvumGQg_m.json",
+     "display_date": "2025-08-20T00:00:00Z",
+     "media": {
+      "transcodings": [
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:2119854987/99baafb1-bf6b-41a0-8838-f8bc2e2e962a/stream/cbc-encrypted-hls",
+        "preset": "aac_160k",
+        "duration": 170573,
+        "snipped": false,
+        "format": {
+         "protocol": "cbc-encrypted-hls",
+         "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+        },
+        "quality": "sq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:2119854987/99baafb1-bf6b-41a0-8838-f8bc2e2e962a/stream/ctr-encrypted-hls",
+        "preset": "aac_160k",
+        "duration": 170573,
+        "snipped": false,
+        "format": {
+         "protocol": "ctr-encrypted-hls",
+         "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+        },
+        "quality": "sq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:2119854987/a0e994c3-2550-4f8b-bc20-121d8dec1982/stream/cbc-encrypted-hls",
+        "preset": "aac_96k",
+        "duration": 170573,
+        "snipped": false,
+        "format": {
+         "protocol": "cbc-encrypted-hls",
+         "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+        },
+        "quality": "lq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:2119854987/a0e994c3-2550-4f8b-bc20-121d8dec1982/stream/ctr-encrypted-hls",
+        "preset": "aac_96k",
+        "duration": 170573,
+        "snipped": false,
+        "format": {
+         "protocol": "ctr-encrypted-hls",
+         "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+        },
+        "quality": "lq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:2119854987/4521de6d-cb3c-4996-8ef1-1a3e14e3c280/stream/cbc-encrypted-hls",
+        "preset": "abr_sq",
+        "duration": 170573,
+        "snipped": false,
+        "format": {
+         "protocol": "cbc-encrypted-hls",
+         "mime_type": "audio/mpegurl"
+        },
+        "quality": "sq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:2119854987/4521de6d-cb3c-4996-8ef1-1a3e14e3c280/stream/ctr-encrypted-hls",
+        "preset": "abr_sq",
+        "duration": 170573,
+        "snipped": false,
+        "format": {
+         "protocol": "ctr-encrypted-hls",
+         "mime_type": "audio/mpegurl"
+        },
+        "quality": "sq",
+        "is_legacy_transcoding": false
+       }
+      ]
+     },
+     "station_urn": "soundcloud:system-playlists:track-stations:2119854987",
+     "station_permalink": "track-stations:2119854987",
+     "track_authorization": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJnZW8iOiJVUyIsInN1YiI6IiIsInJpZCI6IjI5OGE1OGRjLTg5MmEtNGI2Zi1hNGFkLWJiZGNkNGIyNzA2YyIsImlhdCI6MTc5NjE2NjQ3Nn0.1B--DNofWFjXQ07JCDf1dF45fv1teHko8044b2Cg0uE",
+     "monetization_model": "AD_SUPPORTED",
+     "policy": "MONETIZE",
+     "user": {
+      "avatar_url": "https://i1.sndcdn.com/avatars-sAZPcKyZpXJ0J0u5-JHfNSg-large.jpg",
+      "first_name": "",
+      "followers_count": 2229169,
+      "full_name": "",
+      "id": 2976616,
+      "kind": "user",
+      "last_modified": "2026-02-13T20:55:02Z",
+      "last_name": "",
+      "permalink": "flume",
+      "permalink_url": "https://soundcloud.com/flume",
+      "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A2976616",
+      "urn": "soundcloud:users:2976616",
+      "username": "Flume",
+      "verified": true,
+      "city": "Sydney",
+      "country_code": "AU",
+      "badges": {
+       "pro": false,
+       "creator_mid_tier": false,
+       "pro_unlimited": true,
+       "verified": true
+      },
+      "station_urn": "soundcloud:system-playlists:artist-stations:2976616",
+      "station_permalink": "artist-stations:2976616"
+     }
+    }
+   ],
+   "track_count": 3
+  },
+  {
+   "artwork_url": "https://i1.sndcdn.com/artworks-KXyzFAzTCGBscE1X-J8Lq4g-large.jpg",
+   "created_at": "2022-02-03T04:40:43Z",
+   "description": "",
+   "duration": 6188093,
+   "embeddable_by": "all",
+   "genre": "Electronic",
+   "id": 1389604960,
+   "kind": "playlist",
+   "label_name": "",
+   "last_modified": "2022-07-08T04:18:57Z",
+   "license": "all-rights-reserved",
+   "likes_count": 1740,
+   "managed_by_feeds": false,
+   "permalink": "selected-by-flume",
+   "permalink_url": "https://soundcloud.com/flume/sets/selected-by-flume",
+   "public": true,
+   "purchase_title": null,
+   "purchase_url": null,
+   "release_date": "2022-02-04T00:00:00Z",
+   "reposts_count": 109,
+   "secret_token": null,
+   "sharing": "public",
+   "tag_list": "",
+   "title": "Selected By...",
+   "uri": "https://api.soundcloud.com/playlists/soundcloud%3Aplaylists%3A1389604960",
+   "user_id": 2976616,
+   "set_type": "",
+   "is_album": false,
+   "published_at": "2022-02-04T04:53:15Z",
+   "display_date": "2022-02-04T04:53:15Z",
+   "user": {
+    "avatar_url": "https://i1.sndcdn.com/avatars-sAZPcKyZpXJ0J0u5-JHfNSg-large.jpg",
+    "first_name": "",
+    "followers_count": 2229169,
+    "full_name": "",
+    "id": 2976616,
+    "kind": "user",
+    "last_modified": "2026-02-13T20:55:02Z",
+    "last_name": "",
+    "permalink": "flume",
+    "permalink_url": "https://soundcloud.com/flume",
+    "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A2976616",
+    "urn": "soundcloud:users:2976616",
+    "username": "Flume",
+    "verified": true,
+    "city": "Sydney",
+    "country_code": "AU",
+    "badges": {
+     "pro": false,
+     "creator_mid_tier": false,
+     "pro_unlimited": true,
+     "verified": true
+    },
+    "station_urn": "soundcloud:system-playlists:artist-stations:2976616",
+    "station_permalink": "artist-stations:2976616"
+   },
+   "tracks": [
+    {
+     "artwork_url": "https://i1.sndcdn.com/artworks-KXyzFAzTCGBscE1X-J8Lq4g-large.jpg",
+     "caption": null,
+     "commentable": true,
+     "comment_count": 28,
+     "created_at": "2022-02-03T05:45:38Z",
+     "description": "",
+     "downloadable": false,
+     "download_count": 0,
+     "duration": 7047,
+     "full_duration": 7027,
+     "embeddable_by": "all",
+     "genre": "Electronic",
+     "has_downloads_left": false,
+     "id": 1208852458,
+     "kind": "track",
+     "label_name": null,
+     "last_modified": "2022-02-09T22:23:36Z",
+     "license": "all-rights-reserved",
+     "likes_count": 180,
+     "permalink": "selected-by-flume",
+     "permalink_url": "https://soundcloud.com/flume/selected-by-flume",
+     "playback_count": 58679,
+     "public": true,
+     "publisher_metadata": {
+      "id": 1208852458,
+      "urn": "soundcloud:tracks:1208852458",
+      "contains_music": true
+     },
+     "purchase_title": null,
+     "purchase_url": null,
+     "release_date": null,
+     "reposts_count": 21,
+     "secret_token": null,
+     "sharing": "public",
+     "state": "finished",
+     "streamable": true,
+     "tag_list": "",
+     "title": "Selected By... Flume",
+     "uri": "https://api.soundcloud.com/tracks/soundcloud%3Atracks%3A1208852458",
+     "urn": "soundcloud:tracks:1208852458",
+     "user_id": 2976616,
+     "visuals": null,
+     "waveform_url": "https://wave.sndcdn.com/Md1ZPYfmIXtS_m.json",
+     "display_date": "2022-02-04T04:52:56Z",
+     "media": {
+      "transcodings": [
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:1208852458/9dfc7c63-353c-46d3-9de3-56436b845631/stream/hls",
+        "preset": "aac_160k",
+        "duration": 7047,
+        "snipped": false,
+        "format": {
+         "protocol": "hls",
+         "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+        },
+        "quality": "sq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:1208852458/1e73d0d2-8ef0-4ccd-a0ac-76bdcb42840f/stream/hls",
+        "preset": "aac_96k",
+        "duration": 7047,
+        "snipped": false,
+        "format": {
+         "protocol": "hls",
+         "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+        },
+        "quality": "lq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:1208852458/16d0cc63-ef4f-49d8-a3f7-4eb5b83feb5f/stream/hls",
+        "preset": "abr_sq",
+        "duration": 7047,
+        "snipped": false,
+        "format": {
+         "protocol": "hls",
+         "mime_type": "audio/mpegurl"
+        },
+        "quality": "sq",
+        "is_legacy_transcoding": false
+       }
+      ]
+     },
+     "station_urn": "soundcloud:system-playlists:track-stations:1208852458",
+     "station_permalink": "track-stations:1208852458",
+     "track_authorization": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJnZW8iOiJVUyIsInN1YiI6IiIsInJpZCI6ImJlYWIyOTEzLTNiOTItNDdhYS1hN2ZlLTg3MjJmMGE4MmZjYyIsImlhdCI6MTc5NjE2NjQ3Nn0.vm-bsV3S1dKtsbDApnnCqA3WUuvPq_nN-mXROAFLtYo",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW",
+     "user": {
+      "avatar_url": "https://i1.sndcdn.com/avatars-sAZPcKyZpXJ0J0u5-JHfNSg-large.jpg",
+      "first_name": "",
+      "followers_count": 2229169,
+      "full_name": "",
+      "id": 2976616,
+      "kind": "user",
+      "last_modified": "2026-02-13T20:55:02Z",
+      "last_name": "",
+      "permalink": "flume",
+      "permalink_url": "https://soundcloud.com/flume",
+      "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A2976616",
+      "urn": "soundcloud:users:2976616",
+      "username": "Flume",
+      "verified": true,
+      "city": "Sydney",
+      "country_code": "AU",
+      "badges": {
+       "pro": false,
+       "creator_mid_tier": false,
+       "pro_unlimited": true,
+       "verified": true
+      },
+      "station_urn": "soundcloud:system-playlists:artist-stations:2976616",
+      "station_permalink": "artist-stations:2976616"
+     }
+    },
+    {
+     "artwork_url": "https://i1.sndcdn.com/artworks-aaX7v0GYqlut-0-large.png",
+     "caption": null,
+     "commentable": true,
+     "comment_count": 84,
+     "created_at": "2021-08-04T12:18:59Z",
+     "description": "Taken from the album 'Tread', released 22 October on Brainfeeder: https://rossfromfriends.lnk.to/treadSo\n\nFollow Ross from Friends -\nSpotify: https://found.ee/rff-sp\nApple Music: https://found.ee/rff-am\nYouTube: https://found.ee/rff-yt\nBandcamp: https://found.ee/rff-bc\nSoundcloud: https://found.ee/rff-sc\nInstagram: https://found.ee/rff-ig\nFacebook: https://found.ee/rff-fb\nTwitter: https://found.ee/rff-tw",
+     "downloadable": false,
+     "download_count": 0,
+     "duration": 338205,
+     "full_duration": 338233,
+     "embeddable_by": "all",
+     "genre": "Electronic",
+     "has_downloads_left": false,
+     "id": 1099918495,
+     "kind": "track",
+     "label_name": "Brainfeeder",
+     "last_modified": "2024-07-01T18:06:00Z",
+     "license": "all-rights-reserved",
+     "likes_count": 6834,
+     "permalink": "the-daisy",
+     "permalink_url": "https://soundcloud.com/rossfromfriends/the-daisy",
+     "playback_count": 202415,
+     "public": true,
+     "publisher_metadata": {
+      "id": 1099918495,
+      "urn": "soundcloud:tracks:1099918495",
+      "artist": "Ross from Friends",
+      "album_title": "The Daisy",
+      "contains_music": true,
+      "upc_or_ean": "5054429148336",
+      "isrc": "GBCFB2100332",
+      "explicit": false,
+      "p_line": "2021 Brainfeeder",
+      "p_line_for_display": "℗ 2021 Brainfeeder",
+      "c_line": "2021 Brainfeeder",
+      "c_line_for_display": "© 2021 Brainfeeder",
+      "release_title": "The Daisy"
+     },
+     "purchase_title": null,
+     "purchase_url": "https://rossfromfriends.lnk.to/treadSo",
+     "release_date": "2021-08-25T00:00:00Z",
+     "reposts_count": 308,
+     "secret_token": null,
+     "sharing": "public",
+     "state": "finished",
+     "streamable": true,
+     "tag_list": "",
+     "title": "The Daisy",
+     "uri": "https://api.soundcloud.com/tracks/soundcloud%3Atracks%3A1099918495",
+     "urn": "soundcloud:tracks:1099918495",
+     "user_id": 1022519,
+     "visuals": null,
+     "waveform_url": "https://wave.sndcdn.com/br61JdZlPJ61_m.json",
+     "display_date": "2021-08-25T00:00:00Z",
+     "media": {
+      "transcodings": [
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:1099918495/28e2006d-34a0-4ddd-b84c-4bff0688e047/stream/cbc-encrypted-hls",
+        "preset": "aac_160k",
+        "duration": 338205,
+        "snipped": false,
+        "format": {
+         "protocol": "cbc-encrypted-hls",
+         "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+        },
+        "quality": "sq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:1099918495/28e2006d-34a0-4ddd-b84c-4bff0688e047/stream/ctr-encrypted-hls",
+        "preset": "aac_160k",
+        "duration": 338205,
+        "snipped": false,
+        "format": {
+         "protocol": "ctr-encrypted-hls",
+         "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+        },
+        "quality": "sq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:1099918495/74b6a03a-0bf6-476c-9b50-a09c926bcb74/stream/cbc-encrypted-hls",
+        "preset": "aac_96k",
+        "duration": 338205,
+        "snipped": false,
+        "format": {
+         "protocol": "cbc-encrypted-hls",
+         "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+        },
+        "quality": "lq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:1099918495/74b6a03a-0bf6-476c-9b50-a09c926bcb74/stream/ctr-encrypted-hls",
+        "preset": "aac_96k",
+        "duration": 338205,
+        "snipped": false,
+        "format": {
+         "protocol": "ctr-encrypted-hls",
+         "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+        },
+        "quality": "lq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:1099918495/e1d40755-5e33-41c5-be7e-b084c3829943/stream/cbc-encrypted-hls",
+        "preset": "abr_sq",
+        "duration": 338205,
+        "snipped": false,
+        "format": {
+         "protocol": "cbc-encrypted-hls",
+         "mime_type": "audio/mpegurl"
+        },
+        "quality": "sq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:1099918495/e1d40755-5e33-41c5-be7e-b084c3829943/stream/ctr-encrypted-hls",
+        "preset": "abr_sq",
+        "duration": 338205,
+        "snipped": false,
+        "format": {
+         "protocol": "ctr-encrypted-hls",
+         "mime_type": "audio/mpegurl"
+        },
+        "quality": "sq",
+        "is_legacy_transcoding": false
+       }
+      ]
+     },
+     "station_urn": "soundcloud:system-playlists:track-stations:1099918495",
+     "station_permalink": "track-stations:1099918495",
+     "track_authorization": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJnZW8iOiJVUyIsInN1YiI6IiIsInJpZCI6ImY5Y2JkYTk4LWFiZjMtNDBiZC1hNDA1LTQwYTZjMGRmOGYyNyIsImlhdCI6MTc5NjE2NjQ3Nn0.TQUpb6Ol3xpnEJJ9_X96z1Jt8DeQET_N7cS4kTN8t7k",
+     "monetization_model": "AD_SUPPORTED",
+     "policy": "MONETIZE",
+     "user": {
+      "avatar_url": "https://i1.sndcdn.com/avatars-eMhXApi9Ct9U2Inr-MfP06Q-large.jpg",
+      "first_name": "",
+      "followers_count": 65224,
+      "full_name": "",
+      "id": 1022519,
+      "kind": "user",
+      "last_modified": "2024-12-19T10:46:11Z",
+      "last_name": "",
+      "permalink": "rossfromfriends",
+      "permalink_url": "https://soundcloud.com/rossfromfriends",
+      "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A1022519",
+      "urn": "soundcloud:users:1022519",
+      "username": "Ross From Friends",
+      "verified": true,
+      "city": "London",
+      "country_code": null,
+      "badges": {
+       "pro": false,
+       "creator_mid_tier": false,
+       "pro_unlimited": false,
+       "verified": true
+      },
+      "station_urn": "soundcloud:system-playlists:artist-stations:1022519",
+      "station_permalink": "artist-stations:1022519"
+     }
+    },
+    {
+     "artwork_url": "https://i1.sndcdn.com/artworks-KkUwQDl3EcGn2ul8-26xiSw-large.jpg",
+     "caption": null,
+     "commentable": true,
+     "comment_count": 252,
+     "created_at": "2022-01-31T13:43:49Z",
+     "description": "",
+     "downloadable": false,
+     "download_count": 0,
+     "duration": 233005,
+     "full_duration": 232986,
+     "embeddable_by": "all",
+     "genre": "Electronic",
+     "has_downloads_left": false,
+     "id": 1207105309,
+     "kind": "track",
+     "label_name": "Future Classic",
+     "last_modified": "2022-05-21T07:14:42Z",
+     "license": "all-rights-reserved",
+     "likes_count": 17071,
+     "permalink": "say-nothing-feat-may-a",
+     "permalink_url": "https://soundcloud.com/flume/say-nothing-feat-may-a",
+     "playback_count": 906216,
+     "public": true,
+     "publisher_metadata": {
+      "id": 1207105309,
+      "urn": "soundcloud:tracks:1207105309",
+      "artist": "Flume",
+      "contains_music": true,
+      "isrc": "AUFF02200002"
+     },
+     "purchase_title": null,
+     "purchase_url": null,
+     "release_date": null,
+     "reposts_count": 906,
+     "secret_token": null,
+     "sharing": "public",
+     "state": "finished",
+     "streamable": true,
+     "tag_list": "",
+     "title": "Say Nothing (feat. MAY-A)",
+     "uri": "https://api.soundcloud.com/tracks/soundcloud%3Atracks%3A1207105309",
+     "urn": "soundcloud:tracks:1207105309",
+     "user_id": 2976616,
+     "visuals": null,
+     "waveform_url": "https://wave.sndcdn.com/YCzhyM3aYD0R_m.json",
+     "display_date": "2022-02-02T22:00:02Z",
+     "media": {
+      "transcodings": [
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:1207105309/faeb4a34-f1e2-4e71-962a-b2ccb8844668/stream/hls",
+        "preset": "aac_160k",
+        "duration": 233005,
+        "snipped": false,
+        "format": {
+         "protocol": "hls",
+         "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+        },
+        "quality": "sq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:1207105309/c865f37c-ccf6-4f55-940e-1fb0150fcbde/stream/hls",
+        "preset": "aac_96k",
+        "duration": 233005,
+        "snipped": false,
+        "format": {
+         "protocol": "hls",
+         "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+        },
+        "quality": "lq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:1207105309/b1b04bb9-57ea-40d0-98db-c14dd3f307a6/stream/hls",
+        "preset": "abr_sq",
+        "duration": 233005,
+        "snipped": false,
+        "format": {
+         "protocol": "hls",
+         "mime_type": "audio/mpegurl"
+        },
+        "quality": "sq",
+        "is_legacy_transcoding": false
+       }
+      ]
+     },
+     "station_urn": "soundcloud:system-playlists:track-stations:1207105309",
+     "station_permalink": "track-stations:1207105309",
+     "track_authorization": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJnZW8iOiJVUyIsInN1YiI6IiIsInJpZCI6ImJjNTMxYzY5LWRhOGItNDI1MC1iYTZlLWU3ZTM4N2JkODE3YSIsImlhdCI6MTc5NjE2NjQ3Nn0.QyASe7o7Gdqd4ImzvtzD9V5ButEiUgCrN3xd9OByqeY",
+     "monetization_model": "AD_SUPPORTED",
+     "policy": "MONETIZE",
+     "user": {
+      "avatar_url": "https://i1.sndcdn.com/avatars-sAZPcKyZpXJ0J0u5-JHfNSg-large.jpg",
+      "first_name": "",
+      "followers_count": 2229169,
+      "full_name": "",
+      "id": 2976616,
+      "kind": "user",
+      "last_modified": "2026-02-13T20:55:02Z",
+      "last_name": "",
+      "permalink": "flume",
+      "permalink_url": "https://soundcloud.com/flume",
+      "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A2976616",
+      "urn": "soundcloud:users:2976616",
+      "username": "Flume",
+      "verified": true,
+      "city": "Sydney",
+      "country_code": "AU",
+      "badges": {
+       "pro": false,
+       "creator_mid_tier": false,
+       "pro_unlimited": true,
+       "verified": true
+      },
+      "station_urn": "soundcloud:system-playlists:artist-stations:2976616",
+      "station_permalink": "artist-stations:2976616"
+     }
+    },
+    {
+     "artwork_url": "https://i1.sndcdn.com/artworks-7j2UIEPbTaRU-0-large.jpg",
+     "caption": null,
+     "commentable": true,
+     "comment_count": 83,
+     "created_at": "2021-07-12T22:15:41Z",
+     "description": null,
+     "downloadable": false,
+     "download_count": 0,
+     "duration": 193980,
+     "full_duration": 193985,
+     "embeddable_by": "all",
+     "genre": "Pop",
+     "has_downloads_left": false,
+     "id": 1086342865,
+     "kind": "track",
+     "label_name": "Perpetual Novice",
+     "last_modified": "2026-07-21T21:41:33Z",
+     "license": "all-rights-reserved",
+     "likes_count": 7098,
+     "permalink": "bunny-is-a-rider",
+     "permalink_url": "https://soundcloud.com/carolinepolachekmusic/bunny-is-a-rider",
+     "playback_count": 221753,
+     "public": true,
+     "publisher_metadata": {
+      "id": 1086342865,
+      "urn": "soundcloud:tracks:1086342865",
+      "artist": "Caroline Polachek",
+      "album_title": "Bunny Is A Rider",
+      "contains_music": true,
+      "upc_or_ean": "196006957056",
+      "isrc": "QMBZ92173180",
+      "explicit": false,
+      "p_line": "(P) 2021 Perpetual Novice",
+      "p_line_for_display": "℗ 2021 Perpetual Novice",
+      "c_line": "(C) 2021 Perpetual Novice",
+      "c_line_for_display": "© 2021 Perpetual Novice",
+      "release_title": "Bunny Is A Rider"
+     },
+     "purchase_title": null,
+     "purchase_url": null,
+     "release_date": "2021-07-14T00:00:00Z",
+     "reposts_count": 165,
+     "secret_token": null,
+     "sharing": "public",
+     "state": "finished",
+     "streamable": true,
+     "tag_list": "\"Indie Pop\"",
+     "title": "Bunny Is A Rider",
+     "uri": "https://api.soundcloud.com/tracks/soundcloud%3Atracks%3A1086342865",
+     "urn": "soundcloud:tracks:1086342865",
+     "user_id": 651138177,
+     "visuals": null,
+     "waveform_url": "https://wave.sndcdn.com/2fUFtD27P4k7_m.json",
+     "display_date": "2021-07-14T00:00:00Z",
+     "media": {
+      "transcodings": [
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:1086342865/fb56675a-d24b-489c-a64f-fac7c66ff089/stream/cbc-encrypted-hls",
+        "preset": "aac_160k",
+        "duration": 193980,
+        "snipped": false,
+        "format": {
+         "protocol": "cbc-encrypted-hls",
+         "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+        },
+        "quality": "sq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:1086342865/fb56675a-d24b-489c-a64f-fac7c66ff089/stream/ctr-encrypted-hls",
+        "preset": "aac_160k",
+        "duration": 193980,
+        "snipped": false,
+        "format": {
+         "protocol": "ctr-encrypted-hls",
+         "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+        },
+        "quality": "sq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:1086342865/46ac6892-7b9d-4d7d-9438-4540dcf5057a/stream/cbc-encrypted-hls",
+        "preset": "aac_96k",
+        "duration": 193980,
+        "snipped": false,
+        "format": {
+         "protocol": "cbc-encrypted-hls",
+         "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+        },
+        "quality": "lq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:1086342865/46ac6892-7b9d-4d7d-9438-4540dcf5057a/stream/ctr-encrypted-hls",
+        "preset": "aac_96k",
+        "duration": 193980,
+        "snipped": false,
+        "format": {
+         "protocol": "ctr-encrypted-hls",
+         "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+        },
+        "quality": "lq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:1086342865/a38fccc1-df66-4c0c-8c97-72c2b18c2a07/stream/cbc-encrypted-hls",
+        "preset": "abr_sq",
+        "duration": 193980,
+        "snipped": false,
+        "format": {
+         "protocol": "cbc-encrypted-hls",
+         "mime_type": "audio/mpegurl"
+        },
+        "quality": "sq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:1086342865/a38fccc1-df66-4c0c-8c97-72c2b18c2a07/stream/ctr-encrypted-hls",
+        "preset": "abr_sq",
+        "duration": 193980,
+        "snipped": false,
+        "format": {
+         "protocol": "ctr-encrypted-hls",
+         "mime_type": "audio/mpegurl"
+        },
+        "quality": "sq",
+        "is_legacy_transcoding": false
+       }
+      ]
+     },
+     "station_urn": "soundcloud:system-playlists:track-stations:1086342865",
+     "station_permalink": "track-stations:1086342865",
+     "track_authorization": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJnZW8iOiJVUyIsInN1YiI6IiIsInJpZCI6IjQ4NzBjM2E1LTNkOTItNGVkNC1iMzFmLWNiYjIxMDYzODA0OSIsImlhdCI6MTc5NjE2NjQ3Nn0.5919XdpBqUO7LT85Y1SW2G3X--LT4H8OYWguBVyjtXs",
+     "monetization_model": "AD_SUPPORTED",
+     "policy": "MONETIZE",
+     "user": {
+      "avatar_url": "https://i1.sndcdn.com/avatars-000643791672-q0dipv-large.jpg",
+      "first_name": "",
+      "followers_count": 14365,
+      "full_name": "",
+      "id": 651138177,
+      "kind": "user",
+      "last_modified": "2025-10-23T02:36:40Z",
+      "last_name": "",
+      "permalink": "carolinepolachekmusic",
+      "permalink_url": "https://soundcloud.com/carolinepolachekmusic",
+      "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A651138177",
+      "urn": "soundcloud:users:651138177",
+      "username": "Caroline Polachek",
+      "verified": true,
+      "city": null,
+      "country_code": null,
+      "badges": {
+       "pro": false,
+       "creator_mid_tier": false,
+       "pro_unlimited": false,
+       "verified": true
+      },
+      "station_urn": "soundcloud:system-playlists:artist-stations:651138177",
+      "station_permalink": "artist-stations:651138177"
+     }
+    },
+    {
+     "artwork_url": "https://i1.sndcdn.com/artworks-1pF2YVjThPA5-0-large.jpg",
+     "caption": null,
+     "commentable": true,
+     "comment_count": 5546,
+     "created_at": "2021-01-22T04:17:49Z",
+     "description": null,
+     "downloadable": false,
+     "download_count": 0,
+     "duration": 140943,
+     "full_duration": 140957,
+     "embeddable_by": "all",
+     "genre": "Hip Hop",
+     "has_downloads_left": false,
+     "id": 970361077,
+     "kind": "track",
+     "label_name": "Republic Records",
+     "last_modified": "2025-07-15T01:36:17Z",
+     "license": "all-rights-reserved",
+     "likes_count": 234483,
+     "permalink": "no-more-parties",
+     "permalink_url": "https://soundcloud.com/coi_leray/no-more-parties",
+     "playback_count": 16882055,
+     "public": true,
+     "publisher_metadata": {
+      "id": 970361077,
+      "urn": "soundcloud:tracks:970361077",
+      "artist": "Coi Leray",
+      "album_title": "No More Parties",
+      "contains_music": true,
+      "upc_or_ean": "00602435772035",
+      "isrc": "USUM72100946",
+      "explicit": true,
+      "p_line": "℗ 2021 Uptown Records, a division of Republic Records and UMG Recordings, Inc.",
+      "p_line_for_display": "℗ 2021 Uptown Records, a division of Republic Records and UMG Recordings, Inc.",
+      "c_line": "© 2021 Uptown Records, a division of Republic Records and UMG Recordings, Inc.",
+      "c_line_for_display": "© 2021 Uptown Records, a division of Republic Records and UMG Recordings, Inc.",
+      "writer_composer": "Tae hyung Koo, Jamaal Henry",
+      "release_title": "No More Parties"
+     },
+     "purchase_title": null,
+     "purchase_url": null,
+     "release_date": "2021-01-22T00:00:00Z",
+     "reposts_count": 3897,
+     "secret_token": null,
+     "sharing": "public",
+     "state": "finished",
+     "streamable": true,
+     "tag_list": "",
+     "title": "No More Parties",
+     "uri": "https://api.soundcloud.com/tracks/soundcloud%3Atracks%3A970361077",
+     "urn": "soundcloud:tracks:970361077",
+     "user_id": 356775017,
+     "visuals": null,
+     "waveform_url": "https://wave.sndcdn.com/JKFYUwsFIpEo_m.json",
+     "display_date": "2021-01-22T00:00:00Z",
+     "media": {
+      "transcodings": [
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:970361077/8993aee9-38ef-47ab-a07c-6727659911d0/stream/cbc-encrypted-hls",
+        "preset": "aac_160k",
+        "duration": 140943,
+        "snipped": false,
+        "format": {
+         "protocol": "cbc-encrypted-hls",
+         "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+        },
+        "quality": "sq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:970361077/8993aee9-38ef-47ab-a07c-6727659911d0/stream/ctr-encrypted-hls",
+        "preset": "aac_160k",
+        "duration": 140943,
+        "snipped": false,
+        "format": {
+         "protocol": "ctr-encrypted-hls",
+         "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+        },
+        "quality": "sq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:970361077/6e3b7806-4f1f-43e5-b6e2-1cd327fd4e96/stream/cbc-encrypted-hls",
+        "preset": "aac_96k",
+        "duration": 140943,
+        "snipped": false,
+        "format": {
+         "protocol": "cbc-encrypted-hls",
+         "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+        },
+        "quality": "lq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:970361077/6e3b7806-4f1f-43e5-b6e2-1cd327fd4e96/stream/ctr-encrypted-hls",
+        "preset": "aac_96k",
+        "duration": 140943,
+        "snipped": false,
+        "format": {
+         "protocol": "ctr-encrypted-hls",
+         "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+        },
+        "quality": "lq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:970361077/c53a78df-cdb7-42fa-830d-9b0a9a7910ff/stream/cbc-encrypted-hls",
+        "preset": "abr_sq",
+        "duration": 140943,
+        "snipped": false,
+        "format": {
+         "protocol": "cbc-encrypted-hls",
+         "mime_type": "audio/mpegurl"
+        },
+        "quality": "sq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:970361077/c53a78df-cdb7-42fa-830d-9b0a9a7910ff/stream/ctr-encrypted-hls",
+        "preset": "abr_sq",
+        "duration": 140943,
+        "snipped": false,
+        "format": {
+         "protocol": "ctr-encrypted-hls",
+         "mime_type": "audio/mpegurl"
+        },
+        "quality": "sq",
+        "is_legacy_transcoding": false
+       }
+      ]
+     },
+     "station_urn": "soundcloud:system-playlists:track-stations:970361077",
+     "station_permalink": "track-stations:970361077",
+     "track_authorization": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJnZW8iOiJVUyIsInN1YiI6IiIsInJpZCI6ImNkM2RkZjFiLTY5M2MtNDJmMy05YzJiLTQ1ODMxNWYxY2QwNCIsImlhdCI6MTc5NjE2NjQ3Nn0.P87YA548zmAJv_OI-7db14umQl4_KTjwTFjUwrIvZws",
+     "monetization_model": "AD_SUPPORTED",
+     "policy": "MONETIZE",
+     "user": {
+      "avatar_url": "https://i1.sndcdn.com/avatars-UKwvomG8i4zxvZ4n-2RVHyA-large.jpg",
+      "first_name": "Coi",
+      "followers_count": 163821,
+      "full_name": "Coi Leray",
+      "id": 356775017,
+      "kind": "user",
+      "last_modified": "2024-07-09T00:00:01Z",
+      "last_name": "Leray",
+      "permalink": "coi_leray",
+      "permalink_url": "https://soundcloud.com/coi_leray",
+      "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A356775017",
+      "urn": "soundcloud:users:356775017",
+      "username": "Coi Leray",
+      "verified": true,
+      "city": "Jer$ey",
+      "country_code": "US",
+      "badges": {
+       "pro": false,
+       "creator_mid_tier": false,
+       "pro_unlimited": false,
+       "verified": true
+      },
+      "station_urn": "soundcloud:system-playlists:artist-stations:356775017",
+      "station_permalink": "artist-stations:356775017"
+     }
+    },
+    {
+     "id": 1075195213,
+     "kind": "track",
+     "monetization_model": "AD_SUPPORTED",
+     "policy": "MONETIZE"
+    },
+    {
+     "id": 943376011,
+     "kind": "track",
+     "monetization_model": "AD_SUPPORTED",
+     "policy": "MONETIZE"
+    },
+    {
+     "id": 989694460,
+     "kind": "track",
+     "monetization_model": "AD_SUPPORTED",
+     "policy": "MONETIZE"
+    },
+    {
+     "id": 1019754832,
+     "kind": "track",
+     "monetization_model": "AD_SUPPORTED",
+     "policy": "MONETIZE"
+    },
+    {
+     "id": 968433526,
+     "kind": "track",
+     "monetization_model": "AD_SUPPORTED",
+     "policy": "MONETIZE"
+    },
+    {
+     "id": 960981262,
+     "kind": "track",
+     "monetization_model": "AD_SUPPORTED",
+     "policy": "MONETIZE"
+    },
+    {
+     "id": 311652483,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 948956839,
+     "kind": "track",
+     "monetization_model": "SUB_HIGH_TIER",
+     "policy": "SNIP"
+    },
+    {
+     "id": 804876652,
+     "kind": "track",
+     "monetization_model": "AD_SUPPORTED",
+     "policy": "MONETIZE"
+    },
+    {
+     "id": 838441201,
+     "kind": "track",
+     "monetization_model": "AD_SUPPORTED",
+     "policy": "MONETIZE"
+    },
+    {
+     "id": 902162737,
+     "kind": "track",
+     "monetization_model": "AD_SUPPORTED",
+     "policy": "MONETIZE"
+    },
+    {
+     "id": 870565234,
+     "kind": "track",
+     "monetization_model": "AD_SUPPORTED",
+     "policy": "MONETIZE"
+    },
+    {
+     "id": 936648661,
+     "kind": "track",
+     "monetization_model": "AD_SUPPORTED",
+     "policy": "MONETIZE"
+    },
+    {
+     "id": 867934558,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "BLOCK"
+    },
+    {
+     "id": 963620944,
+     "kind": "track",
+     "monetization_model": "AD_SUPPORTED",
+     "policy": "MONETIZE"
+    },
+    {
+     "id": 713347255,
+     "kind": "track",
+     "monetization_model": "AD_SUPPORTED",
+     "policy": "MONETIZE"
+    },
+    {
+     "id": 536812785,
+     "kind": "track",
+     "monetization_model": "AD_SUPPORTED",
+     "policy": "MONETIZE"
+    },
+    {
+     "id": 988958281,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1301438500,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "BLOCK"
+    },
+    {
+     "id": 1300155715,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "BLOCK"
+    },
+    {
+     "id": 1301438497,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "BLOCK"
+    },
+    {
+     "id": 1300154572,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "BLOCK"
+    }
+   ],
+   "track_count": 27
+  }
+ ],
+ "next_href": null,
+ "query_urn": null
+}

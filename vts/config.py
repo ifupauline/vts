@@ -15,12 +15,12 @@ QUALITY_AUDIO = 0
 HEIGHTS = (2160, 1440, 1080, 720, 480, 360, 240, 144)
 THUMBNAILS = ("no", "auto", "blocks", "sixel", "kitty", "iterm2")
 SOUND_QUALITIES = ("high", "medium", "low")
-START_SITES = ("youtube", "twitch", "soop", "last")
+START_SITES = ("youtube", "twitch", "soop", "soundcloud", "last")
 # the qualities live streams and past broadcasts come in (Streamlink's
 # names without "p"; audio: the sound only)
 TWITCH_QUALITIES = ("best", "1080", "720", "480", "360", "160", "audio")
 SOOP_QUALITIES = ("best", "1080", "720", "540", "360", "audio")
-SECTIONS = ("General", "YouTube", "Twitch", "SOOP")
+SECTIONS = ("General", "YouTube", "Twitch", "SOOP", "SoundCloud")
 PROGRAM_MAX = 255
 
 
@@ -143,7 +143,9 @@ def check_languages(v):
 
 # the tabs of a Twitch or SOOP channel: what it streamed before, its posts
 SITE_TABS = {"twitch": ("past", "highlights", "uploads", "clips"),
-             "soop": ("past", "highlights", "catch", "all", "posts")}
+             "soop": ("past", "highlights", "catch", "all", "posts"),
+             "soundcloud": ("tracks", "popular", "albums", "playlists",
+                            "reposts", "likes")}
 
 
 def _tabs_of(site):
@@ -307,7 +309,7 @@ SETTINGS = (
             "no: never (vts update still does it when you ask).",
             ["yes", "no"], "General"),
     Setting("start_site", _one_of(START_SITES),
-            "youtube, twitch, soop or last", "youtube",
+            "youtube, twitch, soop, soundcloud or last", "youtube",
             "The site vts opens on (b switches between them). last: the "
             "one you were on when you quit.", list(START_SITES), "General"),
     Setting("twitch.quality", _one_of(TWITCH_QUALITIES),
@@ -360,6 +362,12 @@ SETTINGS = (
             "best, 1080, 720, 540, 360 or audio", "best",
             "The quality SOOP's past broadcasts play in.",
             list(SOOP_QUALITIES), "SOOP"),
+    Setting("soundcloud.tabs", _tabs_of("soundcloud"),
+            "some of tracks, popular, albums, playlists, reposts, likes, "
+            "with commas", "tracks,popular,albums,playlists,reposts,likes",
+            "The tabs of a SoundCloud artist's page (Tab goes through "
+            "them): its tracks, the most played ones, its albums, "
+            "playlists, reposts and likes.", None, "SoundCloud"),
 )
 
 _BY_KEY = {s.key: s for s in SETTINGS}
@@ -395,6 +403,7 @@ class Config:
         self.twitch_tabs = "past,highlights,clips"
         self.twitch_rewind = False
         self.soop_tabs = "past,highlights,catch,all,posts"
+        self.soundcloud_tabs = "tracks,popular,albums,playlists,reposts,likes"
         self.twitch_languages = ""
         self.soop_categories = ""
         self.soop_quality = "best"

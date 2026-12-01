@@ -284,7 +284,7 @@ SOOP_QUERIES = ("스타", "롤", "발로란트")
 
 def site(key):
     sys.path.insert(0, ROOT)
-    for name in ("VTS_TWITCH_URL", "VTS_SOOP_URL"):
+    for name in ("VTS_TWITCH_URL", "VTS_SOOP_URL", "VTS_SOUNDCLOUD_URL"):
         os.environ.pop(name, None)
     from vts import sites
     return sites, sites.get(key)
@@ -370,10 +370,39 @@ def check_soop(vts, env):
                  "live streams on the next page")
 
 
+def check_soundcloud(vts, env):
+    """the real SoundCloud: its key, an artist, its tabs, an album, search"""
+    sites, sc = site("soundcloud")
+    found = sc.find("flume")
+    at_least(found, 1, "artists")
+    if found[0]["id"] != "soundcloud:2976616":
+        raise AssertionError(f"find flume: {found[0]['id']} first")
+    has(found[0], "id", "title", "handle", "subscribers", "thumbnail")
+    for kind in ("tracks", "popular", "albums", "reposts"):
+        p = sc.videos("soundcloud:2976616", kind)
+        at_least(p.items, 2, f"Flume's {kind}")
+        has(p.items[0], "id", "title", "channel")
+    tracks = sc.videos("soundcloud:2976616", "popular").items
+    has(tracks[0], "duration", "views", "published")
+    albums = sc.videos("soundcloud:2976616", "albums").items
+    info, p = sc.playlist(albums[0]["id"])
+    if not p.items or any(not it["title"] for it in p.items):
+        raise AssertionError(f"album {info['title']}: its tracks")
+    at_least(sc.search_videos("lofi").items, 5, "tracks found")
+    at_least(sc.search_sets("lofi"), 3, "playlists found")
+    if sc.link("https://soundcloud.com/flume") != "soundcloud:2976616":
+        raise AssertionError("link: flume")
+    # most tracks stream plainly (label music doesn't)
+    plain = [it for it in sc.search_videos("lofi").items
+             if not it["locked"]]
+    at_least(plain, 10, "tracks that play")
+
+
 CHECKS = [check_search, check_filters, check_video, check_chapters,
           check_comments, check_channel, check_youtube_live,
           check_posts_podcasts, check_playlist,
-          check_feed, check_suggest, check_doctor, check_twitch, check_soop]
+          check_feed, check_suggest, check_doctor, check_twitch, check_soop,
+          check_soundcloud]
 
 
 def main():

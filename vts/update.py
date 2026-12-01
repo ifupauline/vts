@@ -125,7 +125,7 @@ def update_rules(current):
 
 # --- Twitch's and SOOP's descriptions (twitch.json, soop.json) -------------
 
-SITE_FILES = ("twitch", "soop")
+SITE_FILES = ("twitch", "soop", "soundcloud")
 SITE_MAX = 64 * 1024
 
 
@@ -143,11 +143,10 @@ def site_cache_path(name):
 
 
 def _site_loader(name):
-    if name == "twitch":
-        from vts.sites.twitch import load_description
-    else:
-        from vts.sites.soop import load_description
-    return load_description
+    import importlib
+    if name not in SITE_FILES:
+        raise KeyError(name)
+    return importlib.import_module(f"vts.sites.{name}").load_description
 
 
 def best_site(name):

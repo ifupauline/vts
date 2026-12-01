@@ -24,6 +24,8 @@ all without a Google account.
 It keeps a list of favourite channels on your computer and sends a
 desktop notification for each of their new videos.
 History, Watch later and your own playlists stay on your computer too.
+The app also shows Twitch, SOOP and SoundCloud, without an account
+either.
 .PP
 Without a command,
 .B vts
@@ -220,6 +222,7 @@ desktop notification for each (none with
 nothing printed with
 .BR \-q ).
 A channel's first check only notes what is there.
+Favourite SoundCloud artists are checked too: their new tracks.
 Then say which favourites are live now, on YouTube, Twitch and SOOP
 (not with
 .BR \-q ,
@@ -274,16 +277,19 @@ The main keys
 .RB ( ? " shows them all):"
 .TP 14
 .B b
-The next site (YouTube, Twitch, SOOP), each with its screens and
-colours;
-.BR Alt+1 ", " Alt+2 ", " Alt+3
-go straight to YouTube, Twitch, SOOP.
+The next site (YouTube, Twitch, SOOP, SoundCloud), each with its screens
+and colours;
+.BR Alt+1 " to " Alt+4
+go straight to YouTube, Twitch, SOOP, SoundCloud.
 Twitch's and SOOP's Home list their favourite channels, those live
 first; live streams play through Streamlink (comes with vts), and
 .B d
 records them.
 A channel's page has tabs (Tab): past broadcasts, highlights, clips
 (Twitch); past broadcasts, highlights, Catch, all videos, posts (SOOP).
+SoundCloud's Home has the new tracks of your favourite artists; an
+artist's page has its tracks, popular ones, albums, playlists, reposts
+and likes; tracks play and download as sound.
 .TP
 .B R
 A Twitch live stream from its start (the broadcast it records).
@@ -450,7 +456,7 @@ default), in coloured blocks, or in one of the image formats.
 .BR updates " = " yes | no
 Automatic updates of the rules, of yt\-dlp, Streamlink and vts itself.
 .TP
-.BR start_site " = " youtube | twitch | soop | last
+.BR start_site " = " youtube | twitch | soop | soundcloud | last
 The site vts opens on; last: the one it was on when it quit.
 .TP
 .BR twitch.quality " = " best | 1080 | 720 | 480 | 360 | 160 | audio
@@ -463,9 +469,10 @@ on one found with
 .B /
 keeps it; Enter lists everyone live in it.
 .TP
-.BI twitch.tabs ", " soop.tabs " = tabs"
+.BI twitch.tabs ", " soop.tabs ", " soundcloud.tabs " = tabs"
 The tabs of a channel's page, with commas: past, highlights, uploads,
-clips (Twitch); past, highlights, catch, all, posts (SOOP).
+clips (Twitch); past, highlights, catch, all, posts (SOOP); tracks,
+popular, albums, playlists, reposts, likes (SoundCloud).
 .TP
 .BR twitch.rewind " = " yes | no
 .B p

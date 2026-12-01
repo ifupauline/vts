@@ -1,0 +1,29 @@
+{
+  "revision": 2026120201,
+  "api": "https://api-v2.soundcloud.com",
+  "key_pages": [
+    "https://m.soundcloud.com/",
+    "https://soundcloud.com/"
+  ],
+  "key_pattern": "[\"']?client_?[iI]d[\"']?\\s*[:=]\\s*[\"']([0-9a-zA-Z]{32})[\"']",
+  "key_scripts": "src=\"(https://a-v2\\.sndcdn\\.com/assets/[^\"]+\\.js)\"",
+  "key_days": 3,
+  "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0 Safari/537.36",
+  "page": 20,
+  "paths": {
+    "search_users": "/search/users?q={query}&limit=20",
+    "search_tracks": "/search/tracks?q={query}&limit=20",
+    "search_sets": "/search/playlists?q={query}&limit=20",
+    "user": "/users/{id}",
+    "tracks": "/users/{id}/tracks?limit=20&linked_partitioning=1",
+    "popular": "/users/{id}/toptracks?limit=20&linked_partitioning=1",
+    "albums": "/users/{id}/albums?limit=20&linked_partitioning=1",
+    "playlists": "/users/{id}/playlists_without_albums?limit=20&linked_partitioning=1",
+    "reposts": "/stream/users/{id}/reposts?limit=20&linked_partitioning=1",
+    "likes": "/users/{id}/likes?limit=20&linked_partitioning=1",
+    "newest": "/users/{id}/tracks?limit=10",
+    "set": "/playlists/{id}",
+    "tracks_by_id": "/tracks?ids={ids}",
+    "resolve": "/resolve?url={url}"
+  }
+}

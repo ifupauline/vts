@@ -75,7 +75,7 @@ def read_key(timeout):
     return _CHARS.get(k, k)
 
 
-# Alt+1, Alt+2, Alt+3: the site
+# Alt+1 to Alt+4: the site
 ALT_SITES = {f"M-{i + 1}": s for i, s in enumerate(sites.SITES)}
 
 
@@ -165,8 +165,9 @@ HELP = (
     "  Backspace h Esc                         back",
     "  1 Home  2 Favourites  3 Library  4 Settings",
     "  b                                       the next site: YouTube,"
-    " Twitch, SOOP",
-    "  Alt+1  Alt+2  Alt+3                     YouTube, Twitch, SOOP",
+    " Twitch, SOOP, SoundCloud",
+    "  Alt+1  Alt+2  Alt+3  Alt+4              YouTube, Twitch, SOOP, "
+    "SoundCloud",
     "  /  s                                    search (recent ones first)",
     "  r                                       reload",
     "On a video",
@@ -224,7 +225,7 @@ class App:
 
     # --- screens -----------------------------------------------------------
 
-    # --- sites: YouTube, Twitch, SOOP, each with its screens ---------------
+    # --- sites: YouTube, Twitch, SOOP, SoundCloud, each with its screens ---
 
     def home_of(self, site):
         """the Home of @site"""
@@ -243,7 +244,7 @@ class App:
         self.stack = self.stacks.get(site) or []
         if not self.stack:
             self.root(self.home_of(site))
-        elif site != "youtube" and len(self.stack) == 1:
+        elif site in sites.LIVE_SITES and len(self.stack) == 1:
             # who is live now, not when it was left
             self.stack[0].reload(self)
         save_last_site(site)
@@ -298,11 +299,11 @@ class App:
 
     def draw_top(self):
         D.hline(0, 0, D.cols(), D.pair(D.C_BAR))
-        # the three sites, the one shown standing out, then where it is
+        # the sites, the one shown standing out, then where it is
         x = 0
         D.text(0, x, " vts ", D.cols(), D.pair(D.C_BAR) | curses.A_BOLD)
         x += 5
-        roomy = D.cols() >= 70
+        roomy = D.cols() >= 82
         for site in sites.SITES:
             if not roomy and site != self.site:
                 continue
@@ -822,6 +823,8 @@ class App:
                 self.push(S.site_category(self, it["id"], it["title"]))
             elif it.kind == "channel":
                 self.push(S.site_channel(self, it["id"]))
+            elif it.kind == "playlist":
+                self.push(S.site_playlist(self, it["id"]))
             elif sites.is_live(it["id"]):
                 self.play_live(it)
             elif it.kind == "video":
@@ -846,16 +849,22 @@ class App:
         q = q.strip()
         if not q or any(c.isspace() for c in q):
             return False
-        # a Twitch or SOOP link: its channel, on its site
+        # a link of another site: what it names, on its site
         for site in sites.SITES[1:]:
             try:
                 ident = sites.get(site).link(q)
-            except KeyError:
+            except (KeyError, sites.SiteError):
                 continue
-            if ident:
-                self.go_site(site)
+            if not ident:
+                continue
+            self.go_site(site)
+            if sites.valid_channel_id(ident):
                 self.push(S.site_channel(self, ident))
-                return True
+            elif sites.valid_playlist_id(ident):
+                self.push(S.site_playlist(self, ident))
+            elif sites.valid_video_id(ident):
+                self.play([Item("video", id=ident, title=q)])
+            return True
         if self.site != "youtube":
             return False
         link = "/" in q or "youtu" in q
@@ -1039,6 +1048,10 @@ class App:
                 self.play_live(it, q)
             return
         site = sites.site_of(it["id"])
+        if site == "soundcloud":
+            # the sound, as SoundCloud has it
+            self.play([it])
+            return
         if site != "youtube":
             q = self.choose_live("Play in which quality?", f"{site}:live:x",
                                  self.cfg.soop_vod_quality if site == "soop"
@@ -1151,6 +1164,16 @@ class App:
         if sites.is_live(videos[0]["id"]):
             self.play_live(videos[0])
             return
+        if sites.site_of(videos[0]["id"]) == "soundcloud":
+            # SoundCloud's protected tracks can't play: said, left out
+            ok = [it for it in videos if not str(it["locked"] or "")
+                  .startswith("protected")]
+            if not ok:
+                from vts.sites.soundcloud import PROTECTED
+                self.say(f"{videos[0]['title']}: {PROTECTED}", True)
+                return
+            videos = ok
+            quality = config.QUALITY_AUDIO
         if quality is QUALITY_SETTING and \
                 sites.site_of(videos[0]["id"]) != "youtube":
             quality = height(self.cfg.soop_vod_quality if sites.site_of(
@@ -1274,7 +1297,12 @@ class App:
         if sites.is_live(it["id"]):
             self.record(it)
             return
-        how = self.choose_download("Download")
+        if str(it["locked"] or "").startswith("protected"):
+            from vts.sites.soundcloud import PROTECTED
+            self.say(f"{it['title']}: {PROTECTED}", True)
+            return
+        how = self.choose_download("Download", sites.site_of(it["id"]) ==
+                                   "soundcloud")
         if how is None:
             return
         quality, fmt, sound, name = how
@@ -1293,9 +1321,16 @@ class App:
         self.downloads.append(DownloadJob(dl, it, folder, name))
         self.say(f"Downloading ({name}): the top bar follows it")
 
-    def choose_download(self, title):
+    def choose_download(self, title, sound_only=False):
         """(quality, sound format, sound quality, its name), from a menu;
-        None if nothing was chosen"""
+        None if nothing was chosen. @sound_only: SoundCloud's tracks"""
+        if sound_only:
+            names = ["As SoundCloud has it"] + list(self.SOUND_NAMES[1:])
+            pick = self.choose(title, names, 0)
+            if pick < 0:
+                return None
+            return (config.QUALITY_AUDIO, self.SOUND[pick], "high",
+                    names[pick])
         qs = player.QUALITIES[:-1]
         names = [f"Video, {player.quality_name(q)}" for q in qs] + \
             list(self.SOUND_NAMES)
@@ -1328,8 +1363,10 @@ class App:
     def download_all(self, it, tab=None):
         """D: all the videos of a playlist, or of a channel's tab, in one
         go (yt-dlp goes through them)"""
-        if not it or sites.site_of(it["id"]) != "youtube":
-            self.say("D downloads a whole YouTube playlist or channel", True)
+        if not it or sites.site_of(it["id"]) not in ("youtube",
+                                                      "soundcloud"):
+            self.say("D downloads a whole YouTube or SoundCloud playlist or "
+                     "channel", True)
             return
         try:
             url = player.whole_url(it, tab)
@@ -1340,7 +1377,8 @@ class App:
         what = it["title"] or it["id"]
         if tab:
             what += f", {TAB_LABELS.get(tab, tab)}"
-        how = self.choose_download(f"Download all of {what}")
+        how = self.choose_download(f"Download all of {what}",
+                                   sites.site_of(it["id"]) == "soundcloud")
         if how is None:
             return
         quality, fmt, sound, name = how
@@ -1698,9 +1736,11 @@ class App:
             self.root(S.settings(self))
         elif key in ("/", "s"):
             yt = self.site == "youtube"
-            q = self.prompt("Search" if yt else
-                            f"Find a {sites.NAMES[self.site]} channel (its "
-                            "name, or a link)", suggest=yt, recent=yt)
+            q = self.prompt(
+                "Search" if yt else "Find a SoundCloud artist, track or "
+                "playlist (or a link)" if self.site == "soundcloud" else
+                f"Find a {sites.NAMES[self.site]} channel (its name, or a "
+                "link)", suggest=yt, recent=yt)
             if q:
                 if yt:
                     try:

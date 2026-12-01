@@ -14,12 +14,18 @@ their site, so that one library holds them all:
     soop:vod:NUMBER       one of its past broadcasts
     twitch:cat:NUMBER     a category (a game): twitch:cat:11989
     soop:cat:NUMBER       soop:cat:00040001
+    soundcloud:NUMBER     an artist
+    soundcloud:track:N    one of its tracks
+    soundcloud:set:N      a playlist or an album
 """
 
 from vts import rules
 
-SITES = ("youtube", "twitch", "soop")
-NAMES = {"youtube": "YouTube", "twitch": "Twitch", "soop": "SOOP"}
+SITES = ("youtube", "twitch", "soop", "soundcloud")
+NAMES = {"youtube": "YouTube", "twitch": "Twitch", "soop": "SOOP",
+         "soundcloud": "SoundCloud"}
+# the sites with live streams (SoundCloud has none)
+LIVE_SITES = ("twitch", "soop")
 
 _LOWER = frozenset("abcdefghijklmnopqrstuvwxyz0123456789_")
 
@@ -38,7 +44,13 @@ def soop_id(s):
     return isinstance(s, str) and _login(s, 2, 40)
 
 
-_CHANNEL = {"twitch": twitch_login, "soop": soop_id}
+def _number(s):
+    return isinstance(s, str) and s.isascii() and s.isdigit() and \
+        1 <= len(s) <= 20
+
+
+# SoundCloud: an artist by the number SoundCloud gives (soundcloud:2976616)
+_CHANNEL = {"twitch": twitch_login, "soop": soop_id, "soundcloud": _number}
 
 
 def site_of(ident):
@@ -89,7 +101,17 @@ def valid_video_id(s):
             return soop_id(name)
         return what == "vod" and name.isascii() and name.isdigit() and \
             len(name) <= 20
+    if site == "soundcloud":
+        return what == "track" and _number(name)
     return False
+
+
+def valid_playlist_id(s):
+    """a playlist or album of SoundCloud: soundcloud:set:NUMBER"""
+    if not isinstance(s, str):
+        return False
+    site, what, name = split(s)
+    return site == "soundcloud" and what == "set" and _number(name)
 
 
 def category_id(site, code):
@@ -101,7 +123,7 @@ def valid_category_id(s):
     if not isinstance(s, str):
         return False
     site, what, code = split(s)
-    return site in _CHANNEL and what == "cat" and code.isascii() and \
+    return site in LIVE_SITES and what == "cat" and code.isascii() and \
         code.isdigit() and 1 <= len(code) <= 20
 
 
@@ -187,6 +209,9 @@ def get(key):
         elif key == "soop":
             from vts.sites.soop import Soop
             _made[key] = Soop()
+        elif key == "soundcloud":
+            from vts.sites.soundcloud import SoundCloud
+            _made[key] = SoundCloud()
         else:
             raise KeyError(key)
     return _made[key]
@@ -217,6 +242,11 @@ def live_url(ident):
 def page_url(ident):
     """the web page of a Twitch or SOOP channel, stream or broadcast"""
     site, what, name = split(ident)
+    if site == "soundcloud":
+        # as yt-dlp knows them, by their number
+        return "https://api.soundcloud.com/" + {
+            "track": "tracks", "set": "playlists"}.get(what, "users") + \
+            f"/{name}"
     if site == "twitch":
         if what == "vod":
             return f"https://www.twitch.tv/videos/{name}"
@@ -229,6 +259,16 @@ def page_url(ident):
         # yt-dlp knows SOOP's broadcasts by this address
         return f"https://vod.sooplive.com/player/{name}"
     return f"https://www.sooplive.co.kr/station/{name}"
+
+
+def web_url(ident):
+    """a page a browser shows, of a Twitch, SOOP or SoundCloud id"""
+    if site_of(ident) == "soundcloud":
+        # SoundCloud's own player, by the track's number
+        import urllib.parse
+        return "https://w.soundcloud.com/player/?url=" + \
+            urllib.parse.quote(page_url(ident), safe="")
+    return page_url(ident)
 
 
 def is_live(ident):

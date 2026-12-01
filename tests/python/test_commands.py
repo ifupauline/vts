@@ -242,6 +242,30 @@ def test_search_dropped_filters(vts):
     assert r.code == 2 and "expected relevance, popularity" in r.err, r
 
 
+def test_check_soundcloud(vts, env, monkeypatch):
+    # a favourite artist: its newest tracks noted the first time, then a
+    # track not seen before is new (printed, notified)
+    for k, v in env.items():
+        monkeypatch.setenv(k, v)
+    from vts.library import Library
+    with Library() as lib:
+        lib.fav_add("soundcloud:2976616", "Flume", "flume")
+    r = vts("check", "-n", "--no-live")
+    assert r.code == 0 and r.out == "" and "for the first time" in r.err, r
+    with Library() as lib:
+        newest = lib.seen_recent(0, "soundcloud").items
+        assert len(newest) == 3 and lib.seen_recent(0).items == []
+        lib._run("DELETE FROM seen WHERE video_id = ?", (newest[0]["id"],))
+    r = vts("check", "-n", "--no-live")
+    assert r.code == 0, r
+    lines = [ln.split("\t") for ln in r.out.splitlines()]
+    assert [ln[:2] for ln in lines] == [["video", newest[0]["id"]]], r.out
+    assert lines[0][3] == "Flume"
+    # played from the command line, as notifications' Play button does
+    r = vts("play", "--help")
+    assert r.code == 0
+
+
 def test_search_as_handle(vts):
     # YouTube finds nothing for these words: they are a channel's handle
     r = vts("search", "kurzgesagt")
@@ -261,8 +285,9 @@ def test_update_rules(vts, env, youtube):
         dict(builtin, revision=rev + 1)).encode(), method="POST")
     urllib.request.urlopen(req, timeout=10).read()
     r = vts("update", "--rules")
-    assert r.code == 0 and r.out == f"rules: revision {rev + 1} " \
-        f"(was {rev})\ntwitch.json: up to date\nsoop.json: up to date\n", r
+    assert r.code == 0 and r.out == (
+        f"rules: revision {rev + 1} (was {rev})\ntwitch.json: up to date\n"
+        "soop.json: up to date\nsoundcloud.json: up to date\n"), r
     assert os.path.exists(os.path.join(cache_dir(env), "rules.json"))
     assert vts("--offline", "update").code == 1
 

@@ -180,7 +180,8 @@ def main():
            "XDG_CACHE_HOME": os.path.join(work, ".cache"),
            "XDG_RUNTIME_DIR": os.path.join(work, "run"),
            "VTS_BASE_URL": url, "VTS_IMAGE_URL": url,
-           "VTS_TWITCH_URL": url + "/gql", "VTS_SOOP_URL": url}
+           "VTS_TWITCH_URL": url + "/gql", "VTS_SOOP_URL": url,
+           "VTS_SOUNDCLOUD_URL": url}
     # a favourite, so Home has something
     subprocess.run([vts, "fav", "add", "-g", "Science", "@kurzgesagt"],
                    env=env, check=True, capture_output=True)
@@ -234,8 +235,17 @@ def main():
         t.pump(None, 2)
         shots.append(("soop", "vts: a SOOP channel",
                       svg(t.screen, "SOOP")))
+        # SoundCloud: an artist's page, its tabs
+        t.keys("\x1b4", "No SoundCloud artists yet.")
+        t.keys("/", "Find a SoundCloud artist")
+        t.keys("flume\r", "followers")
+        t.keys("\r", "Tracks  Popular")
+        t.keys("\t", "Never Be Like You")
+        t.pump(None, 2)
+        shots.append(("soundcloud", "vts: a SoundCloud artist",
+                      svg(t.screen, "SoundCloud")))
         # Home quits
-        t.keys("1", "SOOP favourites")
+        t.keys("1", "SoundCloud artists")
         os.write(t.fd, b"q")
         os.waitpid(t.pid, 0)
     finally:

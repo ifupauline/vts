@@ -433,6 +433,125 @@
         "path": "sch.sooplive.co.kr/api.php?m=vodSearch&v=1.0&szKeyword=%EA%B9%80%EC%A7%80%EC%84%B1%20effort%EA%B9%80%EC%A0%95%EC%9A%B0&szOrder=reg_date&szFileType=ALL&nPageNo=1&nListCnt=20&c=UTF-8"
       },
       "file": "soop-vodsearch-momo130.json"
+    },
+    {
+      "endpoint": "soundcloud",
+      "match": {
+        "path": "m.soundcloud.com/"
+      },
+      "file": "soundcloud-m.html"
+    },
+    {
+      "endpoint": "soundcloud",
+      "match": {
+        "path": "api-v2.soundcloud.com/search/users?q=flume&limit=20"
+      },
+      "file": "soundcloud-search-users-flume.json"
+    },
+    {
+      "endpoint": "soundcloud",
+      "match": {
+        "path": "api-v2.soundcloud.com/search/tracks?q=flume&limit=20"
+      },
+      "file": "soundcloud-search-tracks-flume.json"
+    },
+    {
+      "endpoint": "soundcloud",
+      "match": {
+        "path": "api-v2.soundcloud.com/search/playlists?q=flume&limit=20"
+      },
+      "file": "soundcloud-search-sets-flume.json"
+    },
+    {
+      "endpoint": "soundcloud",
+      "match": {
+        "path": "api-v2.soundcloud.com/users/2976616"
+      },
+      "file": "soundcloud-user-flume.json"
+    },
+    {
+      "endpoint": "soundcloud",
+      "match": {
+        "path": "api-v2.soundcloud.com/users/2976616/tracks?limit=20&linked_partitioning=1"
+      },
+      "file": "soundcloud-tracks-flume.json"
+    },
+    {
+      "endpoint": "soundcloud",
+      "match": {
+        "path": "api-v2.soundcloud.com/users/2976616/tracks?offset=2023-05-24T00%3A00%3A00.000Z%2Ctracks%2C00000000001501368235&limit=20"
+      },
+      "file": "soundcloud-tracks-flume-2.json"
+    },
+    {
+      "endpoint": "soundcloud",
+      "match": {
+        "path": "api-v2.soundcloud.com/users/2976616/toptracks?limit=20&linked_partitioning=1"
+      },
+      "file": "soundcloud-popular-flume.json"
+    },
+    {
+      "endpoint": "soundcloud",
+      "match": {
+        "path": "api-v2.soundcloud.com/users/2976616/albums?limit=20&linked_partitioning=1"
+      },
+      "file": "soundcloud-albums-flume.json"
+    },
+    {
+      "endpoint": "soundcloud",
+      "match": {
+        "path": "api-v2.soundcloud.com/users/2976616/playlists_without_albums?limit=20&linked_partitioning=1"
+      },
+      "file": "soundcloud-playlists-flume.json"
+    },
+    {
+      "endpoint": "soundcloud",
+      "match": {
+        "path": "api-v2.soundcloud.com/stream/users/2976616/reposts?limit=20&linked_partitioning=1"
+      },
+      "file": "soundcloud-reposts-flume.json"
+    },
+    {
+      "endpoint": "soundcloud",
+      "match": {
+        "path": "api-v2.soundcloud.com/users/2976616/likes?limit=20&linked_partitioning=1"
+      },
+      "file": "soundcloud-likes-flume.json"
+    },
+    {
+      "endpoint": "soundcloud",
+      "match": {
+        "path": "api-v2.soundcloud.com/users/2976616/tracks?limit=10"
+      },
+      "file": "soundcloud-newest-flume.json"
+    },
+    {
+      "endpoint": "soundcloud",
+      "match": {
+        "path": "api-v2.soundcloud.com/playlists/2042574897"
+      },
+      "file": "soundcloud-set-dumb.json"
+    },
+    {
+      "endpoint": "soundcloud",
+      "match": {
+        "path": "api-v2.soundcloud.com/tracks?ids=2119856022%2C2119859952%2C2119856187%2C2119850139%2C2119859658"
+      },
+      "file": "soundcloud-tracks-dumb.json"
+    },
+    {
+      "endpoint": "soundcloud",
+      "match": {
+        "path": "api-v2.soundcloud.com/resolve?url=https%3A%2F%2Fsoundcloud.com%2Fflume"
+      },
+      "file": "soundcloud-resolve-flume.json"
+    },
+    {
+      "endpoint": "soundcloud",
+      "match": {
+        "path": "api-v2.soundcloud.com/resolve?url=https%3A%2F%2Fsoundcloud.com%2Fflume%2Fsets%2Fdumb-499556491"
+      },
+      "file": "soundcloud-resolve-dumb.json"
     }
   ]
 }

@@ -2,6 +2,7 @@
 """Twitch and SOOP, against the recorded answers of the fake server"""
 import datetime
 import json
+import os
 
 import pytest
 
@@ -300,3 +301,81 @@ def test_soop_videos_and_posts(soop):
     mine = soop.search_videos("김지성", "soop:momo130")
     assert mine.items and all(it["channel_id"] == "soop:momo130"
                               for it in mine.items)
+
+
+# --- SoundCloud ------------------------------------------------------------
+
+@pytest.fixture
+def soundcloud(youtube, monkeypatch, tmp_path):
+    from vts.sites import soundcloud as sc
+    monkeypatch.setenv("VTS_SOUNDCLOUD_URL", youtube.url)
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "local"))
+    return sc.SoundCloud()
+
+
+def test_soundcloud_find_and_channel(soundcloud):
+    found = soundcloud.find("flume")
+    assert found[0]["id"] == "soundcloud:2976616" and found[0].kind == \
+        "channel" and found[0]["handle"] == "flume"
+    assert found[0]["subscribers"].endswith(" followers")
+    c, live = soundcloud.channel("soundcloud:2976616")
+    assert c["title"] == "Flume" and live is None
+    assert c["videos"].endswith(" tracks")
+    tracks = soundcloud.search_videos("flume").items
+    assert len(tracks) == 4 and tracks[0]["id"].startswith(
+        "soundcloud:track:") and tracks[0]["duration"]
+    sets = soundcloud.search_sets("flume")
+    assert sets and all(s.kind == "playlist" for s in sets)
+
+
+def test_soundcloud_key(soundcloud):
+    from vts import platform
+    key = "TestKeyTestKeyTestKeyTestKey0123"  # fake_server.SOUNDCLOUD_KEY
+    # the key of SoundCloud's page, kept for the next time
+    soundcloud.find("flume")
+    assert soundcloud.client_id == key
+    with open(os.path.join(platform.cache_dir(), "soundcloud-key")) as f:
+        assert f.read().split()[0] == key
+    # one SoundCloud no longer takes (401): its page read again
+    soundcloud.client_id = "Stale" * 6 + "ab"
+    assert soundcloud.find("flume")
+    assert soundcloud.client_id == key
+
+
+def test_soundcloud_tabs(soundcloud):
+    p = soundcloud.videos("soundcloud:2976616", "tracks")
+    assert len(p.items) == 4 and p.continuation
+    # label music: encrypted only, said so
+    assert any(str(it["locked"]).startswith("protected") for it in p.items)
+    more = soundcloud.videos("soundcloud:2976616", "tracks", p.continuation)
+    assert len(more.items) == 2 and more.continuation is None
+    assert all(it.kind == "playlist" and it["game"] == "album"
+               for it in soundcloud.videos("soundcloud:2976616",
+                                           "albums").items)
+    likes = soundcloud.videos("soundcloud:2976616", "likes").items
+    assert likes and {it.kind for it in likes} <= {"video", "playlist"}
+    for k in ("popular", "playlists", "reposts"):
+        assert soundcloud.videos("soundcloud:2976616", k).items, k
+    with pytest.raises(sites.SiteError):
+        soundcloud.videos("soundcloud:2976616", "posts")
+    newest = soundcloud.newest("soundcloud:2976616")
+    assert len(newest) == 3 and all(it["date"] for it in newest)
+
+
+def test_soundcloud_playlist_and_links(soundcloud):
+    info, p = soundcloud.playlist("soundcloud:set:2042574897")
+    # the album's 10 tracks: 5 given whole, 5 asked by their number
+    assert info["title"] == "DUMB" and len(p.items) == 10
+    assert all(it["title"] and it["duration"] for it in p.items)
+    assert soundcloud.link("https://soundcloud.com/flume") == \
+        "soundcloud:2976616"
+    assert soundcloud.link("https://m.soundcloud.com/flume/sets/"
+                           "dumb-499556491") == "soundcloud:set:2042574897"
+    assert soundcloud.link("https://example.com/flume") is None
+    assert sites.page_url("soundcloud:track:5") == \
+        "https://api.soundcloud.com/tracks/5"
+    assert sites.web_url("soundcloud:track:5").startswith(
+        "https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi")
+    assert sites.valid_playlist_id("soundcloud:set:1") and not \
+        sites.valid_playlist_id("soundcloud:set:x")

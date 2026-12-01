@@ -71,7 +71,7 @@ def wait_action(cfg, notifier, video, summary, body):
     `vts notified`: show the notification with its buttons, wait for one
     to be clicked, do what it says
     """
-    from vts.rules import valid_video_id
+    from vts.sites import valid_video_id
     if not valid_video_id(video):
         return 2
     try:
@@ -90,11 +90,14 @@ def wait_action(cfg, notifier, video, summary, body):
         from vts import video as v
         from vts.library import EXISTS, WATCH_LATER, LibError, Library
         from vts.rules import Item
+        from vts.sites import site_of
         from vts.youtube import Client, YouTubeError
-        try:
-            it = v.get(Client(cfg), video).info
-        except YouTubeError:
-            it = Item("video", id=video, title=body)
+        it = Item("video", id=video, title=body)
+        if site_of(video) == "youtube":
+            try:
+                it = v.get(Client(cfg), video).info
+            except YouTubeError:
+                pass
         try:
             with Library() as lib:
                 lib.list_add(WATCH_LATER, it)
@@ -118,8 +121,11 @@ def _toast(summary, body, video):
     """a Windows notification, through PowerShell (nothing to install)"""
     actions = ""
     if video:
-        url = f"https://www.youtube.com/watch?v={video}"
-        actions = ('<actions><action content="Open on YouTube" '
+        from vts import sites
+        site = sites.site_of(video)
+        url = f"https://www.youtube.com/watch?v={video}" if site == \
+            "youtube" else sites.web_url(video)
+        actions = (f'<actions><action content="Open on {sites.NAMES[site]}" '
                    f'activationType="protocol" arguments="{_xml(url)}"/>'
                    "</actions>")
     xml = ('<toast><visual><binding template="ToastGeneric">'

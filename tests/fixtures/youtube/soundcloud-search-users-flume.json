@@ -1,0 +1,179 @@
+{
+ "collection": [
+  {
+   "avatar_url": "https://i1.sndcdn.com/avatars-sAZPcKyZpXJ0J0u5-JHfNSg-large.jpg",
+   "city": "Sydney",
+   "comments_count": 0,
+   "country_code": "AU",
+   "created_at": null,
+   "creator_subscriptions": [
+    {
+     "product": {
+      "id": "creator-pro-unlimited"
+     }
+    }
+   ],
+   "creator_subscription": {
+    "product": {
+     "id": "creator-pro-unlimited"
+    }
+   },
+   "description": "Management: flume@threesixzero.com",
+   "followers_count": 2229169,
+   "followings_count": 202,
+   "first_name": "",
+   "full_name": "",
+   "groups_count": 0,
+   "id": 2976616,
+   "kind": "user",
+   "last_modified": "2026-02-13T20:55:02Z",
+   "last_name": "",
+   "likes_count": 153,
+   "playlist_likes_count": 9,
+   "permalink": "flume",
+   "permalink_url": "https://soundcloud.com/flume",
+   "playlist_count": 46,
+   "reposts_count": null,
+   "track_count": 412,
+   "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A2976616",
+   "urn": "soundcloud:users:2976616",
+   "username": "Flume",
+   "verified": true,
+   "visuals": {
+    "urn": "soundcloud:users:2976616",
+    "enabled": true,
+    "visuals": [
+     {
+      "urn": "soundcloud:visuals:252511293",
+      "entry_time": 0,
+      "visual_url": "https://i1.sndcdn.com/visuals-000002976616-s7OpfC-original.jpg"
+     }
+    ],
+    "tracking": null
+   },
+   "badges": {
+    "pro": false,
+    "creator_mid_tier": false,
+    "pro_unlimited": true,
+    "verified": true
+   },
+   "station_urn": "soundcloud:system-playlists:artist-stations:2976616",
+   "station_permalink": "artist-stations:2976616",
+   "date_of_birth": null
+  },
+  {
+   "avatar_url": "https://i1.sndcdn.com/avatars-i9g1bdiLqtffDz8j-yXqQMg-large.jpg",
+   "city": null,
+   "comments_count": 0,
+   "country_code": null,
+   "created_at": null,
+   "creator_subscriptions": [
+    {
+     "product": {
+      "id": "creator-pro-unlimited"
+     }
+    }
+   ],
+   "creator_subscription": {
+    "product": {
+     "id": "creator-pro-unlimited"
+    }
+   },
+   "description": "Hey, happy to see you here!\n\nI fell in love with techno through punchy basslines, flashing lights, and that feeling of connection on the dancefloor at my first Fusion festival. Those moments have stayed with me ever since and eventually nudged me to step behind the decks myself.\n\nSo in 2025, I decided to give it a try and started building my own sets, which sit somewhere between dark atmospheres, melodic drive, and pushing beats.\n\nNow based in Berlin, I’m here to learn, grow, and connect with the community. I’m still at the very beginning of this journey, but if my music may already lift your mood, gets you moving, or just makes you smile — that’s exactly why I put it out there.\n\nAny feedback, like, comment, or follow means a lot to me and each one makes me smile right back.\n\nCheers!",
+   "followers_count": 69,
+   "followings_count": 150,
+   "first_name": "",
+   "full_name": "",
+   "groups_count": 0,
+   "id": 1273280119,
+   "kind": "user",
+   "last_modified": "2026-07-23T20:27:48Z",
+   "last_name": "",
+   "likes_count": 112,
+   "playlist_likes_count": 2,
+   "permalink": "flume_de",
+   "permalink_url": "https://soundcloud.com/flume_de",
+   "playlist_count": 10,
+   "reposts_count": null,
+   "track_count": 11,
+   "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A1273280119",
+   "urn": "soundcloud:users:1273280119",
+   "username": "Flume (DE)",
+   "verified": false,
+   "visuals": null,
+   "badges": {
+    "pro": false,
+    "creator_mid_tier": false,
+    "pro_unlimited": true,
+    "verified": false
+   },
+   "station_urn": "soundcloud:system-playlists:artist-stations:1273280119",
+   "station_permalink": "artist-stations:1273280119",
+   "date_of_birth": null
+  },
+  {
+   "avatar_url": "https://i1.sndcdn.com/avatars-6wnCDL2y0l28cYpv-5vydGg-large.jpg",
+   "city": "NorthPlatte",
+   "comments_count": 0,
+   "country_code": "US",
+   "created_at": null,
+   "creator_subscriptions": [
+    {
+     "product": {
+      "id": "free"
+     }
+    }
+   ],
+   "creator_subscription": {
+    "product": {
+     "id": "free"
+    }
+   },
+   "description": null,
+   "followers_count": 662,
+   "followings_count": 1,
+   "first_name": "Pia",
+   "full_name": "Pia Cory",
+   "groups_count": 0,
+   "id": 1728899171,
+   "kind": "user",
+   "last_modified": "2026-07-20T14:19:29Z",
+   "last_name": "Cory",
+   "likes_count": 9,
+   "playlist_likes_count": 0,
+   "permalink": "flumelyricofyficial",
+   "permalink_url": "https://soundcloud.com/flumelyricofyficial",
+   "playlist_count": 0,
+   "reposts_count": null,
+   "track_count": 1,
+   "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A1728899171",
+   "urn": "soundcloud:users:1728899171",
+   "username": "Flume Lyric",
+   "verified": false,
+   "visuals": {
+    "urn": "soundcloud:users:1728899171",
+    "enabled": true,
+    "visuals": [
+     {
+      "urn": "soundcloud:visuals:270966246",
+      "entry_time": 0,
+      "visual_url": "https://i1.sndcdn.com/visuals-001728899171-BzBkrP-original.jpg"
+     }
+    ],
+    "tracking": null
+   },
+   "badges": {
+    "pro": false,
+    "creator_mid_tier": false,
+    "pro_unlimited": false,
+    "verified": false
+   },
+   "station_urn": "soundcloud:system-playlists:artist-stations:1728899171",
+   "station_permalink": "artist-stations:1728899171",
+   "date_of_birth": null
+  }
+ ],
+ "total_results": 278,
+ "next_href": null,
+ "query_urn": "soundcloud:search:82682c407d9c401ab0af0ceed8693ff5"
+}

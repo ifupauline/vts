@@ -248,7 +248,7 @@ class SiteHome(Screen):
         D.text(y + 3, 2, f"/ finds a {name} channel or category by its "
                "name (or a link to it), and f keeps it.", app.cols - 4)
         D.text(y + 4, 2, "b goes to the next site (Alt+1 YouTube, Alt+2 "
-               "Twitch, Alt+3 SOOP).", app.cols - 4)
+               "Twitch, Alt+3 SOOP, Alt+4 SoundCloud).", app.cols - 4)
         return y + 6
 
 
@@ -276,23 +276,36 @@ class SiteSearch(Screen):
         except sites.SiteError as e:
             app.failed(e)
             channels = []
-        try:
-            cats = site.categories(self.query)[:CATEGORIES_FOUND]
-        except sites.SiteError:
-            cats = []
-        videos = []
-        if self.site == "soop":
-            # SOOP: its videos with these words in their title too
+        cats = []
+        if self.site in sites.LIVE_SITES:
+            try:
+                cats = site.categories(self.query)[:CATEGORIES_FOUND]
+            except sites.SiteError:
+                pass
+        videos = sets = []
+        if self.site in ("soop", "soundcloud"):
+            # its videos (tracks) with these words in their title too
             try:
                 videos = site.search_videos(self.query).items
             except sites.SiteError:
                 pass
-        self.items = cats + channels + videos
+        if self.site == "soundcloud":
+            try:
+                sets = site.search_sets(self.query)
+            except sites.SiteError:
+                pass
+        self.items = cats + channels + videos + sets
         if cats:
             self.labels[0] = "Categories"
             self.labels[len(cats)] = "Channels"
         if videos:
-            self.labels[len(cats) + len(channels)] = "Videos"
+            self.labels[len(cats) + len(channels)] = \
+                "Tracks" if self.site == "soundcloud" else "Videos"
+        if channels and self.site == "soundcloud":
+            self.labels[len(cats)] = "Artists"
+        if sets:
+            self.labels[len(cats) + len(channels) + len(videos)] = \
+                "Playlists and albums"
 
     def header(self, app, y):
         if self.items:
@@ -389,6 +402,9 @@ def site_search(app, site, query):
 SITE_TAB_NAMES = {"past": "Past broadcasts", "highlights": "Highlights",
                   "uploads": "Uploads", "clips": "Clips", "catch": "Catch",
                   "all": "All videos", "posts": "Posts",
+                  "tracks": "Tracks", "popular": "Popular",
+                  "albums": "Albums", "playlists": "Playlists",
+                  "reposts": "Reposts", "likes": "Likes",
                   "search": "Search"}
 
 
@@ -415,6 +431,9 @@ class SiteChannel(Screen):
 
     @property
     def hints(self):
+        if self.site == "soundcloud":
+            return ("Enter open  P play all  d download  D download all  "
+                    "Tab next tab  / search  f favourite  ? help")
         h = "Enter play  Q quality  d download or record"
         if self.site == "twitch":
             h += "  R from its start"
@@ -476,7 +495,8 @@ class SiteChannel(Screen):
                 elif self.tab == "posts":
                     p = site.posts(self.ident)
                 elif self.tab == "search":
-                    # Twitch searches nothing: the tab's videos, kept so
+                    # Twitch and SoundCloud search nothing in a channel:
+                    # the tab's videos, kept so
                     p = Page()
                     words = self.query.lower().split()
                     p.items = [it for it in self.found if all(
@@ -533,13 +553,22 @@ class SiteChannel(Screen):
             self.tab = self.tabs[t]
             self.load_tab(app)
             return True
+        if key == "D" and self.site == "soundcloud":
+            if self.tab in ("albums", "playlists", "likes", "reposts"):
+                app.download_all(super().selected())
+            else:
+                app.download_all(self.channel, "tracks")
+            return True
+        if key == "P" and self.site == "soundcloud":
+            app.play([it for it in self.items if it.kind == "video"])
+            return True
         if key == "/" and self.tabs:
-            if self.site == "twitch" and not self.found:
+            if self.site != "soop" and not self.found:
                 app.say("Twitch has no search: / looks in a tab's videos",
                         True)
                 return True
             q = app.prompt("Search the channel's videos" if self.site ==
-                           "soop" else "Search its videos' titles",
+                           "soop" else "Search the titles of its tab",
                            self.query or "")
             if q and q.strip():
                 self.query = q.strip()
@@ -560,7 +589,7 @@ class SiteChannel(Screen):
         y += 2
         if c["description"]:
             y += D.wrapped(y, 1, c["description"], app.cols - 2, 3)
-        if not self.live:
+        if not self.live and self.site in sites.LIVE_SITES:
             D.text(y + 1, 1, "Not live right now.", app.cols - 2,
                    curses.A_BOLD)
             y += 2
@@ -590,9 +619,124 @@ def site_channel(app, ident):
 
 
 def site_home(app, site):
-    s = SiteHome(site)
+    s = SoundCloudHome() if site == "soundcloud" else SiteHome(site)
     s.load(app)
     return s
+
+
+class SoundCloudHome(Screen):
+    """SoundCloud's Home: what you stopped in the middle, then the newest
+    tracks of your favourite artists (r looks for new ones, as vts check)"""
+    hints = ("Enter play  P play from here on  d download  w later  r new "
+             "tracks  / find  b next site")
+
+    def __init__(self):
+        super().__init__("Home")
+        self.site = "soundcloud"
+
+    def load(self, app, looked=False):
+        self.items = []
+        self.labels = {}
+        try:
+            cont = []
+            for w in app.lib.hist_list(50, "soundcloud"):
+                if len(cont) >= HOME_CONTINUE:
+                    break
+                if w.watched or w.position <= 0:
+                    continue
+                it = w.item
+                it.f["published"] = (f"stopped at "
+                                     f"{util.format_time(w.position)} of "
+                                     f"{util.format_time(w.length)}")
+                cont.append(it)
+            if cont:
+                self.labels[0] = "Continue listening"
+                self.items += cont
+            recent = app.lib.seen_recent(HOME_RECENT, "soundcloud")
+            favs = app.lib.favs("soundcloud")
+        except LibError as e:
+            app.failed(e)
+            return
+        if favs and not recent.items and not looked:
+            # artists never looked at yet: their newest tracks, now
+            self.reload(app)
+            return
+        if recent.items:
+            self.labels[len(self.items)] = "New from your artists"
+            self.items += recent.items
+        self.done = bool(self.items)
+
+    def reload(self, app):
+        """r: the newest tracks of the favourite artists"""
+        app.busy("Looking for new tracks...")
+        try:
+            c = check.run_soundcloud(app.lib)
+            n = len(c.fresh.items)
+            app.say(f"{n} new track{'' if n == 1 else 's'}"
+                    + (" (some artists couldn't be asked)" if c.failed
+                       else ""), bool(c.failed))
+        except LibError as e:
+            app.failed(e)
+        self.load(app, True)
+        return True
+
+    def header(self, app, y):
+        if self.items:
+            return y
+        D.text(y + 1, 2, "No SoundCloud artists yet." if not
+               app.lib.favs("soundcloud") else
+               "Nothing new yet: r to look for new tracks.", app.cols - 4,
+               curses.A_BOLD)
+        D.text(y + 3, 2, "/ finds an artist, a track or a playlist by its "
+               "name (or a link), and f keeps an artist.", app.cols - 4)
+        D.text(y + 4, 2, "b goes to the next site.", app.cols - 4)
+        return y + 6
+
+
+class SitePlaylist(Screen):
+    """a SoundCloud playlist or album: all its tracks"""
+    hints = ("Enter play from here  P play all  d download  D download all "
+             " w later  ? help")
+
+    def __init__(self, ident):
+        super().__init__("Playlist")
+        self.ident = ident
+        self.info = None
+        self.done = True
+
+    def reload(self, app):
+        app.busy("Loading the playlist...")
+        try:
+            self.info, p = sites.get("soundcloud").playlist(self.ident)
+        except sites.SiteError as e:
+            app.failed(e)
+            return False
+        self.title = self.info["title"]
+        self.items = p.items
+        return True
+
+    def key(self, app, key):
+        if key == "D":
+            app.download_all(self.info)
+            return True
+        if key in ("\r", "ENTER") and self.items:
+            # from this track on, as an album plays
+            app.play(self.items[self.sel:])
+            return True
+        return False
+
+    def header(self, app, y):
+        i = self.info
+        D.text(y, 1, i["title"], app.cols - 2, curses.A_BOLD)
+        D.text(y + 1, 1, " · ".join(x for x in (
+            i["game"], i["channel"], i["videos"], i["published"]) if x),
+            app.cols - 2, D.pair(D.C_DIM))
+        return y + 3
+
+
+def site_playlist(app, ident):
+    s = SitePlaylist(ident)
+    return s if s.reload(app) else None
 
 
 # --- Search ------------------------------------------------------------------
@@ -1364,8 +1508,9 @@ class Favourites(Screen):
             self.items.append(Item(
                 "channel", id=fv.id, title=fv.name, handle=fv.handle,
                 subscribers=(("notified" if fv.notify else "not notified")
-                             + ("" if fv.shorts else ", no Shorts"))
-                if yt else None))
+                             + ("" if fv.shorts or not yt else
+                                ", no Shorts"))
+                if yt or self.site == "soundcloud" else None))
 
     def header(self, app, y):
         if self.items:
@@ -1391,8 +1536,10 @@ class Favourites(Screen):
         if key in ("-", "DELETE", "f"):
             if it:
                 app.favourite(it["id"], it["title"])
-        elif not yt and key in ("n", "S", "e", "i"):
-            # YouTube's: notifications, Shorts, its files
+        elif not yt and key in ("S", "e", "i") or \
+                key == "n" and self.site in sites.LIVE_SITES:
+            # YouTube's: Shorts, its files; notifications: YouTube's and
+            # SoundCloud's (vts check)
             return True
         elif key in ("n", "S"):
             fav = app.lib.fav(it["id"]) if it else None

@@ -60,10 +60,10 @@ keys; `q` goes back, and quits from one of the four sections:
   now", which does what `vts update` does. Nothing needs a file edited
   by hand.
 
-The top bar names three sites: YouTube, Twitch and SOOP. `b` goes to the
-next one, in its own colours (YouTube red, Twitch purple, SOOP blue),
-and Alt+1, Alt+2, Alt+3 straight to YouTube, Twitch or SOOP, back where
-you left it; the `start_site` setting says which one vts
+The top bar names four sites: YouTube, Twitch, SOOP and SoundCloud. `b`
+goes to the next one, in its own colours (YouTube red, Twitch purple,
+SOOP blue, SoundCloud orange), and Alt+1 to Alt+4 straight to one, back
+where you left it; the `start_site` setting says which one vts
 opens on.
 
 **Twitch** is for its live streams. Its Home is your Twitch favourites:
@@ -109,6 +109,25 @@ accounts: broadcasts for 19 and over, with a password, or for
 subscribers only (they say so).
 
 ![A SOOP channel: its live stream, then its past broadcasts](screenshots/soop.svg)
+
+**SoundCloud** (the fourth site, in orange: `b` or Alt+4) has no live
+streams, so its Home is like YouTube's: the tracks you stopped in the
+middle ("Continue listening"), then the newest tracks of your favourite
+artists, newest first (`r` looks for new ones). `/` finds artists,
+tracks, and playlists and albums, by their name, or opens a SoundCloud
+link. An artist's page has tabs (`soundcloud.tabs`): its tracks, the most
+played ones (Popular), albums, playlists, reposts and likes; Enter on a
+playlist or an album shows all its tracks. Enter or `p` plays a track
+(the sound only), resumed where you stopped; `P` plays the tab or the
+album from there on; `d` downloads a track (as SoundCloud has it, or as
+MP3, M4A, Opus or FLAC) and `D` a whole album, playlist or all of an
+artist's tracks. `f` keeps an artist; `2` lists them, `n` there turns
+their notifications on or off. Music that labels put on SoundCloud is
+often streamed encrypted, for SoundCloud's own player only: vts marks
+those tracks "protected" and can't play them. SoundCloud Go+ tracks play
+as the 30 s preview SoundCloud gives without an account.
+
+![A SoundCloud artist: its tabs, its most played tracks](screenshots/soundcloud.svg)
 
 Live streams play through Streamlink,
 which comes with vts and leaves Twitch's ads out: `p` in the quality of
@@ -260,6 +279,10 @@ desktop has them: **Play** and **Watch later**. The first check of a
 new favourite only notes what is already there. `vts check --uninstall`
 stops it; Settings (`4`) turns it on and off too.
 
+Your favourite SoundCloud artists are checked the same way: each new
+track is printed and notified like a new video (a track not seen before;
+the first check notes what is there).
+
 Run by hand, `vts check` then says which of your favourites are live
 now, on YouTube, Twitch and SOOP (a YouTube channel live on many streams
 at once shows its first three). The timer doesn't ask who is live, and
@@ -339,13 +362,14 @@ updates = yes
 | `downloads_folders` | yes, no: `D` puts a playlist in a folder of its own | yes |
 | `downloads_skip` | yes, no: `D` skips what it downloaded before | yes |
 | `updates` | yes, no | yes |
-| `start_site` | youtube, twitch, soop, last (the one you quit on) | youtube |
+| `start_site` | youtube, twitch, soop, soundcloud, last (the one you quit on) | youtube |
 | `twitch.quality` | best, 1080, 720, 480, 360, 160, audio | best |
 | `twitch.low_latency` | yes, no: a few seconds closer to live | no |
 | `twitch.categories` | the categories on Twitch's Home (`f` on one keeps it) | none |
 | `twitch.tabs` | a channel's tabs: past, highlights, uploads, clips | past,highlights,clips |
 | `twitch.rewind` | yes, no: `p` plays a live stream from its start | no |
 | `soop.tabs` | a channel's tabs: past, highlights, catch, all, posts | all five |
+| `soundcloud.tabs` | an artist's tabs: tracks, popular, albums, playlists, reposts, likes | all six |
 | `twitch.languages` | languages of a category's streams: `en,ko`, or nothing for all | all |
 | `soop.categories` | the categories on SOOP's Home | none |
 | `soop.quality` | best, 1080, 720, 540, 360, audio: live streams | best |
