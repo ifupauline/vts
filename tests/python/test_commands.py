@@ -231,6 +231,17 @@ def test_check_live(vts, env, monkeypatch):
     assert "LIVE" not in r.out, r
 
 
+def test_search_dropped_filters(vts):
+    # what YouTube no longer offers: said, with what instead
+    r = vts("search", "-s", "date", "x")
+    assert r.code == 2 and "YouTube no longer offers it" in r.err and \
+        "--date today" in r.err, r
+    r = vts("search", "-d", "hour", "x")
+    assert r.code == 2 and "the last hour is gone" in r.err, r
+    r = vts("search", "-s", "nope", "x")
+    assert r.code == 2 and "expected relevance, popularity" in r.err, r
+
+
 def test_search_as_handle(vts):
     # YouTube finds nothing for these words: they are a channel's handle
     r = vts("search", "kurzgesagt")

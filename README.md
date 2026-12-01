@@ -12,7 +12,7 @@ browsing.
 
 - **Search like on the website.** Videos, Shorts, channels, playlists and
   live streams (a red LIVE before their title, SOON for those to come),
-  the same filters (upload date, duration, type, features, sort order)
+  the same filters (upload date, duration, type, features, popularity)
   and suggestions while you type.
 - **The video page.** Description, chapters, comments (top or newest
   first) and replies, the videos up next, and dislikes if you want them

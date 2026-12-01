@@ -600,7 +600,7 @@ def site_home(app, site):
 FILTERS = (("Type", "type", search_mod.TYPES), ("Upload date", "date",
                                              search_mod.DATES),
            ("Duration", "duration", search_mod.DURATIONS),
-           ("Sort by", "sort", ("relevance", "date", "views", "rating")),
+           ("Prioritize", "sort", search_mod.SORTS),
            ("Features", "feature", search_mod.FEATURES))
 
 
@@ -630,8 +630,17 @@ class Search(Screen):
         self.done = False
         return True
 
+    def current(self, key):
+        """what a filter is set to, for people"""
+        if key == "feature":
+            on = [search_mod.NAMES[f] for f in search_mod.FEATURES
+                  if f in self.opts.features]
+            return ", ".join(on) if on else "none"
+        return search_mod.NAMES[getattr(self.opts, key)]
+
     def filters(self, app):
-        what = [f[0] for f in FILTERS] + ["Clear all filters"]
+        what = [f"{f[0]}: {self.current(f[1])}" for f in FILTERS] + \
+            ["Clear all filters"]
         k = app.choose("Filter", what)
         if k < 0:
             return
@@ -639,10 +648,22 @@ class Search(Screen):
             self.opts = search_mod.Options()
         else:
             name, key, values = FILTERS[k]
-            v = app.choose(name, list(values))
-            if v < 0:
-                return
-            self.opts.set(key, values[v])
+            if key == "feature":
+                # each one on or off: ✓ the ones on
+                names = [("✓ " if f in self.opts.features else "  ") +
+                         search_mod.NAMES[f] for f in values]
+                v = app.choose(f"{name} (Enter turns one on or off)", names)
+                if v < 0:
+                    return
+                self.opts.toggle(values[v])
+            else:
+                cur = getattr(self.opts, key)
+                names = [("✓ " if x == cur else "  ") + search_mod.NAMES[x]
+                         for x in values]
+                v = app.choose(name, names, values.index(cur))
+                if v < 0:
+                    return
+                self.opts.set(key, values[v])
         self.sel = self.top = 0
         self.reload(app)
 

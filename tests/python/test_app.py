@@ -426,6 +426,39 @@ def mpv_runs(log):
         return [e["argv"] for e in map(json.loads, f) if "argv" in e]
 
 
+def test_search_filters(app, youtube):
+    t = app()
+    t.keys("/")
+    t.keys("linus torvalds\r", "Search: linus torvalds")
+    # F: each filter with what it is set to
+    t.keys("F", "Filter")
+    assert t.wait(lambda: "Type: Any" in t.text() and "Prioritize: "
+                  "Relevance" in t.text() and "Features: none" in t.text()), \
+        t.text()
+    # a feature on: ✓, sent as the website does
+    t.keys("jjjj\r", "Enter turns one on or off")
+    t.keys("\r", None, 0.5)
+    assert t.wait(lambda: "Filters: live" in t.text()), t.text()
+    assert youtube.last_request().get("params") == "EgJAAQ==", \
+        youtube.last_request()
+    t.keys("F", "Filter")
+    assert t.wait(lambda: "Features: Live" in t.text()), t.text()
+    t.keys("jjjj\r", "Enter turns one on or off")
+    assert t.wait(lambda: "✓ Live" in t.text()), t.text()
+    # and off again
+    t.keys("\r", None, 0.5)
+    assert t.wait(lambda: "Filters:" not in t.text()), t.text()
+    assert "params" not in youtube.last_request()
+    # Prioritize: popularity
+    t.keys("F", "Filter")
+    t.keys("jjj\r", "Prioritize")
+    assert t.wait(lambda: "✓ Relevance" in t.text() and "Popularity" in
+                  t.text()), t.text()
+    t.keys("j\r", None, 0.5)
+    assert t.wait(lambda: "Filters: by popularity" in t.text()), t.text()
+    assert youtube.last_request().get("params") == "CAM="
+
+
 def test_recent_searches(app):
     t = app()
     t.keys("/")

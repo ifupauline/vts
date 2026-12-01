@@ -15,12 +15,14 @@ Usage: vts search [OPTION]... WORDS...
 Search YouTube, with the website's filters.
 
   -t, --type TYPE         video, shorts, channel, playlist, movie
-  -d, --date WHEN         hour, today, week, month, year
+  -d, --date WHEN         today, week, month, year
   -l, --duration LENGTH   short (under 3 min), medium (3-20 min),
                           long (over 20 min)
   -f, --feature LIST      live, 4k, hd, subtitles, cc, 360, vr180,
-                          3d, hdr, location, purchased (comma-separated)
-  -s, --sort ORDER        relevance, date, views, rating
+                          3d, hdr, location (comma-separated)
+  -s, --sort ORDER        relevance, popularity (what YouTube
+                          offers: newest first and by rating are
+                          gone)
   -p, --pages N           read N pages of results (default 1)
   -j, --json              print JSON
   -h, --help              show this help
@@ -53,6 +55,10 @@ def cmd_search(cfg, argv):
             what = names[o]
             try:
                 so.set(what, v)
+            except search.Dropped as e:
+                print(f"vts search: --{what} {v}: YouTube no longer offers "
+                      f"it ({e})", file=sys.stderr)
+                raise Usage() from None
             except ValueError:
                 print(f"vts search: --{what}: expected {search.VALUES[what]}",
                       file=sys.stderr)

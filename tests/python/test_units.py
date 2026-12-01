@@ -289,8 +289,7 @@ def test_real_search():
     ("feature", "cc", "EgIwAQ=="), ("feature", "360", "EgJ4AQ=="),
     ("feature", "vr180", "EgPQAQE="), ("feature", "3d", "EgI4AQ=="),
     ("feature", "hdr", "EgPIAQE="), ("feature", "location", "EgO4AQE="),
-    ("feature", "purchased", "EgJIAQ=="), ("sort", "views", "CAM="),
-    ("sort", "date", "CAI="), ("sort", "rating", "CAE="),
+    ("sort", "popularity", "CAM="), ("sort", "views", "CAM="),
 ])
 def test_website_params(what, value, website):
     """the same as the website sends, filter by filter"""
@@ -310,7 +309,30 @@ def test_combined_params():
         o.set(what, value)
     assert o.params() == "CAMSCggDEAEYAigBcAE="
     assert o.describe() == ("video, this week, over 20 min, 4k, subtitles, "
-                            "by views")
+                            "by popularity")
+    # as the website combines them, a feature with another
+    o = search.Options()
+    o.set("feature", "live,hd")
+    assert o.params() == "EgQgAUAB"
+    o = search.Options()
+    o.set("feature", "live")
+    o.set("sort", "popularity")
+    assert o.params() == "CAMSAkAB"
+    # a feature off again
+    o.toggle("hd")
+    o.toggle("hd")
+    assert o.features == {"live"}
+
+
+@pytest.mark.parametrize("what, value", [
+    ("sort", "date"), ("sort", "rating"), ("date", "hour"),
+    ("feature", "purchased"), ("feature", "live,purchased"),
+])
+def test_dropped_options(what, value):
+    # what YouTube no longer does: said, not sent for nothing
+    o = search.Options()
+    with pytest.raises(search.Dropped):
+        o.set(what, value)
 
 
 @pytest.mark.parametrize("what, value", [

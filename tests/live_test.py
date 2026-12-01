@@ -110,10 +110,33 @@ def check_filters(vts, env):
     lists = [i for i in page if i.get("kind") == "playlist"]
     at_least(lists, 3, "playlists")
     has(lists[0], "id", "title", "videos")
-    page = run(vts, env, "search", "--json", "-d", "week", "-s", "views",
-               "news")
+    page = run(vts, env, "search", "--json", "-d", "week", "-s",
+               "popularity", "news")
     if page is not None:
         at_least(videos(page), 5, "videos of the week")
+    # the results follow the filters (YouTube drops some now and then)
+    page = run(vts, env, "search", "--json", "-t", "video", "-d", "today",
+               "news")
+    if page is not None:
+        old = [v.get("published") for v in videos(page)
+               if not re.search(r"(second|minute|hour)s? ago",
+                                v.get("published") or "")]
+        if len(old) > 2:
+            raise AssertionError(f"--date today: {old[:3]}")
+    page = run(vts, env, "search", "--json", "-t", "video", "-l", "long",
+               "news")
+    if page is not None:
+        short = [v["duration"] for v in videos(page) if v.get("duration")
+                 and v["duration"].count(":") == 1 and
+                 int(v["duration"].split(":")[0]) < 20]
+        if short:
+            raise AssertionError(f"--duration long: {short[:3]}")
+    page = run(vts, env, "search", "--json", "-f", "live", "news")
+    if page is not None:
+        on = videos(page)
+        at_least(on, 3, "live streams")
+        if sum(1 for v in on if v.get("live")) < len(on) - 1:
+            raise AssertionError("--feature live: not live")
 
 
 def check_video(vts, env):

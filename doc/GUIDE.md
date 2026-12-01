@@ -124,9 +124,13 @@ nothing is typed) cancels. A link (of a video, a channel or a
 playlist) or a channel's @handle opens what it names instead of
 searching for its words; and when YouTube finds nothing for a word, vts
 tries it as a channel's handle (`maetube0130`). The results open over where you were,
-so Backspace goes back there. On the results, `F` sets the filters:
-type, upload date, duration, sort order and features (live, 4K,
-subtitles...). In every list, a live stream has a white on red LIVE
+so Backspace goes back there. On the results, `F` sets the filters
+YouTube offers, each shown with what it is set to: type, upload date,
+duration, Prioritize (relevance or popularity) and features (live, 4K,
+subtitles...; Enter turns each one on or off, ✓ marks the ones on).
+YouTube dropped sorting by date or by rating and the last hour in 2025:
+the upload date filter (today, this week) keeps the newest instead. In
+every list, a live stream has a white on red LIVE
 before its title, and one still to come a SOON.
 
 ![Search, with YouTube's suggestions while typing](screenshots/suggestions.svg)
