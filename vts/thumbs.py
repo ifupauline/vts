@@ -49,8 +49,8 @@ class Thumb:
 
 
 # where Twitch's and SOOP's pictures come from
-_SITE_HOSTS = (".jtvnw.net", ".sooplive.co.kr", ".sooplive.com",
-               ".afreecatv.com")
+_SITE_HOSTS = (".jtvnw.net", ".twitch.tv", ".sooplive.co.kr",
+               ".sooplive.com", ".afreecatv.com")
 LIVE_FRESH = 600  # a live stream's preview is fetched again after this
 
 

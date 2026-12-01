@@ -1,0 +1,372 @@
+{
+ "data": [
+  {
+   "title_no": 212689347,
+   "station_no": 12485253,
+   "bbs_no": 114223601,
+   "board_type": 103,
+   "auth_no": 101,
+   "title_name": ".",
+   "user_nick": "effort김정우",
+   "user_id": "momo130",
+   "profile_image": "//profile.img.sooplive.co.kr/LOGO/mo/momo130/momo130.jpg",
+   "photo_cnt": 1,
+   "platform_type": 1,
+   "notice_yn": 2,
+   "comment_yn": 1,
+   "reply_yn": 1,
+   "livepost_yn": 1,
+   "share_yn": 1,
+   "search_yn": 1,
+   "ip": "",
+   "reg_date": "2026-11-15 16:53:33",
+   "count": {
+    "like_cnt": 50,
+    "read_cnt": 911,
+    "comment_cnt": 15,
+    "vod_read_cnt": 911,
+    "ucc_favorite_cnt": 0
+   },
+   "content": {
+    "content": "<p style=\"text-align: left;\" dpt=1>안녕하세요</p><p style=\"text-align: left;\" dpt=1>오늘 하루 쉬어가겟습니다</p><p style=\"text-align: left;\" dpt=1>즐거운 주말보내세요</p><p style=\"text-align: left;\" dpt=1>항상 감사합니다!!<a href=\"https://ogqmarket.sooplive.com/?m=detail&amp;productId=653b98ba1437f\" target=\"_blank\" rel=\"noopener noreferrer\" data-emoji=\"true\"><img src=\"https://ogq-sticker-global-cdn-z01.sooplive.com/sticker/653b98ba1437f/11_160.png?version=1\" alt=\"ogq-emoji\" class=\"ogq_item\" data-emoji=\"true\"></a>\n</p><figure tabindex=\"-1\" class=\"ImagePrimaryButton-module_parent__5NOXX\" style=\"margin-left: 0px; margin-right: auto; width: 1016px;\" dpt=2><img src=\"https://stimg.sooplive.com/NORMAL_BBS/3/12485253/23121794730927593.jpeg\" alt=\"Uploaded\" data-soop-primary-image=\"true\" style=\"display: block;\"></figure><p style=\"text-align: left;\" dpt=1></p>",
+    "text_content": "안녕하세요<br />오늘 하루 쉬어가겟습니다<br />즐거운 주말보내세요<br />항상 감사합니다!!\n",
+    "summary": "안녕하세요오늘 하루 쉬어가겟습니다즐거운 주말보내세요항상 감사합니다!!\n"
+   },
+   "display": {
+    "bbs_name": "General Board"
+   },
+   "ucc": null,
+   "pin": null,
+   "copyright": null,
+   "vote": null,
+   "like": null,
+   "bjlike": {
+    "reg_date": "2026-11-15 17:23:25"
+   },
+   "badge": null,
+   "reserve": null,
+   "photos": [
+    {
+     "photo_no": 57449115,
+     "rnum": 1,
+     "file_size": 246319,
+     "file_name": "23121794730927593.jpeg",
+     "img_height": 0,
+     "img_width": 1016,
+     "url": "//stimg.sooplive.co.kr/NORMAL_BBS/3/12485253/23121794730927593.jpeg",
+     "key": "NORMAL_BBS/3/12485253/23121794730927593.jpeg"
+    }
+   ],
+   "calendar": [],
+   "authority": {
+    "is_board_shareable": true,
+    "is_board_deletable": false,
+    "is_reason_deletable": false,
+    "is_ucc_deletable": false,
+    "is_board_updatable": false,
+    "is_ucc_updatable": false,
+    "is_movable": false,
+    "is_pinable": false,
+    "is_pin_fixable": false,
+    "is_pin_cancelable": false,
+    "is_vod_pinable": false,
+    "is_vod_pin_fixable": false,
+    "is_vod_pin_cancelable": false,
+    "is_notice_cancelable": false,
+    "is_reportable": true,
+    "is_ucc_editable": false,
+    "is_ucc_mid_roll_settable": false
+   }
+  },
+  {
+   "title_no": 212070179,
+   "station_no": 12485253,
+   "bbs_no": 114223601,
+   "board_type": 104,
+   "auth_no": 101,
+   "title_name": "아이폰 충전 링크입니다.",
+   "user_nick": "effort석이",
+   "user_id": "hoson234",
+   "profile_image": "//profile.img.sooplive.co.kr/LOGO/ho/hoson234/hoson234.jpg",
+   "photo_cnt": 0,
+   "platform_type": 1,
+   "notice_yn": 0,
+   "comment_yn": 1,
+   "reply_yn": 1,
+   "livepost_yn": 1,
+   "share_yn": 1,
+   "search_yn": 1,
+   "ip": "",
+   "reg_date": "2026-11-08 19:04:38",
+   "count": {
+    "like_cnt": 3,
+    "read_cnt": 37,
+    "comment_cnt": 0,
+    "vod_read_cnt": 37,
+    "ucc_favorite_cnt": 0
+   },
+   "content": {
+    "content": "<p style=\"text-align: left;\" dpt=1><a href=\"https://m.sooplive.com/itemstore/a/starballoon\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"editorTextLink\" style=\"font-family: Pretendard, -apple-system, BlinkMacSystemFont, &quot;Apple SD Gothic Neo&quot;, Arial, sans-serif, helvetica; color: rgb(1, 130, 255); font-size: 16px; text-align: left\">https://m.sooplive.com/itemstore/a/starballoon</a>\n&nbsp;정우님이 부탁해서 올렸습니다.</p>",
+    "text_content": "https://m.sooplive.com/itemstore/a/starballoon\n정우님이 부탁해서 올렸습니다.",
+    "summary": "https://m.sooplive.com/itemstore/a/starballoon\n 정우님이 부탁해서 올렸습니다."
+   },
+   "display": {
+    "bbs_name": "General Board"
+   },
+   "ucc": null,
+   "pin": {
+    "is_pin": true,
+    "bj_id": "momo130",
+    "worker_nick": "effort김정우",
+    "worker_id": "momo130",
+    "login_id": null,
+    "is_owner": false,
+    "is_manager": false,
+    "board_type": 104,
+    "reg_date": "2026-11-25 20:49:24"
+   },
+   "copyright": null,
+   "vote": null,
+   "like": null,
+   "bjlike": null,
+   "badge": {
+    "user_id": "hoson234",
+    "bj_id": "momo130",
+    "is_manager": 0,
+    "is_top_fan": 0,
+    "is_fan": 1,
+    "is_subscribe": 1,
+    "is_support": 0
+   },
+   "reserve": null,
+   "photos": [],
+   "calendar": [],
+   "authority": {
+    "is_board_shareable": true,
+    "is_board_deletable": false,
+    "is_reason_deletable": false,
+    "is_ucc_deletable": false,
+    "is_board_updatable": false,
+    "is_ucc_updatable": false,
+    "is_movable": false,
+    "is_pinable": false,
+    "is_pin_fixable": false,
+    "is_pin_cancelable": false,
+    "is_vod_pinable": false,
+    "is_vod_pin_fixable": false,
+    "is_vod_pin_cancelable": false,
+    "is_notice_cancelable": false,
+    "is_reportable": true,
+    "is_ucc_editable": false,
+    "is_ucc_mid_roll_settable": false
+   }
+  },
+  {
+   "title_no": 212046475,
+   "station_no": 12485253,
+   "bbs_no": 114223601,
+   "board_type": 103,
+   "auth_no": 101,
+   "title_name": ".",
+   "user_nick": "effort김정우",
+   "user_id": "momo130",
+   "profile_image": "//profile.img.sooplive.co.kr/LOGO/mo/momo130/momo130.jpg",
+   "photo_cnt": 6,
+   "platform_type": 1,
+   "notice_yn": 2,
+   "comment_yn": 1,
+   "reply_yn": 1,
+   "livepost_yn": 1,
+   "share_yn": 1,
+   "search_yn": 1,
+   "ip": "",
+   "reg_date": "2026-11-08 13:36:22",
+   "count": {
+    "like_cnt": 109,
+    "read_cnt": 1906,
+    "comment_cnt": 29,
+    "vod_read_cnt": 1906,
+    "ucc_favorite_cnt": 0
+   },
+   "content": {
+    "content": "<p style=\"text-align: left;\" class=\"\" dpt=1>안녕하세용</p><p style=\"text-align: left;\" class=\"\" dpt=1>축하해주신 분들 너무 감사합니다 ㅎㅎ&nbsp;</p><p style=\"text-align: left;\" class=\"\" dpt=1>애기가 위급해 급하게 수술하다보니 산모도 좀 힘들었고 애기도 좀 걱정이었는데 다행히 많이 호전되고 회복중입니다!! 짹이는 아직 니큐에 있습니다 ㅠㅠㅠ</p><p style=\"text-align: left;\" class=\"\" dpt=1>그래도 이쁜 짹짹이 사진 쪼금 공유할게요ㅎㅎ</p><figure tabindex=\"-1\" class=\"ImagePrimaryButton-module_parent__5NOXX\" style=\"margin-left: 0px; margin-right: auto; width: 1016px;\" dpt=2><img src=\"https://stimg.sooplive.com/NORMAL_BBS/3/12485253/28121794112479045.jpeg\" alt=\"Uploaded\" data-soop-primary-image=\"true\" style=\"display: block;\"></figure><p style=\"text-align: left;\" class=\"\" dpt=1></p><figure tabindex=\"-1\" class=\"ImagePrimaryButton-module_parent__5NOXX\" style=\"margin-left: 0px; margin-right: auto; width: 1016px;\" dpt=2><img src=\"https://stimg.sooplive.com/NORMAL_BBS/3/12485253/89371794112479083.jpeg\" alt=\"Uploaded\" style=\"display: block;\"></figure><p style=\"text-align: left;\" class=\"\" dpt=1></p><figure tabindex=\"-1\" class=\"ImagePrimaryButton-module_parent__5NOXX\" style=\"margin-left: 0px; margin-right: auto; width: 1016px;\" dpt=2><img src=\"https://stimg.sooplive.com/NORMAL_BBS/3/12485253/98251794112478849.jpeg\" alt=\"Uploaded\" style=\"display: block;\"></figure><p style=\"text-align: left;\" class=\"\" dpt=1></p><figure tabindex=\"-1\" class=\"ImagePrimaryButton-module_parent__5NOXX\" style=\"margin-left: 0px; margin-right: auto; width: 1016px;\" dpt=2><img src=\"https://stimg.sooplive.com/NORMAL_BBS/3/12485253/99391794112478474.jpeg\" alt=\"Uploaded\" style=\"display: block;\"></figure><p style=\"text-align: left;\" class=\"\" dpt=1></p><figure tabindex=\"-1\" class=\"ImagePrimaryButton-module_parent__5NOXX\" style=\"margin-left: 0px; margin-right: auto; width: 1016px;\" dpt=2><img src=\"https://stimg.sooplive.com/NORMAL_BBS/3/12485253/72681794112478890.jpeg\" alt=\"Uploaded\" style=\"display: block;\"></figure><p style=\"text-align: left;\" class=\"\" dpt=1></p><figure tabindex=\"-1\" class=\"ImagePrimaryButton-module_parent__5NOXX\" style=\"margin-left: 0px; margin-right: auto; width: 1016px;\" dpt=2><img src=\"https://stimg.sooplive.com/NORMAL_BBS/3/12485253/94321794112478893.jpeg\" alt=\"Uploaded\" style=\"display: block;\"></figure><p style=\"text-align: left;\" class=\"\" dpt=1>아 그리고 저는 오늘부터 다시 애기 기저귀값 벌러</p><p style=\"text-align: left;\" class=\"\" dpt=1>오겠습니다 . 지금 또 애기 면회보러와서&nbsp;</p><p style=\"text-align: left;\" class=\"\" dpt=1>ㅇㄸㅂㅈ</p>",
+    "text_content": "안녕하세용<br />축하해주신 분들 너무 감사합니다 ㅎㅎ<br />애기가 위급해 급하게 수술하다보니 산모도 좀 힘들었고 애기도 좀 걱정이었는데 다행히 많이 호전되고 회복중입니다!! 짹이는 아직 니큐에 있습니다 ㅠㅠㅠ<br />그래도 이쁜 짹짹이 사진 쪼금 공유할게요ㅎㅎ<br />아 그리고 저는 오늘부터 다시 애기 기저귀값 벌러<...",
+    "summary": "안녕하세용축하해주신 분들 너무 감사합니다 ㅎㅎ 애기가 위급해 급하게 수술하다보니 산모도 좀 힘들었고 애기도 좀 걱정이었는데 다행히 많이 호전되고 회복중입니다!! 짹이는 아직 니큐에 있습니다 ㅠㅠㅠ그래도 이쁜 짹짹이 사진 쪼금 공유할게요ㅎㅎ아 그리고 저는 오늘부터 다시 애기 기저귀값 벌러오겠습니다 . 지금 또 애기 면회보러와서 ㅇ..."
+   },
+   "display": {
+    "bbs_name": "General Board"
+   },
+   "ucc": null,
+   "pin": null,
+   "copyright": null,
+   "vote": null,
+   "like": null,
+   "bjlike": null,
+   "badge": null,
+   "reserve": null,
+   "photos": [
+    {
+     "photo_no": 57176611,
+     "rnum": 1,
+     "file_size": 399305,
+     "file_name": "28121794112479045.jpeg",
+     "img_height": 0,
+     "img_width": 1016,
+     "url": "//stimg.sooplive.co.kr/NORMAL_BBS/3/12485253/28121794112479045.jpeg",
+     "key": "NORMAL_BBS/3/12485253/28121794112479045.jpeg"
+    },
+    {
+     "photo_no": 57176613,
+     "rnum": 2,
+     "file_size": 399519,
+     "file_name": "89371794112479083.jpeg",
+     "img_height": 0,
+     "img_width": 1016,
+     "url": "//stimg.sooplive.co.kr/NORMAL_BBS/3/12485253/89371794112479083.jpeg",
+     "key": "NORMAL_BBS/3/12485253/89371794112479083.jpeg"
+    },
+    {
+     "photo_no": 57176615,
+     "rnum": 2,
+     "file_size": 379675,
+     "file_name": "98251794112478849.jpeg",
+     "img_height": 0,
+     "img_width": 1016,
+     "url": "//stimg.sooplive.co.kr/NORMAL_BBS/3/12485253/98251794112478849.jpeg",
+     "key": "NORMAL_BBS/3/12485253/98251794112478849.jpeg"
+    },
+    {
+     "photo_no": 57176617,
+     "rnum": 2,
+     "file_size": 307624,
+     "file_name": "99391794112478474.jpeg",
+     "img_height": 0,
+     "img_width": 1016,
+     "url": "//stimg.sooplive.co.kr/NORMAL_BBS/3/12485253/99391794112478474.jpeg",
+     "key": "NORMAL_BBS/3/12485253/99391794112478474.jpeg"
+    },
+    {
+     "photo_no": 57176619,
+     "rnum": 2,
+     "file_size": 408565,
+     "file_name": "72681794112478890.jpeg",
+     "img_height": 0,
+     "img_width": 1016,
+     "url": "//stimg.sooplive.co.kr/NORMAL_BBS/3/12485253/72681794112478890.jpeg",
+     "key": "NORMAL_BBS/3/12485253/72681794112478890.jpeg"
+    },
+    {
+     "photo_no": 57176621,
+     "rnum": 2,
+     "file_size": 324088,
+     "file_name": "94321794112478893.jpeg",
+     "img_height": 0,
+     "img_width": 1016,
+     "url": "//stimg.sooplive.co.kr/NORMAL_BBS/3/12485253/94321794112478893.jpeg",
+     "key": "NORMAL_BBS/3/12485253/94321794112478893.jpeg"
+    }
+   ],
+   "calendar": [],
+   "authority": {
+    "is_board_shareable": true,
+    "is_board_deletable": false,
+    "is_reason_deletable": false,
+    "is_ucc_deletable": false,
+    "is_board_updatable": false,
+    "is_ucc_updatable": false,
+    "is_movable": false,
+    "is_pinable": false,
+    "is_pin_fixable": false,
+    "is_pin_cancelable": false,
+    "is_vod_pinable": false,
+    "is_vod_pin_fixable": false,
+    "is_vod_pin_cancelable": false,
+    "is_notice_cancelable": false,
+    "is_reportable": true,
+    "is_ucc_editable": false,
+    "is_ucc_mid_roll_settable": false
+   }
+  },
+  {
+   "title_no": 211638043,
+   "station_no": 12485253,
+   "bbs_no": 114223601,
+   "board_type": 104,
+   "auth_no": 101,
+   "title_name": ".",
+   "user_nick": "effort김정우",
+   "user_id": "momo130",
+   "profile_image": "//profile.img.sooplive.co.kr/LOGO/mo/momo130/momo130.jpg",
+   "photo_cnt": 0,
+   "platform_type": 1,
+   "notice_yn": 2,
+   "comment_yn": 1,
+   "reply_yn": 1,
+   "livepost_yn": 1,
+   "share_yn": 1,
+   "search_yn": 1,
+   "ip": "",
+   "reg_date": "2026-11-03 20:35:32",
+   "count": {
+    "like_cnt": 145,
+    "read_cnt": 2216,
+    "comment_cnt": 54,
+    "vod_read_cnt": 2216,
+    "ucc_favorite_cnt": 0
+   },
+   "content": {
+    "content": "<p style=\"text-align: left;\" class=\"\" dpt=1>안녕하세요</p><p style=\"text-align: left;\" class=\"\" dpt=1>어제 잠도못자고 오늘 응급제왕으로 출산하느라 정신이너무 없어 늦게 공지올립니다</p><p style=\"text-align: left;\" class=\"\" dpt=1>잘 출산했고 와이프도 기력회복 잘하고있습니다</p><p style=\"text-align: left;\" class=\"\" dpt=1>다만 짹짹이가 체중미달이라 니큐들어갔습니다ㅠㅠ</p><p style=\"text-align: left;\" class=\"\" dpt=1>당분간은 와이프랑 짹짹이 신경써야할거같습니다</p><p style=\"text-align: left;\" class=\"\" dpt=1>또 좋은 소식 가져오겟습니다</p>",
+    "text_content": "안녕하세요<br />어제 잠도못자고 오늘 응급제왕으로 출산하느라 정신이너무 없어 늦게 공지올립니다<br />잘 출산했고 와이프도 기력회복 잘하고있습니다<br />다만 짹짹이가 체중미달이라 니큐들어갔습니다ㅠㅠ<br />당분간은 와이프랑 짹짹이 신경써야할거같습니다<br />또 좋은 소식 가져오겟습니다",
+    "summary": "안녕하세요어제 잠도못자고 오늘 응급제왕으로 출산하느라 정신이너무 없어 늦게 공지올립니다잘 출산했고 와이프도 기력회복 잘하고있습니다다만 짹짹이가 체중미달이라 니큐들어갔습니다ㅠㅠ당분간은 와이프랑 짹짹이 신경써야할거같습니다또 좋은 소식 가져오겟습니다"
+   },
+   "display": {
+    "bbs_name": "General Board"
+   },
+   "ucc": null,
+   "pin": null,
+   "copyright": null,
+   "vote": null,
+   "like": null,
+   "bjlike": null,
+   "badge": null,
+   "reserve": null,
+   "photos": [],
+   "calendar": [],
+   "authority": {
+    "is_board_shareable": true,
+    "is_board_deletable": false,
+    "is_reason_deletable": false,
+    "is_ucc_deletable": false,
+    "is_board_updatable": false,
+    "is_ucc_updatable": false,
+    "is_movable": false,
+    "is_pinable": false,
+    "is_pin_fixable": false,
+    "is_pin_cancelable": false,
+    "is_vod_pinable": false,
+    "is_vod_pin_fixable": false,
+    "is_vod_pin_cancelable": false,
+    "is_notice_cancelable": false,
+    "is_reportable": true,
+    "is_ucc_editable": false,
+    "is_ucc_mid_roll_settable": false
+   }
+  }
+ ],
+ "links": {
+  "first": "https://chapi-origin.sooplive.co.kr/api/momo130/board?page=1",
+  "last": "https://chapi-origin.sooplive.co.kr/api/momo130/board?page=29",
+  "prev": null,
+  "next": "https://chapi-origin.sooplive.co.kr/api/momo130/board?page=2"
+ },
+ "meta": {
+  "current_page": 1,
+  "from": 1,
+  "last_page": 29,
+  "path": "https://chapi-origin.sooplive.co.kr/api/momo130/board",
+  "per_page": 20,
+  "to": 20,
+  "total": 579
+ },
+ "notice_data": []
+}

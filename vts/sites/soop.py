@@ -7,8 +7,10 @@ SOOP closes the connection of what doesn't say it is a browser.
 """
 
 import datetime
+import html
 import json
 import os
+import re
 import urllib.parse
 
 from vts import http, util
@@ -73,6 +75,24 @@ def on_for(start, now, tz=9):
         return None
     m = (b - a) // 60
     return f"on for {m} min" if m < 60 else f"on for {m // 60} h {m % 60:02d}"
+
+
+# what a video of a channel is, when not a past broadcast
+FILE_KINDS = {"NORMAL": "upload", "CLIP": "clip", "CATCH": "catch",
+              "CATCHSTORY": "catch", "HIGHLIGHT": "highlight"}
+
+
+def _text(s):
+    """what a post says, its HTML left out"""
+    s = re.sub(r"<br\s*/?>", "\n", s, flags=re.I)
+    s = re.sub(r"</p>", "\n", s, flags=re.I)
+    s = re.sub(r"<[^>]*>", "", s)
+    return re.sub(r"\n{3,}", "\n\n", html.unescape(s))
+
+
+def _ago(when):
+    return util.ago(datetime.datetime.fromtimestamp(
+        when, datetime.timezone.utc).isoformat()) if when else None
 
 
 class Soop(Site):
@@ -168,26 +188,28 @@ class Soop(Site):
                                         broad_no=b["broad_no"]),
                     locked=locked, live=True)
 
-    def past_item(self, v, nick=None):
-        """a past broadcast (chapi .../vods/review) as an Item"""
+    def past_item(self, v, nick=None, user=None):
+        """a past broadcast (chapi .../vods/review) as an Item (@user: the
+        channel's id, for the lists that don't say it)"""
         number = _int(v.get("title_no"))
-        user = v.get("user_id")
+        user = v.get("user_id") or v.get("copyright_id") or user
         if number is None or not soop_id(user):
             return None
         ucc = v.get("ucc") if isinstance(v.get("ucc"), dict) else {}
         ms = _int(ucc.get("total_file_duration"))
         count = v.get("count") if isinstance(v.get("count"), dict) else {}
         when = _seconds(v.get("reg_date"), self.tz)
+        kind = FILE_KINDS.get(ucc.get("file_type")) or (
+            "catch" if v.get("story_idx") else None)
         return Item("video", id=f"soop:vod:{number}",
-                    title=clean(v.get("title_name") or ""),
+                    title=clean(v.get("title_name") or "") or
+                    (kind or "video").capitalize(),
                     channel=clean(v.get("user_nick") or nick or user),
                     channel_id=channel_id("soop", user),
                     duration=util.format_time(ms // 1000) if ms else None,
                     views=_count(count.get("read_cnt"), "views"),
-                    published=util.ago(datetime.datetime.fromtimestamp(
-                        when, datetime.timezone.utc).isoformat())
-                    if when else None,
-                    thumbnail=_https(ucc.get("thumb")))
+                    published=_ago(when), thumbnail=_https(ucc.get("thumb")),
+                    game=kind)
 
     # --- the Site's questions --------------------------------------------
 
@@ -327,6 +349,101 @@ class Soop(Site):
         meta = a.get("meta") if isinstance(a.get("meta"), dict) else {}
         last = _int(meta.get("last_page")) or page
         p.continuation = page + 1 if page < last and p.items else None
+        p.estimated = _int(meta.get("total"))
+        return p
+
+    KINDS = ("past", "highlights", "catch", "all")
+
+    def videos(self, ident, kind="past", after=None):
+        """a page of the channel @ident's videos of @kind (KINDS), the
+        newest first; @after: the page"""
+        templates = self.d.get("videos") or {"past": self.d["past"]}
+        if kind not in templates:
+            raise SiteError(f"no SOOP videos {kind}")
+        page = _int(after) or 1
+        name = ident.split(":", 1)[1]
+        a = self._get(self._url(templates[kind], id=name, page=page))
+        p = Page()
+        for v in a.get("data") or ():
+            it = self.past_item(v, user=name) if isinstance(v, dict) \
+                else None
+            if it:
+                p.add(it)
+        meta = a.get("meta") if isinstance(a.get("meta"), dict) else {}
+        last = _int(meta.get("last_page")) or page
+        p.continuation = str(page + 1) if page < last and p.items else None
+        p.estimated = _int(meta.get("total"))
+        return p
+
+    def search_videos(self, query, ident=None, after=None):
+        """the videos whose title is like @query, the newest first: of all
+        of SOOP, or of the channel @ident (its name added to the words,
+        its own kept)"""
+        page = _int(after) or 1
+        user = nick = None
+        if ident:
+            user = ident.split(":", 1)[1]
+            try:
+                c, _ = self.channel(ident)
+                nick = c["title"]
+            except SiteError:
+                nick = user
+        words = f"{query.strip()} {nick}" if nick else query.strip()
+        a = self._get(self._url(self.d["vod_search"], query=words,
+                                page=page))
+        p = Page()
+        for v in a.get("DATA") or ():
+            if not isinstance(v, dict) or (user and v.get("user_id") !=
+                                           user):
+                continue
+            number = _int(v.get("title_no"))
+            if number is None or not soop_id(v.get("user_id")):
+                continue
+            secs = util.parse_duration(str(v.get("duration") or ""))
+            p.add(Item("video", id=f"soop:vod:{number}",
+                       title=clean(v.get("title") or "") or "Video",
+                       channel=clean(v.get("station_name") or v["user_id"]),
+                       channel_id=channel_id("soop", v["user_id"]),
+                       duration=util.format_time(secs) if secs else None,
+                       views=_count(v.get("view_cnt"), "views"),
+                       published=_ago(_seconds(v.get("reg_date"), self.tz)),
+                       thumbnail=_https(v.get("thumbnail_path")),
+                       game=FILE_KINDS.get(v.get("file_type"))))
+        p.continuation = str(page + 1) if a.get("HAS_MORE_LIST") else None
+        return p
+
+    def posts(self, ident, after=None):
+        """a page of what the channel @ident wrote on its board, the newest
+        first, as Items ("post"), read only"""
+        page = _int(after) or 1
+        name = ident.split(":", 1)[1]
+        a = self._get(self._url(self.d["posts"], id=name, page=page))
+        p = Page()
+        for v in a.get("data") or ():
+            number = _int(v.get("title_no")) if isinstance(v, dict) else None
+            if number is None:
+                continue
+            content = v.get("content") if isinstance(v.get("content"),
+                                                      dict) else {}
+            count = v.get("count") if isinstance(v.get("count"), dict) \
+                else {}
+            title = clean(v.get("title_name") or "").strip(" .")
+            body = clean(_text(content.get("text_content") or ""),
+                         True).strip()
+            p.add(Item("post", id=f"soop:post:{number}",
+                       title=title or body.split("\n")[0][:100] or "Post",
+                       text=(title + "\n" + body).strip() if title and
+                       title != body.split("\n")[0] else body or title,
+                       channel=clean(v.get("user_nick") or name),
+                       channel_id=channel_id("soop", name),
+                       published=_ago(_seconds(v.get("reg_date"), self.tz)),
+                       likes=str(_int(count.get("like_cnt")) or "") or None,
+                       replies=str(_int(count.get("comment_cnt")) or "")
+                       or None, pinned=True if v.get("notice_yn") == 1
+                       or v.get("pin") else None))
+        meta = a.get("meta") if isinstance(a.get("meta"), dict) else {}
+        last = _int(meta.get("last_page")) or page
+        p.continuation = str(page + 1) if page < last and p.items else None
         p.estimated = _int(meta.get("total"))
         return p
 

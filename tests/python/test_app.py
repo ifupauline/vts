@@ -339,8 +339,9 @@ def test_soop(app):
     assert t.keys("김정우\r", "Find: 김정우"), t.text()
     assert t.wait(lambda: "effort김정우" in t.line(1)), t.text()
     # its page: the live stream, then its past broadcasts
-    t.keys("\r", "Past broadcasts")
-    assert t.wait(lambda: "momo130 · 121,652 fans" in t.text()), t.text()
+    t.keys("\r", None, 0.3)
+    assert t.wait(lambda: "momo130 · 121,652 fans" in t.text() and
+                  "Past broadcasts (824)" in t.text(), 10), t.text()
     assert "Live now" in t.text() and "LIVE" in t.text()
     assert t.keys("f", "effort김정우 is a favourite, on SOOP's Home")
     # down to the end: the next page comes
@@ -364,6 +365,58 @@ def test_soop(app):
     assert t.wait(lambda: "19+" in t.text()), t.text()
     t.keys("\r", None, 0.3)
     assert t.wait(lambda: "needs a SOOP account" in t.text()), t.text()
+
+
+def test_site_channel_tabs(app):
+    t = app()
+    t.keys("b", "No Twitch favourites yet.")
+    t.keys("/", "Find a Twitch channel")
+    assert t.keys("esl_sc2\r", "Find: esl_sc2"), t.text()
+    t.keys("\r", None, 0.3)
+    # its live stream, then its past broadcasts; Tab: highlights, clips
+    assert t.wait(lambda: "Past broadcasts  Highlights  Clips" in t.text()
+                  and "Past broadcasts (" in t.text()), t.text()
+    t.keys("\t", None, 0.3)
+    assert t.wait(lambda: "Highlights (" in t.text()), t.text()
+    t.keys("\t", None, 0.3)
+    assert t.wait(lambda: "views · " in t.text() and "0:" in t.text()), \
+        t.text()
+    # / looks in the tab's titles (Twitch searches nothing)
+    t.keys("[[", None, 0.3)
+    t.keys("/", "Search its videos' titles")
+    t.keys("rerun\r", None, 0.3)
+    assert t.wait(lambda: "Found for rerun" in t.text()), t.text()
+    # R: the live stream from its start, the broadcast Twitch records
+    t.keys("g", None, 0.2)
+    t.keys("R", "Playing from its start")
+    assert t.wait(lambda: mpv_runs(app.log)), t.text()
+    run = mpv_runs(app.log)[-1]
+    assert "--demuxer-lavf-o-append=live_start_index=0" in run, run
+    assert run[-1] == "https://www.twitch.tv/videos/2941041005", run
+    t.keys("x", "Stopped")
+    # SOOP: past broadcasts, highlights, Catch, all, posts
+    t.keys("\x1b3", "No SOOP favourites yet.")
+    t.keys("/", "Find a SOOP channel")
+    assert t.keys("김정우\r", "Find: 김정우"), t.text()
+    # its videos with the words in their title, after the channels
+    assert t.wait(lambda: "Videos" in t.text()), t.text()
+    t.keys("g\r", None, 0.3)
+    assert t.wait(lambda: "Past broadcasts  Highlights  Catch  All videos  "
+                  "Posts" in t.text() and "Past broadcasts (824)" in
+                  t.text(), 10), t.text()
+    t.keys("\t", None, 0.3)
+    assert t.wait(lambda: "No highlights." in t.text()), t.text()
+    t.keys("\t", None, 0.3)
+    assert t.wait(lambda: "Catch (47)" in t.text() and "catch" in t.text()), \
+        t.text()
+    t.keys("\t\t", None, 0.5)
+    assert t.wait(lambda: "Posts (579)" in t.text() and "likes" in
+                  t.text()), t.text()
+    # / : its videos with these words in their title
+    t.keys("/", "Search the channel's videos")
+    t.keys("김지성\r", None, 0.3)
+    assert t.wait(lambda: "Found for 김지성" in t.text() and "김지성" in
+                  t.text()), t.text()
 
 
 def mpv_runs(log):

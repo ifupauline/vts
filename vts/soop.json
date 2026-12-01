@@ -7,6 +7,14 @@
   "category": "https://sch.sooplive.co.kr/api.php?m=categoryContentsList&szType=live&nPageNo={page}&nListCnt=30&szPlatform=pc&szOrder=view_cnt_desc&szCateNo={code}",
   "station": "https://chapi.sooplive.co.kr/api/{id}/station",
   "past": "https://chapi.sooplive.co.kr/api/{id}/vods/review?page={page}&per_page=20&orderby=reg_date",
+  "videos": {
+    "past": "https://chapi.sooplive.co.kr/api/{id}/vods/review?page={page}&per_page=20&orderby=reg_date",
+    "highlights": "https://chapi.sooplive.co.kr/api/{id}/vods/highlight?page={page}&per_page=20&orderby=reg_date",
+    "catch": "https://chapi.sooplive.co.kr/api/{id}/vods/catchstory?page={page}&per_page=20&orderby=reg_date",
+    "all": "https://chapi.sooplive.co.kr/api/{id}/vods?page={page}&per_page=20&orderby=reg_date"
+  },
+  "vod_search": "https://sch.sooplive.co.kr/api.php?m=vodSearch&v=1.0&szKeyword={query}&szOrder=reg_date&szFileType=ALL&nPageNo={page}&nListCnt=20&c=UTF-8",
+  "posts": "https://chapi.sooplive.co.kr/api/{id}/board?page={page}&per_page=20&orderby=reg_date&field=title,contents,user_nick,user_id",
   "live_thumbnail": "https://liveimg.sooplive.co.kr/m/{broad_no}",
   "time_zone": 9,
   "parallel": 8

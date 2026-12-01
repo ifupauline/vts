@@ -34,8 +34,11 @@ browsing.
   without Twitch's ads (through Streamlink, which comes with vts), in the
   quality you choose, and recorded to a file if you want. Categories
   (StarCraft, 스타크래프트...) list everyone live in them, the most watched
-  first. On SOOP, each channel's past broadcasts too, resumed where you
-  stopped. No account either.
+  first. A channel's page has tabs: on Twitch its past broadcasts,
+  highlights and clips, and `R` plays a live stream from its start; on
+  SOOP its past broadcasts, highlights, Catch, all its videos and its
+  posts, and `/` finds videos by their title. Resumed where you stopped,
+  downloaded with `d`. No account either.
 - **Your library, on your computer.** History, Watch later and your own
   playlists, never sent anywhere.
 - **Thumbnails in the terminal,** as pictures where the terminal can show
@@ -73,6 +76,7 @@ In the app, `?` shows the keys. The main ones:
 | `Q`                 | play in a quality you choose (144p to 4K, or the sound only: high, medium or low) |
 | `u`                 | choose the subtitles (also while it plays)        |
 | `d`                 | download the video in a quality, or the sound (high, medium or low quality); on a Twitch or SOOP live stream, record it until you stop it |
+| `R`                 | a Twitch live stream from its start |
 | `w` `+` `A`         | Watch later, add to a playlist, add to what plays |
 | `c` `f` `y`         | the channel, favourite it, copy the link          |
 | `C` `t` `D`         | on a video: comments, chapters, whole description |

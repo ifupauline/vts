@@ -1,0 +1,77 @@
+{
+ "data": {
+  "user": {
+   "login": "esl_sc2",
+   "displayName": "ESL_SC2",
+   "clips": {
+    "edges": [
+     {
+      "cursor": null,
+      "node": {
+       "slug": "RealReliableCucumberKreygasm-XoS8szN-YiPGDnZe",
+       "title": "ESL Staff Member Attacks Fan in Crowd",
+       "durationSeconds": 14,
+       "viewCount": 132648,
+       "createdAt": "2022-07-02T15:17:38Z",
+       "thumbnailURL": "https://static-cdn.jtvnw.net/twitch-video-assets/twitch-vap-video-assets-prod-us-west-2/709e3679-8005-49f0-b839-6156554ef57a/landscape/thumb/thumb-0000000000-1920x1080.jpg",
+       "game": {
+        "displayName": "StarCraft II"
+       }
+      }
+     },
+     {
+      "cursor": null,
+      "node": {
+       "slug": "TacitGenerousCobblerBuddhaBar",
+       "title": "PUBG casters LUL",
+       "durationSeconds": 29,
+       "viewCount": 126293,
+       "createdAt": "2018-02-26T19:46:23Z",
+       "thumbnailURL": "https://static-cdn.jtvnw.net/twitch-video-assets/twitch-vap-video-assets-prod-us-west-2/a7e62f17-acfc-4a3e-b1b7-8fe6f5627388/landscape/thumb/thumb-0000000000-1920x1080.jpg",
+       "game": {
+        "displayName": "StarCraft II"
+       }
+      }
+     },
+     {
+      "cursor": null,
+      "node": {
+       "slug": "ClumsyFamousPicklesFunRun",
+       "title": "Emotional speech from IEM champion",
+       "durationSeconds": 59,
+       "viewCount": 67294,
+       "createdAt": "2019-03-03T13:59:11Z",
+       "thumbnailURL": "https://static-cdn.jtvnw.net/twitch-video-assets/twitch-vap-video-assets-prod-us-west-2/32750fb6-23d8-4827-88f1-511bf3ccaf3d/landscape/thumb/thumb-0000000000-1920x1080.jpg",
+       "game": {
+        "displayName": "StarCraft II"
+       }
+      }
+     },
+     {
+      "cursor": null,
+      "node": {
+       "slug": "ScrumptiousInventiveEggnogRuleFive-oeiCJqjtk2_-IpdO",
+       "title": "Starcraft 2 Maru Lands a Huge Nuke In ESL Katowice",
+       "durationSeconds": 49,
+       "viewCount": 62692,
+       "createdAt": "2021-02-22T17:08:12Z",
+       "thumbnailURL": "https://static-cdn.jtvnw.net/twitch-video-assets/twitch-vap-video-assets-prod-us-west-2/4f2f04db-e21e-4c54-b978-55683358f697/landscape/thumb/thumb-0000000000-1920x1080.jpg",
+       "game": {
+        "displayName": "StarCraft II"
+       }
+      }
+     }
+    ],
+    "pageInfo": {
+     "hasNextPage": true
+    }
+   },
+   "stream": {
+    "archiveVideo": {
+     "id": "2941041005",
+     "status": "RECORDING"
+    }
+   }
+  }
+ }
+}

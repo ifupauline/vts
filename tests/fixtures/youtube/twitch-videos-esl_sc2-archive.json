@@ -1,0 +1,91 @@
+{
+ "data": {
+  "user": {
+   "login": "esl_sc2",
+   "displayName": "ESL_SC2",
+   "videos": {
+    "totalCount": 3212,
+    "edges": [
+     {
+      "cursor": "2770090731|10994|2026-05-12T09:46:58Z|172797",
+      "node": {
+       "id": "2941041005",
+       "title": "RERUN: ByuN vs. Dark - ESL SC2 Masters Spring 2024 Finals - Playoffs",
+       "lengthSeconds": 15611,
+       "viewCount": 1,
+       "publishedAt": "2026-11-26T04:06:53Z",
+       "status": "RECORDING",
+       "previewThumbnailURL": "https://vod-secure.twitch.tv/_404/404_processing_320x180.png",
+       "game": {
+        "displayName": "StarCraft II"
+       }
+      }
+     },
+     {
+      "cursor": "2770090731|10994|2026-05-12T09:46:58Z|172797",
+      "node": {
+       "id": "2939075122",
+       "title": "RERUN: Serral vs. Nice - ESL SC2 Masters Spring 2024 Finals - Winners Stage",
+       "lengthSeconds": 172797,
+       "viewCount": 1,
+       "publishedAt": "2026-11-24T04:06:45Z",
+       "status": "RECORDED",
+       "previewThumbnailURL": "https://static-cdn.jtvnw.net/cf_vods/d3fi1amfgojobc/7f230d0d049c02563cc8_esl_sc2_319537546598_1795493200//thumb/thumb0-320x180.jpg",
+       "game": {
+        "displayName": "StarCraft II"
+       }
+      }
+     },
+     {
+      "cursor": "2770090731|10994|2026-05-12T09:46:58Z|172797",
+      "node": {
+       "id": "2936961652",
+       "title": "RERUN: Maru vs. Dark - ESL SC2 Masters Spring 2024 Finals - Semifinals",
+       "lengthSeconds": 172797,
+       "viewCount": 8009,
+       "publishedAt": "2026-11-22T04:06:37Z",
+       "status": "RECORDED",
+       "previewThumbnailURL": "https://static-cdn.jtvnw.net/cf_vods/d3fi1amfgojobc/1e49be3e0254d24775f4_esl_sc2_319320184295_1795320391//thumb/thumb0-320x180.jpg",
+       "game": {
+        "displayName": "StarCraft II"
+       }
+      }
+     },
+     {
+      "cursor": "2770090731|10994|2026-05-12T09:46:58Z|172797",
+      "node": {
+       "id": "2934598738",
+       "title": "RERUN: Serral vs. herO - ESL SC2 Masters Spring 2024 Finals - Winners Stage",
+       "lengthSeconds": 172797,
+       "viewCount": 14,
+       "publishedAt": "2026-11-20T04:06:29Z",
+       "status": "RECORDED",
+       "previewThumbnailURL": "https://static-cdn.jtvnw.net/cf_vods/d3fi1amfgojobc/5de194e32817e5a7d43b_esl_sc2_319404469093_1795147583//thumb/thumb0-320x180.jpg",
+       "game": {
+        "displayName": "StarCraft II"
+       }
+      }
+     },
+     {
+      "cursor": "2770090731|10994|2026-05-12T09:46:58Z|172797",
+      "node": {
+       "id": "2932045783",
+       "title": "RERUN: Oliveira vs. Reynor - ESL SC2 Masters Spring 2024 Finals - Playoffs",
+       "lengthSeconds": 172796,
+       "viewCount": 8347,
+       "publishedAt": "2026-11-18T04:06:21Z",
+       "status": "RECORDED",
+       "previewThumbnailURL": "https://static-cdn.jtvnw.net/cf_vods/d3fi1amfgojobc/3e8ed071e7313cb5b1d7_esl_sc2_319369912549_1794974776//thumb/thumb0-320x180.jpg",
+       "game": {
+        "displayName": "StarCraft II"
+       }
+      }
+     }
+    ],
+    "pageInfo": {
+     "hasNextPage": true
+    }
+   }
+  }
+ }
+}

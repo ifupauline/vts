@@ -7,6 +7,8 @@ their site, so that one library holds them all:
 
     twitch:LOGIN          a Twitch channel        (twitch:esl_sc2)
     twitch:live:LOGIN     what it streams now
+    twitch:vod:NUMBER     one of its past broadcasts (or highlights...)
+    twitch:clip:SLUG      a clip
     soop:BJID             a SOOP channel          (soop:brainzerg7)
     soop:live:BJID        what it broadcasts now
     soop:vod:NUMBER       one of its past broadcasts
@@ -77,6 +79,10 @@ def valid_video_id(s):
         return False
     site, what, name = split(s)
     if site == "twitch":
+        if what == "vod":
+            return name.isascii() and name.isdigit() and len(name) <= 20
+        if what == "clip":
+            return 1 <= len(name) <= 100 and rules.id_chars(name)
         return what == "live" and twitch_login(name)
     if site == "soop":
         if what == "live":
@@ -212,6 +218,10 @@ def page_url(ident):
     """the web page of a Twitch or SOOP channel, stream or broadcast"""
     site, what, name = split(ident)
     if site == "twitch":
+        if what == "vod":
+            return f"https://www.twitch.tv/videos/{name}"
+        if what == "clip":
+            return f"https://clips.twitch.tv/{name}"
         return f"https://www.twitch.tv/{name}"
     if what == "live":
         return f"https://play.sooplive.co.kr/{name}"

@@ -11,7 +11,7 @@ import json
 import os
 import urllib.parse
 
-from vts import http
+from vts import http, util
 from vts.rules import Item, Page
 from vts.sites import (Site, SiteError, category_id, channel_id, live_id,
                        split, twitch_login, valid_category_id)
@@ -104,6 +104,34 @@ def live_item(u):
                 game=clean((s.get("game") or {}).get("displayName") or "")
                 or None,
                 thumbnail=_https(s.get("previewImageURL")), live=True)
+
+
+def video_item(n, login, name):
+    """a past broadcast (a video) or a clip of Twitch as an Item"""
+    if n.get("slug"):
+        ident, length = f"twitch:clip:{n['slug']}", n.get("durationSeconds")
+        when, thumb = n.get("createdAt"), n.get("thumbnailURL")
+    else:
+        ident, length = f"twitch:vod:{n.get('id')}", n.get("lengthSeconds")
+        when, thumb = n.get("publishedAt"), n.get("previewThumbnailURL")
+    from vts.sites import valid_video_id
+    if not valid_video_id(ident):
+        return None
+    secs = length if isinstance(length, (int, float)) and length > 0 \
+        else None
+    # a picture Twitch hasn't made yet
+    if isinstance(thumb, str) and "404_processing" in thumb:
+        thumb = None
+    it = Item("video", id=ident, title=clean(n.get("title") or "") or name,
+              channel=name, channel_id=channel_id("twitch", login),
+              duration=util.format_time(secs) if secs else None,
+              views=_count(n.get("viewCount"), "views"),
+              published=util.ago(when) if when else None,
+              game=clean((n.get("game") or {}).get("displayName") or "")
+              or None, thumbnail=_https(thumb))
+    if n.get("status") == "RECORDING":
+        it.f["recording"] = True
+    return it
 
 
 class Twitch(Site):
@@ -245,6 +273,55 @@ class Twitch(Site):
         page.continuation = cursor if more and isinstance(cursor, str) \
             else None
         return page
+
+    # what a channel streamed before: past broadcasts, highlights, uploads
+    # (videos of a type), clips
+    KINDS = {"past": "ARCHIVE", "highlights": "HIGHLIGHT",
+             "uploads": "UPLOAD", "clips": None}
+
+    def videos(self, ident, kind="past", after=None):
+        """a page of the channel @ident's videos of @kind (KINDS), the
+        newest first (clips: the most watched first)"""
+        login = split(ident)[2]
+        if not twitch_login(login) or kind not in self.KINDS:
+            raise SiteError(f"no Twitch videos {kind} of {ident}")
+        if kind == "clips":
+            u = self._ask("clips", {"login": login, "after": after}).get(
+                "user")
+            conn = (u or {}).get("clips") or {}
+        else:
+            u = self._ask("videos", {"login": login, "after": after,
+                                     "type": self.KINDS[kind]}).get("user")
+            conn = (u or {}).get("videos") or {}
+        if not isinstance(u, dict):
+            raise SiteError(f"no Twitch channel {login}")
+        name = clean(u.get("displayName") or login)
+        page = Page()
+        total = conn.get("totalCount")
+        page.estimated = total if isinstance(total, int) and not \
+            isinstance(total, bool) else None
+        for e in conn.get("edges") or ():
+            n = e.get("node") if isinstance(e, dict) else None
+            if not isinstance(n, dict):
+                continue
+            it = video_item(n, login, name)
+            if it:
+                page.add(it)
+        # the next ones would need a browser's token (Twitch's "integrity
+        # check"): the 100 newest it is
+        page.continuation = None
+        return page
+
+    def recording(self, ident):
+        """the past broadcast being recorded of the live stream @ident (its
+        id), or None when the channel keeps none"""
+        login = split(ident)[2]
+        if not twitch_login(login):
+            return None
+        u = self._ask("recording", {"login": login}).get("user") or {}
+        v = ((u.get("stream") or {}).get("archiveVideo") or {})
+        vid = str(v.get("id") or "")
+        return f"twitch:vod:{vid}" if vid.isdigit() else None
 
     def link(self, text):
         """the channel a twitch.tv link names: twitch:LOGIN, or None"""

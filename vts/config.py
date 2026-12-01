@@ -141,6 +141,20 @@ def check_languages(v):
     return ",".join(langs)
 
 
+# the tabs of a Twitch or SOOP channel: what it streamed before, its posts
+SITE_TABS = {"twitch": ("past", "highlights", "uploads", "clips"),
+             "soop": ("past", "highlights", "catch", "all", "posts")}
+
+
+def _tabs_of(site):
+    def check(v):
+        want = [t.strip().lower() for t in v.split(",") if t.strip()]
+        if any(t not in SITE_TABS[site] for t in want):
+            raise BadValue("expected some of " + ",".join(SITE_TABS[site]))
+        return ",".join(t for t in SITE_TABS[site] if t in want)
+    return check
+
+
 def check_bool(v):
     b = util.parse_bool(v)
     if b is None:
@@ -312,6 +326,16 @@ SETTINGS = (
             "none", "The categories (games) on Twitch's Home: Enter lists "
             "their live streams, the most watched first. / finds one, f "
             "keeps it, - on Home lets it go.", None, "Twitch"),
+    Setting("twitch.tabs", _tabs_of("twitch"),
+            "some of past, highlights, uploads, clips, with commas",
+            "past,highlights,clips", "The tabs of a Twitch channel's page "
+            "(Tab goes through them): its past broadcasts, highlights, "
+            "uploaded videos, clips (the most watched first).", None,
+            "Twitch"),
+    Setting("twitch.rewind", check_bool, "yes or no", "no",
+            "p plays a Twitch live stream from its start (when the channel "
+            "keeps its broadcasts), not from now. R does it for one.",
+            ["yes", "no"], "Twitch"),
     Setting("twitch.languages", check_languages,
             "languages of two letters: en,ko, or nothing", "nothing: all",
             "The languages of the live streams a category lists.", None,
@@ -321,6 +345,12 @@ SETTINGS = (
             "none", "The categories on SOOP's Home (스타크래프트...): Enter "
             "lists their live streams, the most watched first. / finds "
             "one, f keeps it, - on Home lets it go.", None, "SOOP"),
+    Setting("soop.tabs", _tabs_of("soop"),
+            "some of past, highlights, catch, all, posts, with commas",
+            "past,highlights,catch,all,posts", "The tabs of a SOOP "
+            "channel's page (Tab goes through them): its past broadcasts "
+            "(다시보기), highlights, Catch, all its videos (uploads and clips "
+            "too) and its posts (방송국 게시판).", None, "SOOP"),
     Setting("soop.quality", _one_of(SOOP_QUALITIES),
             "best, 1080, 720, 540, 360 or audio", "best",
             "The quality SOOP's live streams play in (p plays in it, Q "
@@ -362,6 +392,9 @@ class Config:
         self.twitch_quality = "best"
         self.twitch_low_latency = False
         self.twitch_categories = ""
+        self.twitch_tabs = "past,highlights,clips"
+        self.twitch_rewind = False
+        self.soop_tabs = "past,highlights,catch,all,posts"
         self.twitch_languages = ""
         self.soop_categories = ""
         self.soop_quality = "best"

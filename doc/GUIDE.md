@@ -73,6 +73,15 @@ come back to it, and with `r`. `/` finds a channel by its name (or opens
 a link to it, `https://www.twitch.tv/...`, typed on any site); Enter
 shows a channel, `f` keeps it, `-` (or `f` again) lets it go.
 
+A Twitch channel's page has its live stream, then **tabs** (Tab or
+`[`/`]`): its past broadcasts, highlights and clips (the most watched
+first), the 100 newest of each (`twitch.tabs` chooses the tabs, uploads
+included). They play and download like YouTube's videos, resumed where
+you stopped; `/` keeps the ones whose title has these words. **`R` on a
+live stream plays it from its start**, through the broadcast Twitch
+records while it goes on (when the channel keeps its broadcasts);
+`twitch.rewind = yes` makes `p` do that.
+
 `/` also finds **categories** (games: `starcraft`), listed before the
 channels, the most watched first. Enter on one lists everyone live in
 it, the most watched first, more as you go down; `f` on a category (or
@@ -88,10 +97,13 @@ languages. SOOP's categories work the same way (`/ 스타`, kept in
 (다시보기) of each channel: its Home is your SOOP favourites, those live
 first, then the past broadcasts you stopped in the middle ("Continue
 watching"), then the others. `/` finds a channel by its name or its id
-(`momo130`), or opens a SOOP link. A channel's page has its live stream
-if it is on, then its past broadcasts, newest first, more as you go
-down: Enter or `p` plays one in the quality of `soop.vod_quality`, from
-where you stopped; `Q` picks another quality, `w` keeps it for later,
+(`momo130`), or opens a SOOP link; it also finds SOOP's videos with these
+words in their title. A channel's page has its live stream if it is on,
+then tabs (Tab or `[`/`]`, chosen by `soop.tabs`): its past broadcasts,
+highlights, Catch, all its videos (uploads and clips too, each marked)
+and its posts (방송국 게시판, read only), newest first, more as you go
+down; `/` there finds the channel's videos by their title. Enter or `p`
+plays one in the quality of `soop.vod_quality`, from where you stopped; `Q` picks another quality, `w` keeps it for later,
 `d` downloads it. Without an account, vts can't play what SOOP keeps for
 accounts: broadcasts for 19 and over, with a password, or for
 subscribers only (they say so).
@@ -327,6 +339,9 @@ updates = yes
 | `twitch.quality` | best, 1080, 720, 480, 360, 160, audio | best |
 | `twitch.low_latency` | yes, no: a few seconds closer to live | no |
 | `twitch.categories` | the categories on Twitch's Home (`f` on one keeps it) | none |
+| `twitch.tabs` | a channel's tabs: past, highlights, uploads, clips | past,highlights,clips |
+| `twitch.rewind` | yes, no: `p` plays a live stream from its start | no |
+| `soop.tabs` | a channel's tabs: past, highlights, catch, all, posts | all five |
 | `twitch.languages` | languages of a category's streams: `en,ko`, or nothing for all | all |
 | `soop.categories` | the categories on SOOP's Home | none |
 | `soop.quality` | best, 1080, 720, 540, 360, audio: live streams | best |

@@ -1,0 +1,759 @@
+{
+ "RESULT": 1,
+ "TOTAL_CNT": 28,
+ "HAS_MORE_LIST": true,
+ "FILETYPE_CNT": null,
+ "processTm": 0,
+ "t": "json",
+ "charset": "UTF-8",
+ "DATA": [
+  {
+   "title_no": "213610265",
+   "view_cnt": "12864",
+   "auth": "OPEN_ALL",
+   "vod_category_name": "스타크래프트",
+   "ai_title_no": null,
+   "title_history": [
+    {
+     "view_cnt": 0,
+     "change_tm": 1795624553,
+     "ngram_title": "스타 김정우 vs 김지성 3/2",
+     "change_position": "00:04:32",
+     "title": "스타 김정우 vs 김지성 3/2",
+     "change_second": 272
+    }
+   ],
+   "station_no": "12485253",
+   "file_resolution": "1920x1080",
+   "language_code": "ko_KR",
+   "file_type": "REVIEW",
+   "bbs_no": "24756004",
+   "memo_cnt": "0",
+   "mobile_thumbnail_path": "http://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=20261125_1ED7DE29_298853663_3_l",
+   "station_name": "BJ김정우",
+   "recomm_cnt": "0",
+   "hotclip_yn": "0",
+   "vod_view_cnt": "110",
+   "encoding_type": "2",
+   "auto_hashtags": [],
+   "reg_date": "2026-11-26 02:14:15",
+   "user_id": "momo130",
+   "grade": "0",
+   "status": "1",
+   "title": "스타 김정우 vs 김지성 3/2",
+   "content": "  ",
+   "duration": "42:53",
+   "vod_category": "00040001",
+   "thumbnail_path": "http://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=20261125_1ED7DE29_298853663_3_r",
+   "ai_chapters": [
+    {
+     "end_sec": 857,
+     "title": "경기 직후 갑자기 카메라를 끈 이유",
+     "start_sec": 0,
+     "thumbnail": "https://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=20261125_1ED7DE29_298853663_3_t&column=1"
+    },
+    {
+     "end_sec": 2476,
+     "title": "병력이 공격받는 긴박한 상황과 뜻밖의 결말",
+     "start_sec": 1223,
+     "thumbnail": "https://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=20261125_1ED7DE29_298853663_3_t&column=5"
+    }
+   ],
+   "category_id": "",
+   "hash_tags": [],
+   "aftv_score": "0",
+   "b_title": "스타 김정우 vs 김지성 3/2",
+   "ai_thumb_path": "",
+   "user_nick": "effort김정우",
+   "vod_duration": "2573565",
+   "rookie": false,
+   "url": "https://vod.afreecatv.com/player/213610265",
+   "video_type": "ucc",
+   "ai_overview": "스타크래프트 경기 패배 후 아쉬운 마음을 영어로 표현하다가 갑작스럽게 카메라를 끄는 돌발 상황이 벌어졌어요.",
+   "ucc_type": "30",
+   "ppv": false,
+   "category": "00010000",
+   "ppv_yn": "N",
+   "fan_flag": 0,
+   "subs_flag": 0,
+   "type": "REVIEW",
+   "timestamp": 1795626855,
+   "webp_path": "",
+   "vertical_thumbnail_path": null,
+   "vertical_webp_path": "",
+   "broad_date": "",
+   "original_user_nick": "",
+   "original_reg_user_id": "",
+   "original_bj": "",
+   "geoblock_flag": 0,
+   "category_tags": [
+    "스타크래프트"
+   ],
+   "strm_lang_type": "ko_KR",
+   "lang_tags": [
+    "한국어"
+   ],
+   "is_subtitle": false,
+   "favorite_flag": 0,
+   "use_vertical_thumbnail": false
+  },
+  {
+   "title_no": "211484171",
+   "view_cnt": "14784",
+   "auth": "OPEN_ALL",
+   "vod_category_name": "스타크래프트",
+   "ai_title_no": null,
+   "title_history": [
+    {
+     "view_cnt": 0,
+     "change_tm": 1793546485,
+     "ngram_title": "스타 김정우 vs 김지성 3/2",
+     "change_position": "00:09:34",
+     "title": "스타 김정우 vs 김지성 3/2",
+     "change_second": 574
+    },
+    {
+     "view_cnt": 0,
+     "change_tm": 1793549520,
+     "ngram_title": "스타 김정우",
+     "change_position": "01:00:09",
+     "title": "스타 김정우",
+     "change_second": 3609
+    }
+   ],
+   "station_no": "12485253",
+   "file_resolution": "1920x1080",
+   "language_code": "ko_KR",
+   "file_type": "REVIEW",
+   "bbs_no": "24756004",
+   "memo_cnt": "0",
+   "mobile_thumbnail_path": "http://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=20261101_71679CD7_298275499_3_l",
+   "station_name": "BJ김정우",
+   "recomm_cnt": "2",
+   "hotclip_yn": "0",
+   "vod_view_cnt": "607",
+   "encoding_type": "2",
+   "auto_hashtags": [],
+   "reg_date": "2026-11-02 01:12:20",
+   "user_id": "momo130",
+   "grade": "0",
+   "status": "1",
+   "title": "스타 김정우",
+   "content": "  ",
+   "duration": "1:00:27",
+   "vod_category": "00040001",
+   "thumbnail_path": "http://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=20261101_71679CD7_298275499_3_r",
+   "ai_chapters": [
+    {
+     "end_sec": 1454,
+     "title": "자원 부족 경고가 계속 뜨는 이유",
+     "start_sec": 1,
+     "thumbnail": "https://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=20261101_71679CD7_298275499_3_t&column=1"
+    },
+    {
+     "end_sec": 2400,
+     "title": "상대방의 베슬 등장에 위기가 찾아온 이유",
+     "start_sec": 1642,
+     "thumbnail": "https://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=20261101_71679CD7_298275499_3_t&column=6"
+    },
+    {
+     "end_sec": 3627,
+     "title": "뮤탈리스크 컨트롤이 꼬이더니 벌어진 일",
+     "start_sec": 2400,
+     "thumbnail": "https://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=20261101_71679CD7_298275499_3_t&column=9"
+    }
+   ],
+   "category_id": "",
+   "hash_tags": [],
+   "aftv_score": "0",
+   "b_title": "스타 김정우",
+   "ai_thumb_path": "",
+   "user_nick": "effort김정우",
+   "vod_duration": "3627365",
+   "rookie": false,
+   "url": "https://vod.afreecatv.com/player/211484171",
+   "video_type": "ucc",
+   "ai_overview": "스타크래프트 경기 중 사이언스 베슬의 등장과 뮤탈리스크 컨트롤 실수로 자원이 부족해지자 11시 멀티 방어까지 놓치며 고전했어요.",
+   "ucc_type": "30",
+   "ppv": false,
+   "category": "00010000",
+   "ppv_yn": "N",
+   "fan_flag": 0,
+   "subs_flag": 0,
+   "type": "REVIEW",
+   "timestamp": 1793549540,
+   "webp_path": "",
+   "vertical_thumbnail_path": null,
+   "vertical_webp_path": "",
+   "broad_date": "",
+   "original_user_nick": "",
+   "original_reg_user_id": "",
+   "original_bj": "",
+   "geoblock_flag": 0,
+   "category_tags": [
+    "스타크래프트"
+   ],
+   "strm_lang_type": "ko_KR",
+   "lang_tags": [
+    "한국어"
+   ],
+   "is_subtitle": false,
+   "favorite_flag": 0,
+   "use_vertical_thumbnail": false
+  },
+  {
+   "title_no": "210076563",
+   "view_cnt": "14798",
+   "auth": "OPEN_ALL",
+   "vod_category_name": "스타크래프트",
+   "ai_title_no": null,
+   "title_history": [
+    {
+     "view_cnt": 0,
+     "change_tm": 1792229209,
+     "ngram_title": "스타 김정우 vs 김지성 3/2",
+     "change_position": "00:11:32",
+     "title": "스타 김정우 vs 김지성 3/2",
+     "change_second": 692
+    },
+    {
+     "view_cnt": 0,
+     "change_tm": 1792231147,
+     "ngram_title": "스타 김정우",
+     "change_position": "00:43:50",
+     "title": "스타 김정우",
+     "change_second": 2630
+    },
+    {
+     "view_cnt": 0,
+     "change_tm": 1792231349,
+     "ngram_title": "스타 김정우 vs 정명훈 3/2",
+     "change_position": "00:47:12",
+     "title": "스타 김정우 vs 정명훈 3/2",
+     "change_second": 2832
+    },
+    {
+     "view_cnt": 0,
+     "change_tm": 1792232766,
+     "ngram_title": "스타 김정우",
+     "change_position": "01:10:49",
+     "title": "스타 김정우",
+     "change_second": 4249
+    },
+    {
+     "view_cnt": 0,
+     "change_tm": 1792233141,
+     "ngram_title": "스타 김정우 vs 정명훈 3/2 re",
+     "change_position": "01:17:04",
+     "title": "스타 김정우 vs 정명훈 3/2 re",
+     "change_second": 4624
+    },
+    {
+     "view_cnt": 0,
+     "change_tm": 1792235173,
+     "ngram_title": "스타 김정우",
+     "change_position": "01:50:56",
+     "title": "스타 김정우",
+     "change_second": 6656
+    }
+   ],
+   "station_no": "12485253",
+   "file_resolution": "1920x1080",
+   "language_code": "ko_KR",
+   "file_type": "REVIEW",
+   "bbs_no": "24756004",
+   "memo_cnt": "0",
+   "mobile_thumbnail_path": "http://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=20261017_24A5E604_297907765_2_l",
+   "station_name": "BJ김정우",
+   "recomm_cnt": "1",
+   "hotclip_yn": "0",
+   "vod_view_cnt": "262",
+   "encoding_type": "2",
+   "auto_hashtags": [],
+   "reg_date": "2026-10-17 20:47:54",
+   "user_id": "momo130",
+   "grade": "0",
+   "status": "1",
+   "title": "스타 김정우",
+   "content": "  ",
+   "duration": "2:32:35",
+   "vod_category": "00040001",
+   "thumbnail_path": "http://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=20261017_24A5E604_297907765_2_r",
+   "ai_chapters": [
+    {
+     "end_sec": 1589,
+     "title": "승리 직후 찾아온 뜻밖의 빌드 실험",
+     "start_sec": 0,
+     "thumbnail": "https://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=20261017_24A5E604_297907765_2_t&column=1"
+    },
+    {
+     "end_sec": 2400,
+     "title": "한 시즌이 벌써 끝났다고?",
+     "start_sec": 1615,
+     "thumbnail": "https://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=20261017_24A5E604_297907765_2_t&column=6"
+    },
+    {
+     "end_sec": 3677,
+     "title": "준우승의 눈물과 뜻밖의 경기력",
+     "start_sec": 2537,
+     "thumbnail": "https://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=20261017_24A5E604_297907765_2_t&column=9"
+    },
+    {
+     "end_sec": 5095,
+     "title": "자원 부족 호소하다가 갑자기 분위기 급변",
+     "start_sec": 3677,
+     "thumbnail": "https://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=20261017_24A5E604_297907765_2_t&column=13"
+    },
+    {
+     "end_sec": 6587,
+     "title": "자원이 부족한데 공격은 계속된다?",
+     "start_sec": 5163,
+     "thumbnail": "https://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=20261017_24A5E604_297907765_2_t&column=18"
+    },
+    {
+     "end_sec": 7966,
+     "title": "재대결 전 심리전 분석부터 AI의 정체까지",
+     "start_sec": 6601,
+     "thumbnail": "https://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=20261017_24A5E604_297907765_2_t&column=23"
+    },
+    {
+     "end_sec": 9135,
+     "title": "AI 대결 중에 예상치 못한 상황이?",
+     "start_sec": 8077,
+     "thumbnail": "https://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=20261017_24A5E604_297907765_2_t&column=27"
+    }
+   ],
+   "category_id": "",
+   "hash_tags": [],
+   "aftv_score": "0",
+   "b_title": "스타 김정우",
+   "ai_thumb_path": "",
+   "user_nick": "effort김정우",
+   "vod_duration": "9155334",
+   "rookie": false,
+   "url": "https://vod.afreecatv.com/player/210076563",
+   "video_type": "ucc",
+   "ai_overview": "테란의 팩토리 전진 전략을 실험하며 김지성과의 매치 승리 후 AI를 활용한 전술 분석과 심리전까지 심도 있게 다뤘어요.",
+   "ucc_type": "30",
+   "ppv": false,
+   "category": "00010000",
+   "ppv_yn": "N",
+   "fan_flag": 0,
+   "subs_flag": 0,
+   "type": "REVIEW",
+   "timestamp": 1792237674,
+   "webp_path": "",
+   "vertical_thumbnail_path": null,
+   "vertical_webp_path": "",
+   "broad_date": "",
+   "original_user_nick": "",
+   "original_reg_user_id": "",
+   "original_bj": "",
+   "geoblock_flag": 0,
+   "category_tags": [
+    "스타크래프트"
+   ],
+   "strm_lang_type": "ko_KR",
+   "lang_tags": [
+    "한국어"
+   ],
+   "is_subtitle": false,
+   "favorite_flag": 0,
+   "use_vertical_thumbnail": false
+  },
+  {
+   "title_no": "209067771",
+   "view_cnt": "2292",
+   "auth": "OPEN_ALL",
+   "vod_category_name": "스타크래프트",
+   "ai_title_no": null,
+   "title_history": [
+    {
+     "view_cnt": 0,
+     "change_tm": 1791276862,
+     "ngram_title": "스타 김정우 ASL22 4강 [박상현 vs 김민철] 해설중계 대기",
+     "change_position": "00:00:18",
+     "title": "스타 김정우 ASL22 4강 [박상현 vs 김민철] 해설중계 대기",
+     "change_second": 18
+    },
+    {
+     "view_cnt": 0,
+     "change_tm": 1791276862,
+     "ngram_title": "스타 김정우 2:2 랜능크 정우일장 vs 현제지성",
+     "change_position": "00:00:18",
+     "title": "스타 김정우 2:2 랜능크 정우일장 vs 현제지성",
+     "change_second": 18
+    },
+    {
+     "view_cnt": 0,
+     "change_tm": 1791277889,
+     "ngram_title": "스타 김정우 ASL22 4강 [박상현 vs 김민철] 해설중계",
+     "change_position": "00:17:25",
+     "title": "스타 김정우 ASL22 4강 [박상현 vs 김민철] 해설중계",
+     "change_second": 1045
+    },
+    {
+     "view_cnt": 0,
+     "change_tm": 1791277896,
+     "ngram_title": "스타 김정우 vs 김지성 3/2 //ASL22 4강 [박상현 vs 김민철] 해설중계",
+     "change_position": "00:17:32",
+     "title": "스타 김정우 vs 김지성 3/2 //ASL22 4강 [박상현 vs 김민철] 해설중계",
+     "change_second": 1052
+    }
+   ],
+   "station_no": "12485253",
+   "file_resolution": "1920x1080",
+   "language_code": "ko_KR",
+   "file_type": "REVIEW",
+   "bbs_no": "24756004",
+   "memo_cnt": "0",
+   "id": "209067771",
+   "mobile_thumbnail_path": "http://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=20261006_C253E054_297635409_1_l",
+   "station_name": "BJ김정우",
+   "recomm_cnt": "0",
+   "hotclip_yn": "0",
+   "vod_view_cnt": "159",
+   "encoding_type": "2",
+   "auto_hashtags": [],
+   "reg_date": "2026-10-06 18:50:37",
+   "user_id": "momo130",
+   "grade": "0",
+   "status": "1",
+   "title": "스타 김정우 vs 김지성 3/2 //ASL22 4강 [박상현 vs 김민철] 해설중계",
+   "content": "  ",
+   "duration": "56:29",
+   "vod_category": "00040001",
+   "thumbnail_path": "http://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=20261006_C253E054_297635409_1_r",
+   "ai_chapters": [
+    {
+     "end_sec": 1732,
+     "title": "해설 대기 중 등장한 AI 해설자의 정체는?",
+     "start_sec": 40,
+     "thumbnail": "https://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=20261006_C253E054_297635409_1_t&column=1"
+    },
+    {
+     "end_sec": 3389,
+     "title": "뮤탈 5기에 발키리까지? 예상치 못한 병력 조합",
+     "start_sec": 1768,
+     "thumbnail": "https://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=20261006_C253E054_297635409_1_t&column=6"
+    }
+   ],
+   "category_id": "",
+   "hash_tags": [],
+   "aftv_score": "0",
+   "b_title": "스타 김정우 vs 김지성 3/2 //ASL22 4강 [박상현 vs 김민철] 해설중계",
+   "ai_thumb_path": "",
+   "user_nick": "effort김정우",
+   "vod_duration": "3389165",
+   "rookie": false,
+   "url": "https://vod.afreecatv.com/player/209067771",
+   "video_type": "ucc",
+   "ai_overview": "ASL22 4강 중계 중 AI 해설자가 등장하자 당황하며 경기 상황과 이색적인 병력 조합을 생생하게 분석했어요.",
+   "ucc_type": "30",
+   "ppv": false,
+   "category": "00010000",
+   "ppv_yn": "N",
+   "fan_flag": 0,
+   "subs_flag": 0,
+   "type": "REVIEW",
+   "timestamp": 1791280237,
+   "webp_path": "",
+   "vertical_thumbnail_path": null,
+   "vertical_webp_path": "",
+   "broad_date": "",
+   "original_user_nick": "",
+   "original_reg_user_id": "",
+   "original_bj": "",
+   "geoblock_flag": 0,
+   "category_tags": [
+    "스타크래프트"
+   ],
+   "strm_lang_type": "ko_KR",
+   "lang_tags": [
+    "한국어"
+   ],
+   "is_subtitle": false,
+   "favorite_flag": 0,
+   "use_vertical_thumbnail": false
+  },
+  {
+   "title_no": "208902575",
+   "view_cnt": "3130",
+   "auth": "OPEN_ALL",
+   "vod_category_name": "스타크래프트",
+   "ai_title_no": null,
+   "title_history": [
+    {
+     "view_cnt": 0,
+     "change_tm": 1791109496,
+     "ngram_title": "스타 김정우 안녕하세요",
+     "change_position": "00:00:27",
+     "title": "스타 김정우 안녕하세요",
+     "change_second": 27
+    },
+    {
+     "view_cnt": 0,
+     "change_tm": 1791109496,
+     "ngram_title": "스타 김정우 5:5 프로리그 정우 점중 짭제 택용 지성 vs 홍구 현제 일장 영웅 명운",
+     "change_position": "00:00:27",
+     "title": "스타 김정우 5:5 프로리그 정우 점중 짭제 택용 지성 vs 홍구 현제 일장 영웅 명운",
+     "change_second": 27
+    },
+    {
+     "view_cnt": 0,
+     "change_tm": 1791114392,
+     "ngram_title": "스타 김정우 김지성 5/3 스폰",
+     "change_position": "01:22:03",
+     "title": "스타 김정우 김지성 5/3 스폰",
+     "change_second": 4923
+    }
+   ],
+   "station_no": "12485253",
+   "file_resolution": "1920x1080",
+   "language_code": "ko_KR",
+   "file_type": "REVIEW",
+   "bbs_no": "24756004",
+   "memo_cnt": "0",
+   "id": "208902575",
+   "mobile_thumbnail_path": "http://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=20261004_3A2AC679_297590747_1_l",
+   "station_name": "BJ김정우",
+   "recomm_cnt": "1",
+   "hotclip_yn": "0",
+   "vod_view_cnt": "139",
+   "encoding_type": "2",
+   "auto_hashtags": [],
+   "reg_date": "2026-10-04 21:46:58",
+   "user_id": "momo130",
+   "grade": "0",
+   "status": "1",
+   "title": "스타 김정우 김지성 5/3 스폰",
+   "content": "  ",
+   "duration": "2:22:26",
+   "vod_category": "00040001",
+   "thumbnail_path": "http://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=20261004_3A2AC679_297590747_1_r",
+   "ai_chapters": [
+    {
+     "end_sec": 763,
+     "title": "정명훈의 행보와 뜻밖의 스폰 이야기",
+     "start_sec": 132,
+     "thumbnail": "https://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=20261004_3A2AC679_297590747_1_t&column=1"
+    },
+    {
+     "end_sec": 1722,
+     "title": "AI가 자꾸 자원이 부족하다고 난리인 이유",
+     "start_sec": 896,
+     "thumbnail": "https://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=20261004_3A2AC679_297590747_1_t&column=3"
+    },
+    {
+     "end_sec": 2842,
+     "title": "AI가 래더를 돌린다고?",
+     "start_sec": 1722,
+     "thumbnail": "https://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=20261004_3A2AC679_297590747_1_t&column=6"
+    },
+    {
+     "end_sec": 3678,
+     "title": "AI가 자꾸 무언가를 요구하는데..",
+     "start_sec": 2866,
+     "thumbnail": "https://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=20261004_3A2AC679_297590747_1_t&column=10"
+    },
+    {
+     "end_sec": 4888,
+     "title": "AI가 자원을 계속 요구하는 이유",
+     "start_sec": 3850,
+     "thumbnail": "https://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=20261004_3A2AC679_297590747_1_t&column=13"
+    },
+    {
+     "end_sec": 6208,
+     "title": "AI 공방에서 자원이 부족해지더니 벌어진 일",
+     "start_sec": 4928,
+     "thumbnail": "https://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=20261004_3A2AC679_297590747_1_t&column=17"
+    },
+    {
+     "end_sec": 6878,
+     "title": "4드론 빌드로 승리까지 해버린 이유",
+     "start_sec": 6208,
+     "thumbnail": "https://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=20261004_3A2AC679_297590747_1_t&column=21"
+    },
+    {
+     "end_sec": 8546,
+     "title": "AI 공방 중에 갑자기 터진 소식",
+     "start_sec": 6900,
+     "thumbnail": "https://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=20261004_3A2AC679_297590747_1_t&column=24"
+    }
+   ],
+   "category_id": "",
+   "hash_tags": [],
+   "aftv_score": "0",
+   "b_title": "스타 김정우 김지성 5/3 스폰",
+   "ai_thumb_path": "",
+   "user_nick": "effort김정우",
+   "vod_duration": "8546146",
+   "rookie": false,
+   "url": "https://vod.afreecatv.com/player/208902575",
+   "video_type": "ucc",
+   "ai_overview": "스타크래프트 AI 공방에서 자원이 부족해지자 4드론 빌드로 승리를 거두며 정명훈의 깜짝 소식까지 전했어요.",
+   "ucc_type": "30",
+   "ppv": false,
+   "category": "00010000",
+   "ppv_yn": "N",
+   "fan_flag": 0,
+   "subs_flag": 0,
+   "type": "REVIEW",
+   "timestamp": 1791118018,
+   "webp_path": "",
+   "vertical_thumbnail_path": null,
+   "vertical_webp_path": "",
+   "broad_date": "",
+   "original_user_nick": "",
+   "original_reg_user_id": "",
+   "original_bj": "",
+   "geoblock_flag": 0,
+   "category_tags": [
+    "스타크래프트"
+   ],
+   "strm_lang_type": "ko_KR",
+   "lang_tags": [
+    "한국어"
+   ],
+   "is_subtitle": false,
+   "favorite_flag": 0,
+   "use_vertical_thumbnail": false
+  },
+  {
+   "title_history": [
+    {
+     "view_cnt": 0,
+     "change_tm": 1790846174,
+     "ngram_title": "스타 김정우 vs 윤수철 3/2",
+     "change_position": "00:37:52",
+     "title": "스타 김정우 vs 윤수철 3/2",
+     "change_second": 2272
+    },
+    {
+     "view_cnt": 0,
+     "change_tm": 1790848899,
+     "ngram_title": "스타 김정우",
+     "change_position": "01:23:17",
+     "title": "스타 김정우",
+     "change_second": 4997
+    },
+    {
+     "view_cnt": 0,
+     "change_tm": 1790850139,
+     "ngram_title": "스타 김정우 vs 김지성 단판",
+     "change_position": "01:43:57",
+     "title": "스타 김정우 vs 김지성 단판",
+     "change_second": 6237
+    },
+    {
+     "view_cnt": 0,
+     "change_tm": 1790850970,
+     "ngram_title": "스타 김정우",
+     "change_position": "01:57:48",
+     "title": "스타 김정우",
+     "change_second": 7068
+    },
+    {
+     "view_cnt": 0,
+     "change_tm": 1790853992,
+     "ngram_title": "스타 김정우 5:5 프로리그",
+     "change_position": "02:48:10",
+     "title": "스타 김정우 5:5 프로리그",
+     "change_second": 10090
+    },
+    {
+     "view_cnt": 0,
+     "change_tm": 1790855804,
+     "ngram_title": "스타 김정우 5:5 프로리그 정우 현제 짭제 영진 명운 vs 윤철 재호 일장 지성 영웅",
+     "change_position": "03:18:22",
+     "title": "스타 김정우 5:5 프로리그 정우 현제 짭제 영진 명운 vs 윤철 재호 일장 지성 영웅",
+     "change_second": 11902
+    },
+    {
+     "view_cnt": 0,
+     "change_tm": 1790855895,
+     "ngram_title": "스타 김정우 5:5 프로리그 정우 윤철 재호 일장 지성 vs 현제 짭제 영진 명운 영웅",
+     "change_position": "03:19:53",
+     "title": "스타 김정우 5:5 프로리그 정우 윤철 재호 일장 지성 vs 현제 짭제 영진 명운 영웅",
+     "change_second": 11993
+    }
+   ],
+   "id": "208651653",
+   "title_no": "208651653",
+   "view_cnt": "15255",
+   "auth": "OPEN_SUBSCRIPTION",
+   "vod_category_name": "스타크래프트",
+   "ai_title_no": null,
+   "station_no": "12485253",
+   "file_resolution": "1920x1080",
+   "language_code": "ko_KR",
+   "file_type": "REVIEW",
+   "bbs_no": "24756004",
+   "memo_cnt": "1",
+   "mobile_thumbnail_path": "http://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=20261001_8138995C_297512133_2_l",
+   "station_name": "BJ김정우",
+   "recomm_cnt": "0",
+   "hotclip_yn": "0",
+   "vod_view_cnt": "381",
+   "encoding_type": "2",
+   "auto_hashtags": [],
+   "reg_date": "2026-10-02 02:42:05",
+   "user_id": "momo130",
+   "grade": "0",
+   "status": "1",
+   "title": "스타 김정우 5:5 프로리그 정우 윤철 재호 일장 지성 vs 현제 짭제 영진 명운 영웅",
+   "content": "  ",
+   "duration": "9:03:37",
+   "vod_category": "00040001",
+   "thumbnail_path": "http://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=20261001_8138995C_297512133_2_r",
+   "category_id": "",
+   "hash_tags": [],
+   "aftv_score": "0",
+   "b_title": "스타 김정우 5:5 프로리그 정우 윤철 재호 일장 지성 vs 현제 짭제 영진 명운 영웅",
+   "ai_thumb_path": "",
+   "user_nick": "effort김정우",
+   "vod_duration": "32617449",
+   "rookie": false,
+   "url": "https://vod.afreecatv.com/player/208651653",
+   "video_type": "ucc",
+   "ucc_type": "30",
+   "ppv": false,
+   "category": "00010000",
+   "ppv_yn": "N",
+   "ai_chapters": [],
+   "ai_overview": [],
+   "fan_flag": 0,
+   "subs_flag": 0,
+   "type": "REVIEW",
+   "timestamp": 1790876525,
+   "webp_path": "",
+   "vertical_thumbnail_path": null,
+   "vertical_webp_path": "",
+   "broad_date": "",
+   "original_user_nick": "",
+   "original_reg_user_id": "",
+   "original_bj": "",
+   "geoblock_flag": 0,
+   "category_tags": [
+    "스타크래프트"
+   ],
+   "strm_lang_type": "ko_KR",
+   "lang_tags": [
+    "한국어"
+   ],
+   "is_subtitle": false,
+   "favorite_flag": 0,
+   "use_vertical_thumbnail": false
+  }
+ ],
+ "RELATED_DATA": {
+  "VOD": [],
+  "BJ": []
+ },
+ "LATEST_DATA": [],
+ "RECOMMEND_DATA": [],
+ "CATCH_DATA": [],
+ "CATCH_STORY_DATA": [],
+ "WORD": "김지성 effort김정우",
+ "origin_word": "김지성 effort김정우"
+}

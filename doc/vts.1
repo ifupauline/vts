@@ -282,7 +282,11 @@ Twitch's and SOOP's Home list their favourite channels, those live
 first; live streams play through Streamlink (comes with vts), and
 .B d
 records them.
-On SOOP, a channel's page also has its past broadcasts.
+A channel's page has tabs (Tab): past broadcasts, highlights, clips
+(Twitch); past broadcasts, highlights, Catch, all videos, posts (SOOP).
+.TP
+.B R
+A Twitch live stream from its start (the broadcast it records).
 .TP
 .BR 1 " " 2 " " 3 " " 4
 Home, Favourites, Library, Settings (each one explained, changed in
@@ -458,6 +462,14 @@ The categories (games) kept on the site's Home:
 on one found with
 .B /
 keeps it; Enter lists everyone live in it.
+.TP
+.BI twitch.tabs ", " soop.tabs " = tabs"
+The tabs of a channel's page, with commas: past, highlights, uploads,
+clips (Twitch); past, highlights, catch, all, posts (SOOP).
+.TP
+.BR twitch.rewind " = " yes | no
+.B p
+plays a Twitch live stream from its start (\fBR\fR does it for one).
 .TP
 .BI twitch.languages " = en,ko"
 The languages of the streams a Twitch category lists (all by default).

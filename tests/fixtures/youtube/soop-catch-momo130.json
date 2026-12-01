@@ -1,0 +1,85 @@
+{
+ "data": [
+  {
+   "story_idx": 743721,
+   "order": 1,
+   "copyright_id": "momo130",
+   "reg_date": "2026-07-23 05:14:02",
+   "title_no": 202216183,
+   "broad_date": "2026-07-22",
+   "ucc": {
+    "thumb": "http://iflv14.sooplive.com/clip/20260723/339/a42addf4-8e45-4c2b-a9ce-c7ccac68b0bf/19807339_r.jpg",
+    "thumb_h": "http://iflv14.sooplive.com/clip/20260723/339/a42addf4-8e45-4c2b-a9ce-c7ccac68b0bf/19807339_r.jpg",
+    "resolution_type": "horizontal",
+    "file_type": "CATCHSTORY",
+    "thumb_type": "SUCCEED"
+   },
+   "authority": {
+    "is_story_reason_deletable": false
+   },
+   "grade": 0,
+   "category": 10000,
+   "vod_category": 40001,
+   "flag": "SUCCEED"
+  },
+  {
+   "story_idx": 737605,
+   "order": 1,
+   "copyright_id": "momo130",
+   "reg_date": "2026-07-16 01:36:02",
+   "title_no": 201538119,
+   "broad_date": "2026-07-15",
+   "ucc": {
+    "thumb": "http://iflv14.sooplive.com/clip/20260715/817/877aa0e1-e6ef-4611-b3a7-7fdebae8beb4/19667817_v.jpg",
+    "thumb_h": "http://iflv14.sooplive.com/clip/20260715/817/877aa0e1-e6ef-4611-b3a7-7fdebae8beb4/19667817_r.jpg",
+    "resolution_type": "vertical",
+    "file_type": "CATCHSTORY",
+    "thumb_type": "SUCCEED"
+   },
+   "authority": {
+    "is_story_reason_deletable": false
+   },
+   "grade": 0,
+   "category": 10000,
+   "vod_category": 40001,
+   "flag": "SUCCEED"
+  },
+  {
+   "story_idx": 726117,
+   "order": 1,
+   "copyright_id": "momo130",
+   "reg_date": "2026-07-02 03:12:02",
+   "title_no": 200261495,
+   "broad_date": "2026-07-01",
+   "ucc": {
+    "thumb": "http://iflv14.sooplive.com/clip/20260701/959/14839a70-9e8a-4329-b821-488124969fa9/19413959_v.jpg",
+    "thumb_h": "http://iflv14.sooplive.com/clip/20260701/959/14839a70-9e8a-4329-b821-488124969fa9/19413959_r.jpg",
+    "resolution_type": "vertical",
+    "file_type": "CATCHSTORY",
+    "thumb_type": "SUCCEED"
+   },
+   "authority": {
+    "is_story_reason_deletable": false
+   },
+   "grade": 0,
+   "category": 10000,
+   "vod_category": 40001,
+   "flag": "SUCCEED"
+  }
+ ],
+ "links": {
+  "first": "https://chapi-origin.sooplive.co.kr/api/momo130/vods/catchstory?page=1",
+  "last": "https://chapi-origin.sooplive.co.kr/api/momo130/vods/catchstory?page=3",
+  "prev": null,
+  "next": "https://chapi-origin.sooplive.co.kr/api/momo130/vods/catchstory?page=2"
+ },
+ "meta": {
+  "current_page": 1,
+  "from": 1,
+  "last_page": 3,
+  "path": "https://chapi-origin.sooplive.co.kr/api/momo130/vods/catchstory",
+  "per_page": 20,
+  "to": 20,
+  "total": 47
+ }
+}

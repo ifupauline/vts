@@ -105,6 +105,9 @@ class PlayOptions:
         self.no_subs = False  # none at all, whatever mpv would pick
         self.terminal = False  # draw the video in the terminal
         self.resume = True  # start where the history says you stopped
+        # a broadcast still recorded (Twitch): from its start, not near its
+        # end as mpv would take it (it looks live: it has no end yet)
+        self.from_start = False
         self.start = -1  # seconds into the first video, -1 for none
         self.ytdl = cfg.downloader if cfg else None
         # for the sound only: high, medium or low
@@ -290,6 +293,8 @@ class Player:
         if ytdl:
             a.append(f"--script-opts=ytdl_hook-ytdl_path={ytdl}")
         a.append(f"--ytdl-format={ytdl_format(o.quality)}")
+        if o.from_start:
+            a.append("--demuxer-lavf-o-append=live_start_index=0")
         sort = ytdl_sort(o.quality, o.sound)
         if sort:
             a.append(f"--ytdl-raw-options-append=format-sort={sort}")

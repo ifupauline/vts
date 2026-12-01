@@ -174,7 +174,8 @@ HELP = (
     "  Q  play in a quality you choose        d  download (video or sound)",
     "  u  play with the subtitles you choose  A  add to what plays",
     "  w  Watch later +  add to a playlist    y  copy the link",
-    "  c  its channel f  favourite channel",
+    "  c  its channel f  favourite channel    R  a Twitch live stream "
+    "from its start",
     "While playing",
     "  Space  pause   < >  previous, next     x  stop",
     "  , .  back, forward 10 s   9 0  volume   m  mute",
@@ -939,9 +940,55 @@ class App:
                  "account, which vts doesn't use", True)
         return True
 
+    def rewind(self, it, quality=None, asked=True):
+        """R on a Twitch live stream: from its start, through the broadcast
+        Twitch records while it goes on (when the channel keeps them)"""
+        it = as_live(it) if it else it
+        if not it or not sites.is_live(it["id"]):
+            if asked:
+                self.say("R plays a Twitch live stream from its start", True)
+            return False
+        if sites.site_of(it["id"]) != "twitch":
+            if asked:
+                self.say("SOOP keeps a broadcast only once it is over", True)
+            return False
+        self.busy("Looking for the start...")
+        try:
+            vod = sites.get("twitch").recording(it["id"])
+        except sites.SiteError as e:
+            self.failed(e)
+            return False
+        if not vod:
+            self.say(f"{it['channel'] or 'This channel'} doesn't keep its "
+                     "broadcasts: it plays from now", asked)
+            return False
+        self.stop_player()
+        o = self.play_opts(height(quality or self.live_quality(it["id"])))
+        o.resume = False
+        o.from_start = True
+        past = Item("video", id=vod, title=it["title"],
+                    channel=it["channel"], channel_id=it["channel_id"],
+                    thumbnail=it["thumbnail"])
+        self.subs = ""
+        self.no_subs = False
+        self.quality, self.sound = o.quality, o.sound
+        try:
+            self.player = player.Player(self.cfg.player, self.lib, [past],
+                                        o)
+        except player.PlayError as e:
+            self.say(str(e), True)
+            return False
+        self.live = None
+        self.playing = past["title"] or past["channel"]
+        self.say("Playing from its start (still being streamed)")
+        return True
+
     def play_live(self, it, quality=None):
         """@it, a live stream, through Streamlink"""
         if self.locked(it):
+            return
+        if self.cfg.twitch_rewind and sites.site_of(it["id"]) == "twitch" \
+                and self.rewind(it, quality, asked=False):
             return
         self.stop_player()
         o = self.play_opts(self.quality)
@@ -991,9 +1038,11 @@ class App:
             if q:
                 self.play_live(it, q)
             return
-        if sites.site_of(it["id"]) == "soop":
-            q = self.choose_live("Play in which quality?", "soop:live:x",
-                                 self.cfg.soop_vod_quality)
+        site = sites.site_of(it["id"])
+        if site != "youtube":
+            q = self.choose_live("Play in which quality?", f"{site}:live:x",
+                                 self.cfg.soop_vod_quality if site == "soop"
+                                 else self.cfg.twitch_quality)
             if q:
                 self.play([it], height(q))
             return
@@ -1103,8 +1152,9 @@ class App:
             self.play_live(videos[0])
             return
         if quality is QUALITY_SETTING and \
-                sites.site_of(videos[0]["id"]) == "soop":
-            quality = height(self.cfg.soop_vod_quality)
+                sites.site_of(videos[0]["id"]) != "youtube":
+            quality = height(self.cfg.soop_vod_quality if sites.site_of(
+                videos[0]["id"]) == "soop" else self.cfg.twitch_quality)
         self.stop_player()
         o = self.play_opts(quality if quality is not None
                            else self.cfg.quality,
@@ -1560,6 +1610,8 @@ class App:
             self.add_to_list(it)
         elif key == "d":
             self.download(it)
+        elif key == "R":
+            self.rewind(it)
         elif key == "D" and it and it.kind == "playlist":
             self.download_all(it)
         elif key == "y":

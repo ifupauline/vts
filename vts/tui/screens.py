@@ -280,10 +280,19 @@ class SiteSearch(Screen):
             cats = site.categories(self.query)[:CATEGORIES_FOUND]
         except sites.SiteError:
             cats = []
-        self.items = cats + channels
+        videos = []
+        if self.site == "soop":
+            # SOOP: its videos with these words in their title too
+            try:
+                videos = site.search_videos(self.query).items
+            except sites.SiteError:
+                pass
+        self.items = cats + channels + videos
         if cats:
             self.labels[0] = "Categories"
             self.labels[len(cats)] = "Channels"
+        if videos:
+            self.labels[len(cats) + len(channels)] = "Videos"
 
     def header(self, app, y):
         if self.items:
@@ -377,53 +386,133 @@ def site_search(app, site, query):
     return s
 
 
+SITE_TAB_NAMES = {"past": "Past broadcasts", "highlights": "Highlights",
+                  "uploads": "Uploads", "clips": "Clips", "catch": "Catch",
+                  "all": "All videos", "posts": "Posts",
+                  "search": "Search"}
+
+
 class SiteChannel(Screen):
     """
-    a Twitch or SOOP channel: what it is, its live stream if it's on, and
-    (SOOP) its past broadcasts, newest first, more as the list goes down
+    a Twitch or SOOP channel: what it is, its live stream if it's on, then
+    a tab of what it streamed before (past broadcasts, highlights, clips),
+    or (SOOP) its posts; more as the list goes down
     """
-    hints = "Enter play  Q quality  d record  f favourite  ? help"
 
-    def __init__(self, ident):
+    def __init__(self, ident, tabs=None):
         super().__init__(sites.split(ident)[2])
         self.ident = ident
+        self.site = sites.site_of(ident)
         self.channel = None
+        self.live = None
+        self.tabs = list(tabs or ())
+        self.tab = self.tabs[0] if self.tabs else None
+        self.query = None
+        self.found = []  # Twitch: the tab's videos, before / kept some
         self.done = True
-        self.next = None  # the next page of past broadcasts
+        self.next = None  # the next page of the tab
+        self.estimated = None
+
+    @property
+    def hints(self):
+        h = "Enter play  Q quality  d download or record"
+        if self.site == "twitch":
+            h += "  R from its start"
+        if self.tabs:
+            h += "  Tab next tab  / search"
+        return h + "  f favourite  ? help"
+
+    @property
+    def draws_entries(self):
+        return self.tab == "posts"
+
+    def entry_rows(self, app, i):
+        it = self.items[i]
+        if it.kind != "post":
+            return 2
+        return 2 + D.wrapped_lines(it.get("text"), app.cols - 6, POST_LINES)
+
+    def entry_draw(self, app, i, y, rows, selected):
+        it = self.items[i]
+        if it.kind != "post":
+            # the live stream over the posts
+            D.put(y, 0, "▌" if selected else " ")
+            D.text(y, 2, f"LIVE  {it.get('title')}", app.cols - 3,
+                   curses.A_REVERSE | curses.A_BOLD if selected
+                   else D.pair(D.C_LIVE) | curses.A_BOLD)
+            D.text(y + 1, 4, app.details(it), app.cols - 6, D.pair(D.C_DIM))
+            return
+        D.put(y, 0, "▌" if selected else " ")
+        b = " · ".join(x for x in (
+            "notice" if it["pinned"] else None, it.get("published"),
+            f"{it['likes']} likes" if it["likes"] else None,
+            f"{it['replies']} comments" if it["replies"] else None) if x)
+        D.text(y, 2, b, app.cols - 3, curses.A_REVERSE | curses.A_BOLD
+               if selected else curses.A_BOLD)
+        D.wrapped(y + 1, 4, it.get("text"), app.cols - 6, POST_LINES)
 
     def reload(self, app):
-        site = sites.site_of(self.ident)
-        app.busy(f"Asking {sites.NAMES[site]}...")
+        site = sites.get(self.site)
+        app.busy(f"Asking {sites.NAMES[self.site]}...")
         try:
-            self.channel, live = sites.get(site).channel(self.ident)
+            self.channel, self.live = site.channel(self.ident)
         except sites.SiteError as e:
             app.failed(e)
             return False
         self.title = self.channel["title"]
-        self.items = [live] if live else []
-        self.labels = {0: "Live now"} if live else {}
-        if site == "soop":
-            self.hints = ("Enter play  Q quality  d download or record  w "
-                          "later  f favourite  ? help")
+        self.load_tab(app)
+        return True
+
+    def load_tab(self, app):
+        """the first page of the tab (or of the search)"""
+        site = sites.get(self.site)
+        self.next = self.estimated = None
+        got = []
+        if self.tab:
+            app.busy(f"{SITE_TAB_NAMES[self.tab]}...")
             try:
-                p = sites.get(site).past(self.ident)
+                if self.tab == "search" and self.site == "soop":
+                    p = site.search_videos(self.query, self.ident)
+                elif self.tab == "posts":
+                    p = site.posts(self.ident)
+                elif self.tab == "search":
+                    # Twitch searches nothing: the tab's videos, kept so
+                    p = Page()
+                    words = self.query.lower().split()
+                    p.items = [it for it in self.found if all(
+                        w in (it["title"] or "").lower() for w in words)]
+                else:
+                    p = site.videos(self.ident, self.tab)
+                    self.found = list(p.items)
+                got = p.items
+                self.next = p.continuation
+                self.estimated = p.estimated
             except sites.SiteError as e:
                 app.failed(e)
-                return True
-            if p.items:
-                n = f" ({p.estimated:,})" if p.estimated else ""
-                self.labels[len(self.items)] = f"Past broadcasts{n}"
-                self.items += p.items
-            self.next = p.continuation
-            self.done = not self.next
-        return True
+        self.items = ([self.live] if self.live else []) + list(got)
+        self.labels = {0: "Live now"} if self.live else {}
+        self.empty = bool(self.tab) and not got
+        if self.tab:
+            n = f" ({self.estimated:,})" if isinstance(self.estimated,
+                                                      int) else ""
+            name = SITE_TAB_NAMES[self.tab]
+            if self.tab == "search":
+                name = f"Found for {self.query}"
+            self.labels[len(self.items) - len(got)] = f"{name}{n}"
+        self.done = not self.next
+        self.sel = self.top = 0
 
     def more(self, app):
         if not self.next:
             return False
+        site = sites.get(self.site)
         try:
-            p = sites.get(sites.site_of(self.ident)).past(self.ident,
-                                                          self.next)
+            if self.tab == "search":
+                p = site.search_videos(self.query, self.ident, self.next)
+            elif self.tab == "posts":
+                p = site.posts(self.ident, self.next)
+            else:
+                p = site.videos(self.ident, self.tab, self.next)
         except sites.SiteError as e:
             app.failed(e)
             return True
@@ -436,6 +525,26 @@ class SiteChannel(Screen):
         if key == "f" and self.channel:
             app.favourite(self.channel["id"], self.channel["title"],
                           self.channel["handle"])
+            return True
+        if key in ("\t", "]", "[", "BTAB") and self.tabs:
+            n = len(self.tabs)
+            t = self.tabs.index(self.tab) if self.tab in self.tabs else -1
+            t = (t + n - 1) % n if key in ("[", "BTAB") else (t + 1) % n
+            self.tab = self.tabs[t]
+            self.load_tab(app)
+            return True
+        if key == "/" and self.tabs:
+            if self.site == "twitch" and not self.found:
+                app.say("Twitch has no search: / looks in a tab's videos",
+                        True)
+                return True
+            q = app.prompt("Search the channel's videos" if self.site ==
+                           "soop" else "Search its videos' titles",
+                           self.query or "")
+            if q and q.strip():
+                self.query = q.strip()
+                self.tab = "search"
+                self.load_tab(app)
             return True
         return False
 
@@ -451,15 +560,32 @@ class SiteChannel(Screen):
         y += 2
         if c["description"]:
             y += D.wrapped(y, 1, c["description"], app.cols - 2, 3)
-        if not self.items or not sites.is_live(self.items[0]["id"]):
+        if not self.live:
             D.text(y + 1, 1, "Not live right now.", app.cols - 2,
                    curses.A_BOLD)
             y += 2
+        if self.tabs:
+            x = 1
+            y += 1
+            for t in self.tabs + (["search"] if self.tab == "search"
+                                  else []):
+                name = SITE_TAB_NAMES[t]
+                D.text(y, x, name, app.cols - x, curses.A_REVERSE |
+                       curses.A_BOLD if t == self.tab else 0)
+                x += len(name) + 2
+            if getattr(self, "empty", False):
+                what = (f"Nothing found for {self.query}."
+                        if self.tab == "search" else
+                        f"No {SITE_TAB_NAMES[self.tab].lower()}.")
+                D.text(y + 2, 1, what, app.cols - 2, curses.A_BOLD)
+                y += 2
         return y + 1
 
 
 def site_channel(app, ident):
-    s = SiteChannel(ident)
+    site = sites.site_of(ident)
+    tabs = getattr(app.cfg, f"{site}_tabs", "")
+    s = SiteChannel(ident, [t for t in tabs.split(",") if t])
     return s if s.reload(app) else None
 
 

@@ -259,3 +259,44 @@ def test_category_ids():
     for bad in ("youtube:cat:1", "twitch:cat:", "twitch:cat:12a",
                 "twitch:11989", "soop:vod:1", None):
         assert not sites.valid_category_id(bad)
+
+
+def test_twitch_videos(twitch):
+    p = twitch.videos("twitch:esl_sc2", "past")
+    assert len(p.items) == 5 and p.continuation is None
+    v = p.items[0]
+    assert v["id"].startswith("twitch:vod:") and sites.valid_video_id(v["id"])
+    assert v["duration"] and v["views"].endswith(" views") and \
+        v["published"].endswith(" ago") and v["channel"] == "ESL_SC2"
+    assert isinstance(p.estimated, int) and p.estimated >= 5
+    assert len(twitch.videos("twitch:esl_sc2", "highlights").items) == 3
+    clips = twitch.videos("twitch:esl_sc2", "clips").items
+    assert len(clips) == 4 and clips[0]["id"].startswith("twitch:clip:")
+    assert sites.page_url(clips[0]["id"]).startswith("https://clips.twitch")
+    assert sites.page_url("twitch:vod:2941041005") == \
+        "https://www.twitch.tv/videos/2941041005"
+    # the broadcast recorded while it goes on: R plays it from its start
+    assert twitch.recording("twitch:live:esl_sc2") == "twitch:vod:2941041005"
+    with pytest.raises(sites.SiteError):
+        twitch.videos("twitch:esl_sc2", "posts")
+
+
+def test_soop_videos_and_posts(soop):
+    assert [k for k in soop.KINDS] == ["past", "highlights", "catch", "all"]
+    assert soop.videos("soop:momo130", "highlights").items == []
+    catch = soop.videos("soop:momo130", "catch").items
+    assert len(catch) == 3 and catch[0]["game"] == "catch" and \
+        catch[0]["channel_id"] == "soop:momo130"
+    every = soop.videos("soop:momo130", "all")
+    assert len(every.items) == 5 and every.continuation == "2" and \
+        every.estimated > 5
+    posts = soop.posts("soop:momo130")
+    assert len(posts.items) == 4 and all(p.kind == "post" for p in posts.items)
+    assert all("<br" not in (p["text"] or "") for p in posts.items)
+    assert posts.estimated > 4
+    # by their title: all of SOOP, or one channel (its name added)
+    found = soop.search_videos("김정우")
+    assert len(found.items) == 5 and found.continuation
+    mine = soop.search_videos("김지성", "soop:momo130")
+    assert mine.items and all(it["channel_id"] == "soop:momo130"
+                              for it in mine.items)

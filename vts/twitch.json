@@ -7,7 +7,10 @@
     "users": "query($logins:[String!]){users(logins:$logins){login displayName description profileImageURL(width:150) followers{totalCount} stream{title viewersCount createdAt type game{displayName} previewImageURL(width:440,height:248)}}}",
     "search": "query($query:String!){searchUsers(userQuery:$query,first:20){edges{node{login displayName description profileImageURL(width:150) followers{totalCount} stream{title viewersCount createdAt type game{displayName} previewImageURL(width:440,height:248)}}}}}",
     "categories": "query($query:String!){searchCategories(query:$query,first:20){edges{node{id displayName viewersCount boxArtURL(width:144,height:192)}}}}",
-    "category": "query($id:ID!,$languages:[String!],$after:Cursor){game(id:$id){id displayName streams(first:30,after:$after,options:{sort:VIEWER_COUNT,languages:$languages}){edges{cursor node{title viewersCount createdAt type broadcaster{login displayName} previewImageURL(width:440,height:248)}} pageInfo{hasNextPage}}}}"
+    "category": "query($id:ID!,$languages:[String!],$after:Cursor){game(id:$id){id displayName streams(first:30,after:$after,options:{sort:VIEWER_COUNT,languages:$languages}){edges{cursor node{title viewersCount createdAt type broadcaster{login displayName} previewImageURL(width:440,height:248)}} pageInfo{hasNextPage}}}}",
+    "videos": "query($login:String!,$type:BroadcastType,$after:Cursor){user(login:$login){login displayName videos(first:100,after:$after,type:$type,sort:TIME){totalCount edges{cursor node{id title lengthSeconds viewCount publishedAt status previewThumbnailURL(width:320,height:180) game{displayName}}} pageInfo{hasNextPage}}}}",
+    "clips": "query($login:String!,$after:Cursor){user(login:$login){login displayName clips(first:100,after:$after,criteria:{period:ALL_TIME,sort:VIEWS_DESC}){edges{cursor node{slug title durationSeconds viewCount createdAt thumbnailURL game{displayName}}} pageInfo{hasNextPage}}}}",
+    "recording": "query($login:String!){user(login:$login){stream{archiveVideo{id status}}}}"
   },
   "max_logins": 100
 }

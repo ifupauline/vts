@@ -344,7 +344,9 @@ def test_windows_places(tmp_path, monkeypatch):
     ("soop:live:brainzerg7", False, True),
     ("soop:vod:213143129", False, True),
     ("twitch:Upper", False, False),
-    ("twitch:vod:123", False, False),
+    ("twitch:vod:123", False, True),
+    ("twitch:clip:Abc-x_1", False, True),
+    ("twitch:vod:12a", False, False),
     ("soop:vod:12a", False, False),
     ("soop:x", False, False),
     ("youtube:dQw4w9WgXcQ", False, False),
@@ -394,5 +396,5 @@ def test_site_settings():
         with pytest.raises(config.BadValue):
             c.set(key, bad)
     assert [s.section for s in config.SETTINGS if s.key.startswith(
-        ("twitch.", "soop."))] == ["Twitch"] * 4 + ["SOOP"] * 3
+        ("twitch.", "soop."))] == ["Twitch"] * 6 + ["SOOP"] * 4
     assert {s.section for s in config.SETTINGS} == set(config.SECTIONS)

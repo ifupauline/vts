@@ -1,0 +1,61 @@
+{
+ "data": {
+  "user": {
+   "login": "esl_sc2",
+   "displayName": "ESL_SC2",
+   "videos": {
+    "totalCount": 91,
+    "edges": [
+     {
+      "cursor": null,
+      "node": {
+       "id": "1960862296",
+       "title": "SKillous vs. NightPhoenix - ESL SC2 Masters: Winter 2023 Europe Regionals - Swiss Round 1",
+       "lengthSeconds": 1076,
+       "viewCount": 5617,
+       "publishedAt": "2023-10-26T16:34:53Z",
+       "status": "RECORDED",
+       "previewThumbnailURL": "https://static-cdn.jtvnw.net/cf_vods/d2nvs31859zcd8/9c71ef45498ff8844a03_esl_sc2_59485185907_3046626999/thumb/custom-61072ff2-8bb7-439e-bce5-3c2e2f1998e3-320x180.png",
+       "game": {
+        "displayName": "StarCraft II"
+       }
+      }
+     },
+     {
+      "cursor": null,
+      "node": {
+       "id": "1736487781",
+       "title": "SC2 - Maru vs Oliveira - IEM Katowice 2023 - Final",
+       "lengthSeconds": 4301,
+       "viewCount": 5476,
+       "publishedAt": "2023-02-12T21:02:50Z",
+       "status": "RECORDED",
+       "previewThumbnailURL": "https://static-cdn.jtvnw.net/cf_vods/d2nvs31859zcd8/f12a55af393c5d3662fb_esl_sc2_76262171891_2861583359/thumb/custom-73e1d83d-2056-444c-95b9-ff3dcc753d71-320x180.jpeg",
+       "game": {
+        "displayName": "StarCraft II"
+       }
+      }
+     },
+     {
+      "cursor": null,
+      "node": {
+       "id": "1658841335",
+       "title": "SC2 - Bunny vs. herO - DreamHack SC2 Masters: Atlanta 2022 - Grand Final",
+       "lengthSeconds": 5259,
+       "viewCount": 3510,
+       "publishedAt": "2022-11-21T08:17:44Z",
+       "status": "RECORDED",
+       "previewThumbnailURL": "https://static-cdn.jtvnw.net/cf_vods/d2nvs31859zcd8/186494ade71f683664bf_esl_sc2_86253143640_8848213454/thumb/custom-406bb96d-6e1b-4a10-9aa1-190421d3944d-320x180.png",
+       "game": {
+        "displayName": "StarCraft II"
+       }
+      }
+     }
+    ],
+    "pageInfo": {
+     "hasNextPage": false
+    }
+   }
+  }
+ }
+}
