@@ -186,7 +186,14 @@ or of an OPML file;
 .B "fav export"
 prints them as OPML
 .RB ( \-\-csv
-for Takeout's format).
+for Takeout's format;
+.B \-\-site
+.IR site ,
+or
+.BR all ,
+those of Twitch, SOOP or SoundCloud, as CSV, which
+.B "fav import"
+takes back).
 .TP
 .B history
 What you watched, most recent first, and where you stopped
@@ -223,12 +230,17 @@ nothing printed with
 .BR \-q ).
 A channel's first check only notes what is there.
 Favourite SoundCloud artists are checked too: their new tracks.
-Then say which favourites are live now, on YouTube, Twitch and SOOP
-(not with
+Then say which favourites are live now, on the sites of the
+.B live_sites
+setting (not with
 .BR \-q ,
 .B \-j
 or
 .BR \-\-no\-live ).
+With the
+.B live_notify
+setting, a notification for each favourite that went live since the
+last check, once a stream (also when run by the timer).
 .TP
 .BI "check \-\-install " "\fR[\fPminutes\fR]\fP"
 Check every
@@ -294,15 +306,23 @@ and likes; tracks play and download as sound.
 .B R
 A Twitch live stream from its start (the broadcast it records).
 .TP
+.B L
+Live now: who of your favourites is live, on YouTube, Twitch and SOOP
+(the
+.B live_sites
+setting), a heading for each site; Enter plays.
+.TP
 .BR 1 " " 2 " " 3 " " 4
 Home, Favourites, Library, Settings (each one explained, changed in
 place, the checks of
 .B "vts doctor"
 and the updates of
 .BR "vts update" ).
-On Favourites (YouTube's, Twitch's or SOOP's, as the site is):
+On Favourites (of the site you are on):
 .B N
 adds a channel,
+.B n
+turns its notifications on or off,
 .B i
 imports,
 .B e
@@ -455,6 +475,18 @@ default), in coloured blocks, or in one of the image formats.
 .TP
 .BR updates " = " yes | no
 Automatic updates of the rules, of yt\-dlp, Streamlink and vts itself.
+.TP
+.BR live_sites " = " youtube,twitch,soop
+The sites
+.B L
+and
+.B "vts check"
+ask who of your favourites is live (some of youtube, twitch, soop).
+.TP
+.BR live_notify " = " \fIsites\fP
+A notification when a favourite goes live on these sites (some of
+youtube, twitch, soop; nothing by default), with the timer of
+.BR "vts check" .
 .TP
 .BR start_site " = " youtube | twitch | soop | soundcloud | last
 The site vts opens on; last: the one it was on when it quit.

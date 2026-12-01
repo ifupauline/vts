@@ -163,7 +163,7 @@ HELP = (
     "  Up/Down j/k, PgUp/PgDn, Home/End g/G   move in the list",
     "  Enter                                   open",
     "  Backspace h Esc                         back",
-    "  1 Home  2 Favourites  3 Library  4 Settings",
+    "  1 Home  2 Favourites  3 Library  4 Settings  L live now",
     "  b                                       the next site: YouTube,"
     " Twitch, SOOP, SoundCloud",
     "  Alt+1  Alt+2  Alt+3  Alt+4              YouTube, Twitch, SOOP, "
@@ -1734,6 +1734,9 @@ class App:
             self.root(S.library(self))
         elif key == "4":
             self.root(S.settings(self))
+        elif key == "L":
+            if not isinstance(s, S.LiveNow):
+                self.push(S.live_now(self))
         elif key in ("/", "s"):
             yt = self.site == "youtube"
             q = self.prompt(

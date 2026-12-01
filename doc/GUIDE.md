@@ -47,9 +47,11 @@ keys; `q` goes back, and quits from one of the four sections:
 - `2` **Favourites**: your channels. `N` adds one by its @handle or link,
   `n` turns its notifications on or off, `S` whether its Shorts count,
   `g` puts it in a group, `i` imports a subscriptions file and `e`
-  exports them (OPML, or CSV when the name ends in `.csv`). On Twitch and
-  SOOP, `2` is their favourite channels the same way: `N` adds one by its
-  name or link, `g` groups it, `-` removes it, Enter opens its page.
+  exports them (OPML, or CSV when the name ends in `.csv`). On Twitch,
+  SOOP and SoundCloud, `2` is their favourite channels the same way: `N`
+  adds one by its name or link, `n` turns its notifications on or off,
+  `g` groups it, `-` removes it, `i` and `e` import and export them (as
+  CSV), Enter opens its page.
 - `3` **Library**: Watch later, your own playlists, your downloads and
   the history.
 - `4` **Settings**: each setting with what it does and the values it
@@ -59,6 +61,12 @@ keys; `q` goes back, and quits from one of the four sections:
   "Check now", which tries everything as `vts doctor` does, and "Update
   now", which does what `vts update` does. Nothing needs a file edited
   by hand.
+
+`L` (from anywhere) is **Live now**: who of your favourites is live,
+on YouTube, Twitch and SOOP together, a heading for each site. Enter or
+`p` plays a stream, `c` opens its channel, `r` asks again. The
+`live_sites` setting says which sites it asks (YouTube is the slowest:
+one question for each favourite channel).
 
 The top bar names four sites: YouTube, Twitch, SOOP and SoundCloud. `b`
 goes to the next one, in its own colours (YouTube red, Twitch purple,
@@ -259,6 +267,10 @@ $ vts fav import subscriptions.csv
 
 (or `i` on the Favourites screen). OPML files from feed readers work too,
 and `vts fav export` (or `e` on the Favourites screen) writes one.
+Twitch's, SOOP's and SoundCloud's favourites export and import as CSV:
+`vts fav export --site twitch > twitch.csv` (or `--site all` for every
+site, `--csv` for YouTube's as CSV), `vts fav import twitch.csv`, or `e`
+and `i` on that site's Favourites screen.
 
 For each favourite you can choose whether its new videos are notified
 and whether its Shorts count: `n` and `S` on the Favourites screen, or
@@ -285,8 +297,17 @@ the first check notes what is there).
 
 Run by hand, `vts check` then says which of your favourites are live
 now, on YouTube, Twitch and SOOP (a YouTube channel live on many streams
-at once shows its first three). The timer doesn't ask who is live, and
-neither does `vts check --no-live`.
+at once shows its first three); `L` in the app shows the same. The
+`live_sites` setting says which sites it asks. The timer doesn't ask who
+is live, and neither does `vts check --no-live`.
+
+To be **notified when a favourite goes live**, set `live_notify` (in
+Settings, General) to the sites you want, `twitch,soop` for instance:
+each run of the timer then asks who is live and sends one notification
+for each stream that started since (once a stream, again for the next
+one), with **Play** and **Open on Twitch** buttons. `n` on the
+Favourites screen leaves a channel out, as for its new videos. Keep the
+timer's minutes low (`vts check --install 5`) to hear of it sooner.
 
 ## Your library
 
@@ -362,6 +383,8 @@ updates = yes
 | `downloads_folders` | yes, no: `D` puts a playlist in a folder of its own | yes |
 | `downloads_skip` | yes, no: `D` skips what it downloaded before | yes |
 | `updates` | yes, no | yes |
+| `live_sites` | some of youtube, twitch, soop: the sites `L` and `vts check` ask who is live | youtube,twitch,soop |
+| `live_notify` | some of youtube, twitch, soop, or nothing: a notification when a favourite goes live | nothing |
 | `start_site` | youtube, twitch, soop, soundcloud, last (the one you quit on) | youtube |
 | `twitch.quality` | best, 1080, 720, 480, 360, 160, audio | best |
 | `twitch.low_latency` | yes, no: a few seconds closer to live | no |

@@ -3,6 +3,7 @@
 
 import sys
 
+from vts import sites
 from vts import channel as ch
 from vts import feed, log, platform, util, video
 from vts.cli import (EXIT_FAIL, EXIT_OK, EXIT_USAGE, out, print_items,
@@ -24,7 +25,11 @@ Your favourite channels, kept on your computer, no account.
                                 Shorts count, its group
   vts fav import FILE           add the channels of Google Takeout's
                                 subscriptions.csv or of an OPML file
-  vts fav export [--csv]        print them as OPML (or as CSV)
+                                (or a CSV vts wrote, of any site)
+  vts fav export [--csv] [--site SITE]
+                                print them as OPML (or as CSV);
+                                --site twitch, soop, soundcloud or
+                                all: their CSV
   vts fav --json                list them as JSON
 """
 
@@ -160,9 +165,21 @@ def cmd_fav(cfg, argv):
         if not refs:
             sys.stderr.write(FAV_USAGE)
             return EXIT_USAGE
-    if cmd == "export" and len(argv) > (2 if argv[1:2] == ["--csv"] else 1):
-        sys.stderr.write(FAV_USAGE)
-        return EXIT_USAGE
+    export_site = "youtube"
+    csv_out = False
+    if cmd == "export":
+        rest = argv[1:]
+        while rest:
+            if rest[0] == "--csv":
+                csv_out = True
+                rest = rest[1:]
+            elif rest[0] == "--site" and len(rest) > 1 and \
+                    rest[1] in sites.SITES + ("all",):
+                export_site = None if rest[1] == "all" else rest[1]
+                rest = rest[2:]
+            else:
+                sys.stderr.write(FAV_USAGE)
+                return EXIT_USAGE
     lib = open_library()
     if not lib:
         return EXIT_FAIL
@@ -202,7 +219,7 @@ def cmd_fav(cfg, argv):
             return EXIT_OK
         if cmd == "import":
             return fav_import(lib, argv[1])
-        sys.stdout.write(lib.fav_export(opml=argv[1:2] != ["--csv"]))
+        sys.stdout.write(lib.fav_export(not csv_out, export_site))
         return EXIT_OK
     except LibError as e:
         log.err(str(e))

@@ -253,11 +253,30 @@ def cmd_check(cfg, argv):
                          "notifications")
         # who is live: asked by hand only (a timer prints nothing)
         lv = None
-        if not (quiet or as_json or no_live):
+        # who is live: shown when asked by hand, told (notified) when the
+        # live_notify setting says so, the timer's runs too
+        shown = [] if quiet or as_json or no_live else \
+            [s for s in cfg.live_sites.split(",") if s]
+        told = [s for s in cfg.live_notify.split(",") if s] \
+            if notify_on else []
+        which = [s for s in ("youtube", "twitch", "soop")
+                 if s in shown or s in told]
+        if which:
             try:
-                lv = check.live(yt, lib)
+                lv = check.live(yt, lib, which)
+                if told:
+                    check.tell_live(lib, lv, told, cfg.notifier)
             except LibError as e:
                 log.err(str(e))
+            except FileNotFoundError:
+                log.warn(f"{cfg.notifier} is not installed: no desktop "
+                         "notifications")
+            if lv:
+                # only the sites to show
+                for key in lv.found:
+                    if key not in shown:
+                        lv.found[key] = []
+                lv.channels = lv.channels if shown else 0
     if as_json:
         print_json(c.fresh.to_json())
     elif not quiet:
@@ -270,7 +289,7 @@ def cmd_check(cfg, argv):
         print(f"vts: {c.first} channel{'' if c.first == 1 else 's'} checked "
               "for the first time: from now on, their new videos",
               file=sys.stderr)
-    if lv:
+    if lv and lv.channels:
         print_live(lv)
     # a failure only when nothing at all could be read
     return EXIT_FAIL if c.channels and c.failed == c.channels else EXIT_OK

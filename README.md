@@ -28,8 +28,11 @@ browsing.
   resumes where you stopped.
 - **Favourite channels, no account.** Your own list, the subscriptions
   you export from Google Takeout (or an OPML file), exported back when
-  you want, and a desktop notification for each new video, even with vts
-  closed.
+  you want (Twitch's, SOOP's and SoundCloud's too, as CSV), and a desktop
+  notification for each new video, even with vts closed.
+- **Live now, everywhere.** `L` shows who of your favourites is live on
+  YouTube, Twitch and SOOP, in one screen; `vts check` prints it, and the
+  `live_notify` setting sends a notification when one goes live.
 - **Twitch and SOOP too.** `b` goes to Twitch (in purple), then to SOOP
   (in blue), then SoundCloud, or Alt+1 to Alt+4 straight to YouTube,
   Twitch, SOOP, SoundCloud: your favourite channels, those live first,

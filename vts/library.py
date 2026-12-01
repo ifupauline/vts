@@ -16,7 +16,7 @@ import xml.parsers.expat
 
 from vts import platform
 from vts import sites
-from vts.rules import (KINDS, Item, Page, valid_channel_id)
+from vts.rules import KINDS, Item, Page
 from vts.text import clean
 
 VERSION = 2  # of the database layout
@@ -291,7 +291,8 @@ class Library:
     # --- import and export -----------------------------------------------
 
     def _import_one(self, ident, name, added):
-        if not valid_channel_id(ident):
+        # YouTube's ids, or another site's (twitch:esl_sc2), as vts writes
+        if not sites.valid_channel_id(ident):
             return
         name = clean(name)
         try:
@@ -374,17 +375,21 @@ class Library:
         if not state["opml"]:
             raise LibError("bad", BAD_FILE)
 
-    def fav_export(self, opml=True):
-        """the favourites as OPML (for feed readers) or as Takeout's CSV"""
-        favs = self.favs()
-        if not opml:
+    def fav_export(self, opml=True, site="youtube"):
+        """the favourites of @site (None: all) as OPML (for feed readers,
+        YouTube's only) or as Takeout's CSV (another site's ids as vts
+        writes them: twitch:esl_sc2, its page as the address)"""
+        favs = self.favs(site)
+        if not opml or site != "youtube":
             out = ["Channel Id,Channel Url,Channel Title\n"]
             for f in favs:
                 name = f.name
                 if any(c in name for c in ",\"\r\n"):
                     name = '"' + name.replace('"', '""') + '"'
-                out.append(f"{f.id},http://www.youtube.com/channel/{f.id},"
-                           f"{name}\n")
+                url = f"http://www.youtube.com/channel/{f.id}" if \
+                    sites.site_of(f.id) == "youtube" else \
+                    sites.web_url(f.id)
+                out.append(f"{f.id},{url},{name}\n")
             return "".join(out)
 
         def esc(s):

@@ -157,6 +157,18 @@ def _tabs_of(site):
     return check
 
 
+LIVE_SITE_NAMES = ("youtube", "twitch", "soop")
+
+
+def check_live_sites(v):
+    """ "twitch,soop": some of the sites with live streams, or none"""
+    want = [t.strip().lower() for t in v.split(",") if t.strip()]
+    if any(t not in LIVE_SITE_NAMES for t in want):
+        raise BadValue("expected some of youtube, twitch, soop, with commas, "
+                       "or nothing")
+    return ",".join(t for t in LIVE_SITE_NAMES if t in want)
+
+
 def check_bool(v):
     b = util.parse_bool(v)
     if b is None:
@@ -308,6 +320,19 @@ SETTINGS = (
             "once a week, update Streamlink and have yt-dlp update itself. "
             "no: never (vts update still does it when you ask).",
             ["yes", "no"], "General"),
+    Setting("live_sites", check_live_sites,
+            "some of youtube, twitch, soop, with commas",
+            "youtube,twitch,soop",
+            "The sites L (Live now) and vts check ask who of your "
+            "favourites is live. YouTube is the slowest: one question for "
+            "each favourite channel.", None, "General"),
+    Setting("live_notify", check_live_sites,
+            "some of youtube, twitch, soop, with commas, or nothing",
+            "nothing", "A desktop notification when a favourite goes live, "
+            "for these sites, with the timer of vts check (its minutes), "
+            "once a stream: each check then asks who is live. n on "
+            "Favourites leaves a channel out, as for its new videos.",
+            None, "General"),
     Setting("start_site", _one_of(START_SITES),
             "youtube, twitch, soop, soundcloud or last", "youtube",
             "The site vts opens on (b switches between them). last: the "
@@ -397,6 +422,8 @@ class Config:
         self.downloads_skip = True
         self.updates = True
         self.start_site = "youtube"
+        self.live_sites = "youtube,twitch,soop"
+        self.live_notify = ""
         self.twitch_quality = "best"
         self.twitch_low_latency = False
         self.twitch_categories = ""

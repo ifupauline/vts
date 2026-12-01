@@ -7,6 +7,8 @@ Windows alike): what they print, how they exit.
 import json
 import os
 
+import pytest
+
 from conftest import cache_dir, config_dir
 
 from vts import __version__
@@ -264,6 +266,75 @@ def test_check_soundcloud(vts, env, monkeypatch):
     # played from the command line, as notifications' Play button does
     r = vts("play", "--help")
     assert r.code == 0
+
+
+def test_fav_export_import_sites(vts, env, monkeypatch, tmp_path):
+    for k, v in env.items():
+        monkeypatch.setenv(k, v)
+    from vts.library import Library
+    with Library() as lib:
+        lib.fav_add("twitch:esl_sc2", "ESL_SC2", "esl_sc2")
+        lib.fav_add("soop:momo130", "effort김정우", "momo130")
+        lib.fav_add("soundcloud:2976616", "Flume", "flume")
+    r = vts("fav", "export", "--site", "twitch")
+    assert r.code == 0 and r.out == (
+        "Channel Id,Channel Url,Channel Title\n"
+        "twitch:esl_sc2,https://www.twitch.tv/esl_sc2,ESL_SC2\n"), r
+    every = vts("fav", "export", "--csv", "--site", "all")
+    assert every.code == 0 and every.out.count("\n") == 4, every
+    assert "soundcloud:2976616,https://w.soundcloud.com/player/" in every.out
+    assert vts("fav", "export", "--site", "nope").code == 2
+    # read back elsewhere: the same favourites
+    path = tmp_path / "all.csv"
+    path.write_text(every.out, encoding="utf-8")
+    with Library() as lib:
+        for f in lib.favs(None):
+            lib.fav_remove(f.id)
+    r = vts("fav", "import", str(path))
+    assert r.code == 0 and r.out == "3 channels added\n", r
+    with Library() as lib:
+        assert sorted(f.id for f in lib.favs(None)) == [
+            "soop:momo130", "soundcloud:2976616", "twitch:esl_sc2"]
+        assert lib.fav("soop:momo130").name == "effort김정우"
+
+
+@pytest.mark.skipif(os.name == "nt", reason="a notifier of shell")
+def test_live_notifications(vts, env, monkeypatch, tmp_path):
+    # live_notify: a notification when a favourite goes live, once a stream
+    for k, v in env.items():
+        monkeypatch.setenv(k, v)
+    told = tmp_path / "told.txt"
+    notifier = tmp_path / "notify-send"
+    notifier.write_text("#!/bin/sh\n[ \"$1\" = --version ] && exit 0\n"
+                        f"printf '%s|' \"$@\" >> {told}\n"
+                        f"echo >> {told}\n")
+    notifier.chmod(0o755)
+    from vts.library import Library
+    with Library() as lib:
+        lib.fav_add("twitch:comebacktv", "ComeBackTV", "comebacktv")
+        lib.fav_add("twitch:esl_sc2", "ESL_SC2", "esl_sc2")
+        lib.fav_add("soop:momo130", "effort김정우", "momo130")
+        lib.fav_set("soop:momo130", "notify", "no")
+    assert vts("config", "set", "notifier", str(notifier)).code == 0
+    # off by default: nothing told
+    assert vts("check", "-q").code == 0
+    assert not told.exists()
+    assert vts("config", "set", "live_notify", "twitch,soop").code == 0
+    assert vts("check", "-q").code == 0
+    lines = told.read_text().splitlines()
+    # ComeBackTV is live; ESL_SC2 isn't; effort김정우 is, but not notified
+    assert len(lines) == 1 and "|ComeBackTV is live|" in lines[0], \
+        lines
+    # the same stream: told once
+    assert vts("check", "-q").code == 0
+    assert len(told.read_text().splitlines()) == 1
+    # over (forgotten), then on again: told again
+    from vts import platform
+    path = os.path.join(platform.data_dir(), "live-notified.json")
+    with open(path, "w") as f:
+        f.write("{}")
+    assert vts("check", "-q").code == 0
+    assert len(told.read_text().splitlines()) == 2
 
 
 def test_search_as_handle(vts):

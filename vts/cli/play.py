@@ -44,8 +44,9 @@ def collect(cfg, refs):
     for ref in refs:
         ident = video.ref(ref)
         if not ident and sites.site_of(ref) != "youtube" and \
-                sites.valid_video_id(ref) and not sites.is_live(ref):
-            # SoundCloud's tracks, Twitch's and SOOP's past broadcasts
+                sites.valid_video_id(ref):
+            # SoundCloud's tracks, Twitch's and SOOP's past broadcasts and
+            # live streams (a notification's Play)
             ident = ref
         if ident:
             items.append(Item("video", id=ident))

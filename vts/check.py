@@ -162,11 +162,15 @@ def _youtube_live(yt, fav):
     return on
 
 
-def live(yt, lib):
-    """the live streams of every favourite, of every site; LibError"""
+def live(yt, lib, which=None, only=None):
+    """the live streams of the favourites of the sites @which (all those
+    with live streams by default), of those @only keeps if given;
+    LibError"""
     from vts.youtube import YouTubeError
+    which = ("youtube",) + sites.LIVE_SITES if which is None else which
+    keep = only or (lambda f: True)
     lv = Live()
-    favs = lib.favs()
+    favs = [f for f in lib.favs() if keep(f)] if "youtube" in which else []
     lv.channels = len(favs)
     if favs:
         yt.bootstrap()
@@ -182,7 +186,8 @@ def live(yt, lib):
             if len(r) > LIVE_PER_CHANNEL:
                 lv.more[f.id] = len(r) - LIVE_PER_CHANNEL
     for key in sites.LIVE_SITES:
-        favs = lib.favs(site=key)
+        favs = [f for f in lib.favs(site=key) if keep(f)] if key in which \
+            else []
         if not favs:
             continue
         lv.channels += len(favs)
@@ -211,3 +216,57 @@ def _count(views):
     digits = "".join(c for c in str(views or "").split(" ")[0]
                      if c.isdigit())
     return int(digits) if digits else 0
+
+
+# --- favourites going live: told once a stream -----------------------------
+
+LIVE_NOTIFIED = "live-notified.json"
+
+
+def tell_live(lib, lv, which, notifier, actions=True):
+    """
+    a notification for each stream of the favourites (those notified) of
+    the sites @which that went live since the last check; how many were
+    sent. What was told is kept in the data folder, and forgotten once the
+    stream ends, so the next one is told again.
+    """
+    import json
+    import os
+    import time
+
+    from vts import platform
+    d = platform.data_dir()
+    path = os.path.join(d, LIVE_NOTIFIED) if d else None
+    told = {}
+    if path:
+        try:
+            told = json.loads(platform.read_file(path, 1 << 20))
+            if not isinstance(told, dict):
+                told = {}
+        except (OSError, ValueError):
+            told = {}
+    on = {it["id"]: it for key in which for it in lv.found.get(key, ())}
+    sent = 0
+    for ident, it in on.items():
+        if ident in told:
+            continue
+        fav = lib.fav(it["channel_id"] or "")
+        if not fav or not fav.notify:
+            continue
+        told[ident] = int(time.time())
+        if sent >= MAX_NOTES:
+            continue
+        notify.send(notifier, f"{fav.name} is live", it["title"] or ident,
+                    ident if actions else None)
+        sent += 1
+    # streams over (of the sites asked): forgotten
+    asked = set(which)
+    told = {i: t for i, t in told.items()
+            if i in on or sites.site_of(i) not in asked}
+    if path:
+        try:
+            platform.mkdirs(d)
+            platform.write_atomic(path, json.dumps(told).encode())
+        except OSError:
+            pass
+    return sent

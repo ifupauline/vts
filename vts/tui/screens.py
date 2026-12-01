@@ -252,6 +252,75 @@ class SiteHome(Screen):
         return y + 6
 
 
+class LiveNow(Screen):
+    """who of the favourites is live now, on every site asked (the
+    live_sites setting), by site"""
+    hints = ("Enter play  Q quality  a sound  c channel  R from its start  "
+             "r again  ? help")
+
+    def __init__(self):
+        super().__init__("Live now")
+        self.lv = None
+        self.which = ()
+
+    def reload(self, app):
+        self.which = tuple(x for x in app.cfg.live_sites.split(",") if x)
+        self.items = []
+        self.labels = {}
+        self.done = True
+        if not self.which:
+            self.lv = None
+            return
+        app.busy("Who of your favourites is live...")
+        try:
+            self.lv = check.live(app.yt, app.lib, self.which)
+        except LibError as e:
+            app.failed(e)
+            self.lv = None
+            return
+        for key in sites.SITES:
+            found = self.lv.found.get(key) or []
+            if not found:
+                continue
+            self.labels[len(self.items)] = sites.NAMES[key]
+            self.items += found
+        if self.lv.failed:
+            app.say("Not read: " + ", ".join(self.lv.failed), True)
+
+    def key(self, app, key):
+        it = self.selected()
+        if key in ENTER_KEYS and it is not None and \
+                sites.site_of(it["id"]) == "youtube":
+            # YouTube's live streams play straight away too
+            app.play([it])
+            return True
+        return False
+
+    def header(self, app, y):
+        names = ", ".join(sites.NAMES[k] for k in self.which)
+        D.text(y, 1, "Your favourites live now" +
+               (f", on {names}" if names else ""), app.cols - 2,
+               D.pair(D.C_DIM))
+        if self.items:
+            return y + 2
+        if not self.which:
+            D.text(y + 2, 2, "No site to ask: Settings (4), General, "
+                   "live_sites.", app.cols - 4, curses.A_BOLD)
+        elif self.lv is not None and not self.lv.channels:
+            D.text(y + 2, 2, "No favourites on these sites yet.",
+                   app.cols - 4, curses.A_BOLD)
+        elif self.lv is not None:
+            D.text(y + 2, 2, "None of your favourites is live now.",
+                   app.cols - 4, curses.A_BOLD)
+        return y + 4
+
+
+def live_now(app):
+    s = LiveNow()
+    s.reload(app)
+    return s
+
+
 def _viewers(it):
     digits = "".join(c for c in it["views"] or "" if c.isdigit())
     return int(digits) if digits else 0
@@ -1482,7 +1551,8 @@ class Favourites(Screen):
     """the favourite channels of a site, in their groups"""
     hints = ("Enter channel  N add  n notifications  S Shorts  g group  "
              "- remove  i import  e export")
-    site_hints = "Enter channel  N add  g group  - remove  ? help"
+    site_hints = ("Enter channel  N add  n notifications  g group  - "
+                  "remove  i import  e export")
 
     def __init__(self, site="youtube"):
         super().__init__("Favourites")
@@ -1509,8 +1579,7 @@ class Favourites(Screen):
                 "channel", id=fv.id, title=fv.name, handle=fv.handle,
                 subscribers=(("notified" if fv.notify else "not notified")
                              + ("" if fv.shorts or not yt else
-                                ", no Shorts"))
-                if yt or self.site == "soundcloud" else None))
+                                ", no Shorts"))))
 
     def header(self, app, y):
         if self.items:
@@ -1536,10 +1605,8 @@ class Favourites(Screen):
         if key in ("-", "DELETE", "f"):
             if it:
                 app.favourite(it["id"], it["title"])
-        elif not yt and key in ("S", "e", "i") or \
-                key == "n" and self.site in sites.LIVE_SITES:
-            # YouTube's: Shorts, its files; notifications: YouTube's and
-            # SoundCloud's (vts check)
+        elif not yt and key == "S":
+            # YouTube's only
             return True
         elif key in ("n", "S"):
             fav = app.lib.fav(it["id"]) if it else None
@@ -1562,7 +1629,9 @@ class Favourites(Screen):
         elif key == "e":
             self.export(app)
         elif key == "i":
-            name = app.prompt("Subscriptions file (Takeout CSV or OPML)")
+            name = app.prompt("Subscriptions file (Takeout CSV or OPML)"
+                              if yt else "Favourites file (a CSV vts "
+                              "wrote)")
             if name:
                 name = os.path.expanduser(name)
                 try:
@@ -1639,13 +1708,18 @@ class Favourites(Screen):
             folder = app.cfg.downloads_dir() or ""
         except OSError:
             folder = ""
-        name = app.prompt("Export to (OPML, or CSV if it ends in .csv)",
-                          os.path.join(folder, "vts-favourites.opml"))
+        if self.site == "youtube":
+            name = app.prompt("Export to (OPML, or CSV if it ends in .csv)",
+                              os.path.join(folder, "vts-favourites.opml"))
+        else:
+            name = app.prompt("Export to (CSV)", os.path.join(
+                folder, f"vts-{self.site}-favourites.csv"))
         name = os.path.expanduser((name or "").strip())
         if not name:
             return
         try:
-            data = app.lib.fav_export(opml=not name.lower().endswith(".csv"))
+            data = app.lib.fav_export(not name.lower().endswith(".csv"),
+                                      self.site)
             platform.write_atomic(name, data, 0o644)
         except LibError as e:
             app.failed(e)

@@ -69,11 +69,12 @@ def test_settings_screen(app):
     # in sections: General first, then each site's
     assert t.wait(lambda: "player = " in t.text() and
                   "The program that plays videos" in t.text()), t.text()
-    for section in ("General", "YouTube"):
-        assert t.wait(lambda: any(t.line(y).strip() == section
-                                  for y in range(30))), t.text()
+    assert t.wait(lambda: any(t.line(y).strip() == "General"
+                              for y in range(30))), t.text()
     # quality: from a menu, written in the file
     down_to(t, "The highest quality videos play in")
+    assert t.wait(lambda: any(t.line(y).strip() == "YouTube"
+                              for y in range(30))), t.text()
     t.keys("\r", "best")
     assert t.keys("gj\r", "quality = 2160"), t.text()
     with open(app.conf, encoding="utf-8") as f:
@@ -337,6 +338,43 @@ def test_twitch(app):
     t.keys("G-", "Remove ESL_SC2 from favourites?")
     assert t.keys("j\r", "Removed ESL_SC2"), t.text()
     assert t.wait(lambda: "Offline" not in t.text()), t.text()
+
+
+def test_live_now(app, env, monkeypatch):
+    # L: who of the favourites is live, on every site, by site
+    for k, v in env.items():
+        monkeypatch.setenv(k, v)
+    from vts.library import Library
+    with Library() as lib:
+        lib.fav_add("UCSJ4gkVC6NrvII8umztf0Ow", "Lofi Girl", "@LofiGirl")
+        lib.fav_add("twitch:esl_sc2", "ESL_SC2", "esl_sc2")
+        lib.fav_add("twitch:comebacktv", "ComeBackTV", "comebacktv")
+        lib.fav_add("soop:momo130", "effort김정우", "momo130")
+    t = app()
+    t.keys("L", None, 0.3)
+    assert t.wait(lambda: "Your favourites live now, on YouTube, Twitch, "
+                  "SOOP" in t.text() and "effort김정우" in t.text()), t.text()
+    text = t.text()
+    lines = text.split("\n")
+    heads = [ln.strip() for ln in lines if ln.strip() in
+             ("YouTube", "Twitch", "SOOP")]
+    assert heads == ["YouTube", "Twitch", "SOOP"], text
+    assert "ComeBackTV" in text and "ESL_SC2" not in text
+    assert text.index("Lofi Girl") < text.index("ComeBackTV") < \
+        text.index("effort김정우")
+    # Enter plays, here YouTube's too
+    t.keys("\r", None, 0.3)
+    assert t.wait(lambda: mpv_runs(app.log)), t.text()
+    t.keys("x", "Stopped")
+    # only some sites: the setting
+    t.keys("4", "Settings")
+    down_to(t, "The sites L (Live now)")
+    t.keys("\r", "live_sites")
+    t.keys("\x15twitch\r", None, 0.3)
+    t.keys("L", None, 0.3)
+    assert t.wait(lambda: "live now, on Twitch" in t.text() and
+                  "ComeBackTV" in t.text()), t.text()
+    assert "Lofi Girl" not in t.text() and "effort" not in t.text()
 
 
 def test_soop(app):
