@@ -43,7 +43,7 @@ def test_config(vts, env):
     r = vts("config")
     assert "quality = 720\n" in r.out
     path = os.path.join(config_dir(env), "config")
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         assert f.read() == "quality = 720\n"
     # --init: there is one already
     r = vts("config", "--init")
@@ -51,7 +51,7 @@ def test_config(vts, env):
     os.unlink(path)
     r = vts("config", "--init")
     assert r.code == 0, r
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         text = f.read()
     assert "# values: best, 2160" in text and "\nquality = 1080\n" in text
     assert vts("config").code == 0

@@ -76,17 +76,17 @@ def test_settings_screen(app):
     down_to(t, "The highest quality videos play in")
     t.keys("\r", "best")
     assert t.keys("gj\r", "quality = 2160"), t.text()
-    with open(app.conf) as f:
+    with open(app.conf, encoding="utf-8") as f:
         assert "quality = 2160\n" in f.read()
     # back to the default with d
     t.keys("d", "quality = 1080 (the default)")
-    with open(app.conf) as f:
+    with open(app.conf, encoding="utf-8") as f:
         assert "quality" not in f.read()
     # a Twitch setting, kept under its name
     down_to(t, "The quality Twitch's live streams play in")
     t.keys("\r", "1080")
     assert t.keys("jj\r", "twitch.quality = 720"), t.text()
-    with open(app.conf) as f:
+    with open(app.conf, encoding="utf-8") as f:
         assert "twitch.quality = 720\n" in f.read()
     # the check, as vts doctor does it
     t.keys("Gk\r", "Check")
@@ -214,7 +214,7 @@ def test_categories(app):
     # f keeps StarCraft (the 2nd) on Home, in the settings
     t.keys("j", None, 0.2)
     assert t.keys("f", "StarCraft is on Twitch's Home"), t.text()
-    with open(app.conf) as f:
+    with open(app.conf, encoding="utf-8") as f:
         assert "twitch.categories = 11989 StarCraft\n" in f.read()
     t.keys("1", None, 0.3)
     assert t.wait(lambda: "Categories" in t.text() and "StarCraft" in
@@ -241,7 +241,7 @@ def test_categories(app):
     t.keys("-", "Take StarCraft off")
     t.keys("j\r", None, 0.5)
     assert t.wait(lambda: "StarCraft" not in t.text()), t.text()
-    with open(app.conf) as f:
+    with open(app.conf, encoding="utf-8") as f:
         assert "twitch.categories" not in f.read()
     # SOOP: the same, F on the list keeps it
     t.keys("b", "No SOOP favourites yet.")
@@ -251,7 +251,7 @@ def test_categories(app):
     t.keys("\r", None, 0.3)
     assert t.wait(lambda: "F keeps it on Home" in t.text()), t.text()
     assert t.keys("F", "is on SOOP's Home"), t.text()
-    with open(app.conf) as f:
+    with open(app.conf, encoding="utf-8") as f:
         assert "soop.categories = 00040001 스타크래프트\n" in f.read()
 
 
