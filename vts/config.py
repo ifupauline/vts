@@ -194,6 +194,18 @@ def check_sponsor_categories(v):
     return ",".join(t for t in SPONSOR_CATEGORIES if t in want)
 
 
+def check_delay(v):
+    """ "0.2": seconds, from -2 to 2"""
+    try:
+        d = float(v.strip().replace(",", "."))
+    except ValueError:
+        raise BadValue("expected seconds, from -2 to 2: 0.2, -0.1") from None
+    # (not a number: never between)
+    if not -2 <= d <= 2:
+        raise BadValue("expected seconds, from -2 to 2: 0.2, -0.1")
+    return round(d, 2)
+
+
 def check_live_sites(v):
     """ "twitch,soop": some of the sites with live streams, or none"""
     want = [t.strip().lower() for t in v.split(",") if t.strip()]
@@ -303,6 +315,17 @@ SETTINGS = (
             ": smooth big videos, a cool computer, the picture in time "
             "with the sound. no: as mpv's own settings say.",
             ["yes", "no"], "General"),
+    Setting("steady_sound", check_bool, "yes or no", "yes",
+            "Keep the sound device playing (silence) through seeks and "
+            "pauses, so that Bluetooth headphones and some amplifiers don't "
+            "start again late, the sound behind the picture. no: mpv stops "
+            "it each time.", ["yes", "no"], "General"),
+    Setting("audio_delay", check_delay, "seconds, from -2 to 2: 0.2, -0.1",
+            "0",
+            "Play the sound this much later (or earlier, below 0) than the "
+            "picture, for a sound system with its own delay. While playing, "
+            "Ctrl and + or - in mpv's window try other values (0.1 s each).",
+            None, "General"),
     Setting("precise_seeking", check_bool, "yes or no", "yes",
             "Every seek (arrows, the seek bar, , and .) goes to the exact "
             "point, picture and sound together. no: to the nearest "
@@ -507,6 +530,8 @@ class Config:
         self.sound_window = True
         self.hardware_decoding = True
         self.precise_seeking = True
+        self.steady_sound = True
+        self.audio_delay = 0.0
         self.video_codec = "vp9"
         self.player = "mpv"
         self.downloader = "yt-dlp"
@@ -596,6 +621,8 @@ class Config:
             return quality_name(v)
         if isinstance(v, bool):
             return "yes" if v else "no"
+        if isinstance(v, float):
+            return f"{v:g}"
         return v
 
     def load(self, path):

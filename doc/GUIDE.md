@@ -412,6 +412,8 @@ updates = yes
 | `region` | FR, US... or empty | YouTube's guess |
 | `quality` | best, 2160, 1440, 1080, 720, 480, 360, 240, 144, audio | 1080 |
 | `sound_window` | yes, no: mpv's window shows when only the sound plays | yes |
+| `steady_sound` | yes, no: the sound device keeps playing (silence) through seeks and pauses, so Bluetooth headphones don't start again late | yes |
+| `audio_delay` | seconds, -2 to 2: the sound this much later (or earlier) than the picture; Ctrl and + or - in mpv's window try other values | 0 |
 | `precise_seeking` | yes, no: every seek to the exact point, picture and sound together (no: to the nearest keyframe, and YouTube's sound can run ahead) | yes |
 | `hardware_decoding` | yes, no: the graphics card decodes the videos (mpv's `hwdec=auto-safe`) | yes |
 | `video_codec` | vp9, h264, av1, any: the kind of YouTube video played and downloaded, when there's a choice (AV1 needs a recent graphics card: elsewhere big videos stutter, the picture behind the sound) | vp9 |

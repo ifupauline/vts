@@ -440,6 +440,15 @@ best, audio, 2160, 1440, 1080 (the default), 720, 480, 360, 240 or 144.
 The sound only, played or downloaded: high (the default, the best
 YouTube has), medium (about 128 kbit/s) or low (about 64 kbit/s).
 .TP
+.BR steady_sound " = " yes | no
+The sound device keeps playing (silence) through seeks and pauses, so
+that Bluetooth headphones don't start again late, the sound behind the
+picture.
+.TP
+.BI audio_delay " = seconds"
+The sound this much later (or earlier, below 0) than the picture, from
+-2 to 2; 0 by default.
+.TP
 .BR precise_seeking " = " yes | no
 Every seek (arrows, the seek bar, the keys of vts) goes to the exact
 point, picture and sound together; no: to the nearest keyframe, after

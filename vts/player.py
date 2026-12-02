@@ -135,6 +135,8 @@ class PlayOptions:
         self.codec = cfg.video_codec if cfg else "vp9"
         self.hwdec = bool(cfg.hardware_decoding) if cfg else True
         self.precise_seek = bool(cfg.precise_seeking) if cfg else True
+        self.steady_sound = bool(cfg.steady_sound) if cfg else True
+        self.audio_delay = cfg.audio_delay if cfg else 0.0
         # SponsorBlock: the kinds of parts to skip, () for none
         from vts import sponsorblock
         self.sponsor = sponsorblock.categories(cfg) if cfg else ()
@@ -310,6 +312,10 @@ class Player:
             f"{it['channel'] or ''}: {it['title'] or ''}".strip(": ")))
         if o.low_latency and sites.site_of(it["id"]) == "twitch":
             a.append("--profile=low-latency")
+        if o.steady_sound:
+            a.append("--audio-stream-silence=yes")
+        if o.audio_delay:
+            a.append(f"--audio-delay={o.audio_delay:+.2f}")
         if o.live_quality == "audio":
             a.append("--no-video")
             if o.sound_window and not o.terminal:
@@ -337,6 +343,14 @@ class Player:
         if o.hwdec and o.quality != QUALITY_AUDIO:
             # the graphics card decodes, where mpv knows it to be safe
             a.append("--hwdec=auto-safe")
+        if o.steady_sound:
+            # the sound device kept playing (silence) through seeks and
+            # pauses: Bluetooth headphones otherwise start again with
+            # their own delay, which mpv doesn't learn, and the sound
+            # then lags behind the picture after each seek
+            a.append("--audio-stream-silence=yes")
+        if o.audio_delay:
+            a.append(f"--audio-delay={o.audio_delay:+.2f}")
         if o.precise_seek:
             # every seek to the exact point, the seek bar's too: YouTube's
             # picture and sound are two streams, and a seek to the nearest

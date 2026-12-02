@@ -606,3 +606,14 @@ def test_codec_sort():
     assert player.ytdl_sort(1080, "high", "any") is None
     # the sound only: by its bitrate
     assert player.ytdl_sort(QUALITY_AUDIO, "medium", "h264") == "abr~128"
+
+
+def test_audio_delay_setting():
+    from vts import config
+    c = config.Config()
+    assert c.get("audio_delay") == "0"
+    c.set("audio_delay", "0,25")
+    assert c.audio_delay == 0.25 and c.get("audio_delay") == "0.25"
+    for bad in ("5", "-3", "nan", "soon", "inf"):
+        with pytest.raises(config.BadValue):
+            c.set("audio_delay", bad)
