@@ -116,5 +116,6 @@ jobs:
           sudo -u builder bash -c 'cd ~ && makepkg -si --noconfirm'
           vts --version
           vts --offline doctor || true
-          # (this image doesn't unpack manual pages: in the package)
-          pacman -Ql vts-git | grep -q 'man1/vts.1$'
+          # (this image doesn't unpack manual pages: in the package,
+          # compressed)
+          pacman -Ql vts-git | grep -q 'man1/vts.1'
