@@ -169,11 +169,15 @@ def cmd_play(cfg, argv):
         return EXIT_FAIL
     # Ctrl-C closes mpv, and the position is kept
     try:
-        while p.poll(0.5):
+        while True:
+            alive = p.poll(0.5)
             if p.notice:
-                # SponsorBlock skipped a part
+                # SponsorBlock skipped a part (said even when mpv ended
+                # right after)
                 print(f"vts: {p.notice}", file=sys.stderr)
                 p.notice = None
+            if not alive:
+                break
     except KeyboardInterrupt:
         pass
     status, problem = p.finish()
