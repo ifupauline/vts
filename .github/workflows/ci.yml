@@ -92,6 +92,7 @@ jobs:
           iex "& {$(irm get.scoop.sh)} -RunAsAdmin"
           $env:PATH = "$env:USERPROFILE\scoop\shims;$env:PATH"
           scoop bucket add extras
+          scoop bucket add versions
           scoop install packaging\scoop\vts.json
           if ($LASTEXITCODE -ne 0) { exit 1 }
           vts --version
@@ -115,4 +116,5 @@ jobs:
           sudo -u builder bash -c 'cd ~ && makepkg -si --noconfirm'
           vts --version
           vts --offline doctor || true
-          test -f /usr/share/man/man1/vts.1
+          # (this image doesn't unpack manual pages: in the package)
+          pacman -Ql vts-git | grep -q 'man1/vts.1$'

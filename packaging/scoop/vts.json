@@ -4,7 +4,7 @@
     "homepage": "https://github.com/ifupauline/vts",
     "license": "Apache-2.0",
     "depends": [
-        "main/python",
+        "versions/python313",
         "main/yt-dlp",
         "main/ffmpeg",
         "main/deno",
@@ -14,7 +14,9 @@
     "extract_dir": "vts-main",
     "installer": {
         "script": [
-            "$python = (Get-Command python -ErrorAction Stop).Source",
+            "# Python 3.13: windows-curses, which vts needs on Windows, may not be out yet for a newer one",
+            "$python = Join-Path (scoop prefix python313) 'python.exe'",
+            "if (-not (Test-Path $python)) { throw 'Python 3.13 is missing (scoop install versions/python313)' }",
             "& $python -m venv \"$dir\\venv\"",
             "if ($LASTEXITCODE -ne 0) { throw 'python -m venv failed' }",
             "& \"$dir\\venv\\Scripts\\python.exe\" -m pip install --quiet --disable-pip-version-check \"$dir\"",

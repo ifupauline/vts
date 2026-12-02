@@ -225,6 +225,7 @@ ffmpeg and Python too:
 
 ```powershell
 scoop bucket add extras
+scoop bucket add versions
 scoop install https://raw.githubusercontent.com/ifupauline/vts/main/packaging/scoop/vts.json
 ```
 
