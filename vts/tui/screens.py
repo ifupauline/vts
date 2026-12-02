@@ -29,7 +29,7 @@ COMMENT_LINES = 6
 class Screen:
     hints = None
     draws_entries = False  # entry_draw instead of the usual way
-    label_gap = False  # a blank line before each label but the first
+    label_gap = True  # a blank line before each label but the first
 
     def __init__(self, title):
         self.title = title
@@ -1872,7 +1872,6 @@ def favourites(app, site="youtube"):
 class Settings(Screen):
     """the settings, what they do and their values; changed in place"""
     hints = "Enter change  d defaults for it  ? help  q quit"
-    label_gap = True  # the sections apart
 
     def __init__(self):
         super().__init__("Settings")
