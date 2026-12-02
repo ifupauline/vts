@@ -599,9 +599,10 @@ def test_codec_sort():
     from vts import player
     from vts.config import QUALITY_AUDIO
     # VP9 (or older) rather than AV1, unless asked
-    assert player.ytdl_sort(1080, "high") == "res,vcodec:vp9"
-    assert player.ytdl_sort(1080, "high", "h264") == "res,vcodec:h264"
-    assert player.ytdl_sort(1080, "high", "av1") is None
+    # a file rather than HLS's pieces (in which mpv can't seek finely)
+    assert player.ytdl_sort(1080, "high") == "res,proto,vcodec:vp9"
+    assert player.ytdl_sort(1080, "high", "h264") == "res,proto,vcodec:h264"
+    assert player.ytdl_sort(1080, "high", "av1") == "res,proto"
     assert player.ytdl_sort(1080, "high", "any") is None
     # the sound only: by its bitrate
     assert player.ytdl_sort(QUALITY_AUDIO, "medium", "h264") == "abr~128"

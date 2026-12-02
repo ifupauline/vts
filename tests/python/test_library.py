@@ -247,7 +247,7 @@ def test_formats():
     assert player.ytdl_sort(0, "medium") == "abr~128"
     assert player.ytdl_sort(0, "low") == "abr~64"
     # the sound quality is for the sound only
-    assert player.ytdl_sort(720, "low") == "res,vcodec:vp9"
+    assert player.ytdl_sort(720, "low") == "res,proto,vcodec:vp9"
     assert player.play_name(0, "low") == "Sound only, low quality"
     assert player.play_name(720, "low") == "720p (HD)"
     assert player.quality_name(2160) == "2160p (4K)"

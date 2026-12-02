@@ -71,9 +71,13 @@ def ytdl_format(quality):
             f"best[height<=?{quality}]/best")
 
 
-# the video_codec setting: the codec yt-dlp should prefer (and those
-# older), for each the name yt-dlp knows
-CODECS = {"vp9": "vp9", "h264": "h264", "av1": None, "any": None}
+# the video_codec setting: how yt-dlp should rank YouTube's videos of a
+# height. Always a file (DASH) rather than a playlist of pieces (HLS, as
+# YouTube's "Premium" 1080p): mpv can only seek in those piece by piece,
+# and the picture then runs out of step with the sound, a separate file.
+# Then in the codec asked for, or an older one.
+CODECS = {"vp9": "res,proto,vcodec:vp9", "h264": "res,proto,vcodec:h264",
+          "av1": "res,proto", "any": None}
 
 
 def ytdl_sort(quality, sound, codec="vp9"):
@@ -88,8 +92,7 @@ def ytdl_sort(quality, sound, codec="vp9"):
     if quality == QUALITY_AUDIO:
         rate = _SOUND[sound][0]
         return f"abr~{rate}" if rate else None
-    name = CODECS.get(codec)
-    return f"res,vcodec:{name}" if name else None
+    return CODECS.get(codec)
 
 
 def video_url(it):
