@@ -186,8 +186,8 @@ def check_comments(vts, env):
 
 
 def check_channel(vts, env):
-    for tab, n in (("videos", 20), ("shorts", 20), ("live", 1),
-                   ("playlists", 5)):
+    # (its Live tab is gone since 2026-12: check_youtube_live has one)
+    for tab, n in (("videos", 20), ("shorts", 20), ("playlists", 5)):
         c = run(vts, env, "channel", "--json", "-t", tab, CHANNEL)
         if c is None:
             return
