@@ -554,10 +554,13 @@ def test_ytmusic(app):
                   10), t.text()
     # D: the whole album, as its playlist, in the sound or the video
     t.keys("D", "Download all of Random Access Memories")
-    assert "Sound only, MP3" in t.text() and "The video" in t.text()
+    assert t.wait(lambda: "Sound only, MP3" in t.text() and "The video" in
+                  t.text()), t.text()
     t.keys("\x1b", None, 0.3)
     # d on a song: the same menu
     t.keys("d", "Sound only, as YouTube has it")
+    assert t.wait(lambda: "The video, as the quality setting says" in
+                  t.text()), t.text()
     t.keys("\x1b", None, 0.3)
     # Home: the songs of the newest releases of the artists kept
     t.keys("1", None, 0.5)
