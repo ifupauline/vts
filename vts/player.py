@@ -116,6 +116,8 @@ class PlayOptions:
         self.live_quality = "best"
         # Twitch's low-latency mode
         self.low_latency = bool(cfg.twitch_low_latency) if cfg else False
+        # mpv's window for the sound only too, to pause, seek, close it
+        self.sound_window = bool(cfg.sound_window) if cfg else True
 
     def copy(self):
         o = PlayOptions()
@@ -278,6 +280,8 @@ class Player:
             a.append("--profile=low-latency")
         if o.live_quality == "audio":
             a.append("--no-video")
+            if o.sound_window and not o.terminal:
+                a.append("--force-window=immediate")
         elif o.terminal:
             a += ["--vo=tct", "--really-quiet"]
         else:
@@ -311,7 +315,7 @@ class Player:
                   "--ytdl-raw-options-append=write-auto-subs="]
         if o.terminal:
             a += ["--vo=tct", "--really-quiet"]
-        elif o.quality != QUALITY_AUDIO:
+        elif o.quality != QUALITY_AUDIO or o.sound_window:
             a.append("--force-window=immediate")
         # each video with its own start; links built here, never options
         for t in self.tracks:

@@ -435,9 +435,15 @@ class App:
             D.text(y + 1, 3, self.details(it, bool(b)), self.cols - 4,
                    D.pair(D.C_DIM))
 
+    def label_rows(self, s, i):
+        """the lines of the label above entry @i: none, it, or a blank line
+        then it (screens with label_gap, past the first)"""
+        if i not in s.labels:
+            return 0
+        return 2 if s.label_gap and i > 0 else 1
+
     def entry_rows(self, s, i):
-        rows = s.entry_rows(self, i)
-        return rows + (1 if i in s.labels else 0)
+        return s.entry_rows(self, i) + self.label_rows(s, i)
 
     def scroll_to(self, s, rows):
         """make the selection visible in @rows lines"""
@@ -460,10 +466,12 @@ class App:
         y = y0
         for i in range(s.top, len(s.items)):
             label = s.labels.get(i)
-            r = self.entry_rows(s, i) - (1 if label is not None else 0)
-            if y + r + (1 if label is not None else 0) > y0 + rows:
+            above = self.label_rows(s, i)
+            r = self.entry_rows(s, i) - above
+            if y + r + above > y0 + rows:
                 break
             if label is not None:
+                y += above - 1
                 D.text(y, 1, label, self.cols - 2,
                        D.pair(D.C_ACCENT) | curses.A_BOLD)
                 y += 1

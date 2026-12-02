@@ -518,9 +518,11 @@ def test_soundcloud(app):
     t.keys("[g", None, 0.5)
     t.keys("d", "As SoundCloud has it")
     t.keys("\x1b", None, 0.3)
-    # Home: the newest tracks of the artists kept
+    # Home: the newest tracks of the artists kept, with their length
     t.keys("1", None, 0.5)
     assert t.wait(lambda: "New from your artists" in t.text(), 10), t.text()
+    import re
+    assert re.search(r"\b\d+:\d\d · Flume", t.text()), t.text()
 
 
 def test_ytmusic(app):
@@ -544,6 +546,8 @@ def test_ytmusic(app):
     run = mpv_runs(app.log)[-1]
     assert "https://music.youtube.com/watch?v=5NV6Rdv1a3I" in run, run
     assert any("--no-video" in a or "bestaudio" in a for a in run), run
+    # with mpv's window all the same (sound_window)
+    assert "--force-window=immediate" in run, run
     t.keys("x", "Stopped")
     # Albums: Enter opens one, all its songs
     t.keys("\t", None, 0.5)

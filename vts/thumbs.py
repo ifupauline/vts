@@ -358,6 +358,9 @@ class Thumbs:
 
     def _download(self, ident):
         url = self._urls.get(ident) or f"{self.base}/vi/{ident}/mqdefault.jpg"
+        if self.base != DEFAULT_IMAGE_BASE and not url.startswith(self.base):
+            # the tests' pictures: the other sites' from there too
+            url = f"{self.base}/vi/sitepicture/mqdefault.jpg"
         r = http.fetch(http.Request(url, max_size=MAX_FILE))
         why = None
         if r.error:

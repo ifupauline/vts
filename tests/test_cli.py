@@ -569,6 +569,7 @@ def test_play(vts, work):
             "--slang=fr,en", "--ytdl-raw-options-append=sub-langs=fr,en",
             "--ytdl-raw-options-append=write-subs=",
             "--ytdl-raw-options-append=write-auto-subs=",
+            "--force-window=immediate",
             "--{", "--start=120",
             "https://www.youtube.com/watch?v=dQw4w9WgXcQ", "--}",
             "https://www.youtube.com/watch?v=mfv0V1SxbNA"],

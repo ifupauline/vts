@@ -69,6 +69,8 @@ on YouTube, Twitch and SOOP together, a heading for each site. Enter or
 `live_sites` setting says which sites it asks (YouTube is the slowest:
 one question for each favourite channel).
 
+![Live now: your favourites live on YouTube, Twitch and SOOP](screenshots/live.svg)
+
 The top bar names five sites: YouTube, Twitch, SOOP, SoundCloud and
 YouTube Music ("YT Music"). `b` goes to the next one, in its own colours
 (YouTube red, Twitch purple, SOOP blue, SoundCloud orange, YouTube Music
@@ -153,6 +155,8 @@ quality menu. `d` downloads a song (the sound, in the format you choose,
 or the video) and `D` a whole album or playlist. Where YouTube Music has
 no songs (it shows them only where they are licensed), its search falls
 back to music videos.
+
+![A YouTube Music artist: its songs, albums and singles](screenshots/ytmusic.svg)
 
 Live streams play through Streamlink,
 which comes with vts and leaves Twitch's ads out: `p` in the quality of
@@ -388,6 +392,7 @@ updates = yes
 | `language` | fr, en-GB, pt-BR... | from `LANG` |
 | `region` | FR, US... or empty | YouTube's guess |
 | `quality` | best, 2160, 1440, 1080, 720, 480, 360, 240, 144, audio | 1080 |
+| `sound_window` | yes, no: mpv's window shows when only the sound plays | yes |
 | `sound_quality` | high, medium (about 128 kbit/s), low (about 64 kbit/s): the sound only, played or downloaded | high |
 | `subtitles` | languages for mpv, or empty | none |
 | `player` | the program that plays | mpv |

@@ -269,6 +269,11 @@ SETTINGS = (
             "mpv", "The program that plays videos. vts talks to it while it "
             "plays (position, pause, next), which only mpv can do.",
             section="General"),
+    Setting("sound_window", check_bool, "yes or no", "yes",
+            "Show mpv's window when only the sound plays (a song, a "
+            "SoundCloud track, a for the sound only), to pause, seek or "
+            "close it there. no: no window, the keys of vts control it.",
+            ["yes", "no"], "General"),
     Setting("downloader", check_program, "the name or path of a program",
             "yt-dlp", "The program that finds the streams of a video (for "
             "mpv too) and downloads them. vts keeps it up to date when you "
@@ -438,6 +443,7 @@ class Config:
         self.region = ""
         self.quality = 1080
         self.sound_quality = "high"
+        self.sound_window = True
         self.player = "mpv"
         self.downloader = "yt-dlp"
         self.subtitles = ""

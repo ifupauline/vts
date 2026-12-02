@@ -212,6 +212,7 @@ class Library:
         if version > VERSION:
             raise LibError("the library was made by a newer vts", REFUSED)
         if version == VERSION:
+            self._columns()
             return
         self.db.execute("BEGIN IMMEDIATE")
         try:
@@ -225,6 +226,22 @@ class Library:
         except sqlite3.Error:
             self.db.execute("ROLLBACK")
             raise
+        self._columns()
+
+    def _columns(self):
+        """
+        columns added since, within the same layout (an older vts reads
+        and writes the library as before, without them): the length of
+        what was seen (tracks: a short one or a two-hour set)
+        """
+        have = {r[1] for r in self.db.execute("PRAGMA table_info(seen)")}
+        if "duration" not in have:
+            try:
+                self.db.execute("ALTER TABLE seen ADD COLUMN duration TEXT")
+            except sqlite3.OperationalError as e:
+                # another vts added it at the same moment
+                if "duplicate column" not in str(e):
+                    raise
 
     def _script(self, sql):
         # not executescript(), which would end the transaction
@@ -423,11 +440,16 @@ class Library:
         if not sites.valid_video_id(it["id"]) or not sites.valid_channel_id(
                 it["channel_id"]):
             raise LibError("not a video of a channel", INVALID)
-        return self._run(
+        fresh = self._run(
             "INSERT OR IGNORE INTO seen (video_id, channel_id, kind, title,"
-            " published, first_seen) VALUES (?, ?, ?, ?, ?, ?)",
+            " published, first_seen, duration) VALUES (?, ?, ?, ?, ?, ?, ?)",
             (it["id"], it["channel_id"], it.kind, it["title"], it["date"],
-             _now())).rowcount == 1
+             _now(), it["duration"])).rowcount == 1
+        if not fresh and it["duration"]:
+            # seen before vts noted lengths
+            self._run("UPDATE seen SET duration = ? WHERE video_id = ? AND"
+                      " duration IS NULL", (it["duration"], it["id"]))
+        return fresh
 
     def seen_any(self, channel_id):
         """whether the channel has anything seen yet (its first check)"""
@@ -439,16 +461,16 @@ class Library:
         Home"""
         page = Page()
         where, args = sites.sql_filter(site, "s.channel_id")
-        for vid, kind, title, name, cid, published in self._run(
+        for vid, kind, title, name, cid, published, length in self._run(
                 "SELECT s.video_id, s.kind, s.title, f.name, s.channel_id,"
-                " s.published FROM seen s JOIN favorites f"
+                " s.published, s.duration FROM seen s JOIN favorites f"
                 " ON f.channel_id = s.channel_id"
                 f" WHERE (f.shorts OR s.kind != 'short') AND {where}"
                 " ORDER BY s.published DESC LIMIT ?",
                 args + (limit if limit > 0 else -1,)):
             page.add(Item(kind if kind in KINDS else "video", id=vid,
                           title=title, channel=name, channel_id=cid,
-                          date=published))
+                          date=published, duration=length))
         return page
 
     def seen_prune(self, days):

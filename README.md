@@ -1,78 +1,81 @@
 # VTS, the Video Terminal Shell
 
-A terminal client for YouTube: search, watch, browse channels, playlists
-and comments, keep a list of favourite channels and get notified of their
-new videos, all without a Google account. Twitch, SOOP, SoundCloud and
-YouTube Music too, without an account either. For Linux and Windows.
+YouTube, Twitch, SOOP, SoundCloud and YouTube Music in your terminal:
+search, watch, listen, download, keep your favourite channels and know
+when they post or go live. No account, no ads, no recommendations. For
+Linux and Windows.
 
 ![Search results, with the selected video and its thumbnail on the right](doc/screenshots/search.svg)
 
 Run `vts` for the full screen app, or give it a command for scripts and
-quick looks. Videos play in [mpv](https://mpv.io) while you keep
-browsing.
+quick looks. Videos and streams play in [mpv](https://mpv.io) while you
+keep browsing.
 
-- **Search like on the website.** Videos, Shorts, channels, playlists and
-  live streams (a red LIVE before their title, SOON for those to come),
-  the same filters (upload date, duration, type, features, popularity)
-  and suggestions while you type.
-- **The video page.** Description, chapters, comments (top or newest
-  first) and replies, the videos up next, and dislikes if you want them
-  (an estimate of Return YouTube Dislike).
-- **Channels and playlists.** Their Videos, Shorts, Live, Playlists,
-  Podcasts and Posts tabs (you choose which), and search inside a
-  channel. `D` downloads a whole playlist or a channel's videos, each in
-  a folder of its own, skipping what you already have.
-- **Watch in mpv.** Quality, subtitles, speed, sound only (in high,
-  medium or low quality), a queue that
-  plays on, live streams, the video inside the terminal, and every video
-  resumes where you stopped.
-- **Favourite channels, no account.** Your own list, the subscriptions
-  you export from Google Takeout (or an OPML file), exported back when
-  you want (the other sites' too, as CSV), and a desktop
-  notification for each new video, even with vts closed.
-- **Live now, everywhere.** `L` shows who of your favourites is live on
-  YouTube, Twitch and SOOP, in one screen; `vts check` prints it, and the
-  `live_notify` setting sends a notification when one goes live.
-- **Twitch and SOOP too.** `b` goes to Twitch (in purple), then to SOOP
-  (in blue), then SoundCloud and YouTube Music, or Alt+1 to Alt+5
-  straight to YouTube, Twitch, SOOP, SoundCloud, YouTube Music (the
-  `sites` setting leaves out those you don't use). Twitch's and SOOP's
-  Homes are your favourite channels, those live first, played in mpv
-  without Twitch's ads (through Streamlink, which comes with vts), in the
-  quality you choose, and recorded to a file if you want. Categories
-  (StarCraft, 스타크래프트...) list everyone live in them, the most watched
-  first. A channel's page has tabs: on Twitch its past broadcasts,
-  highlights and clips, and `R` plays a live stream from its start; on
-  SOOP its past broadcasts, highlights, Catch, all its videos and its
-  posts, and `/` finds videos by their title. Resumed where you stopped,
-  downloaded with `d`. No account either.
-- **SoundCloud** (in orange): artists, tracks, albums and playlists, found
-  with `/` or a link; an artist's page with its tracks, the most played
-  ones, albums, playlists, reposts and likes; the sound plays in mpv,
-  resumed, and downloads (`d`, or `D` for a whole album or artist). Your
-  favourite artists' new tracks are on SoundCloud's Home and come with
-  `vts check`, notified like YouTube's new videos. Tracks of labels that
-  SoundCloud streams encrypted can't play (marked "protected"); those of
-  SoundCloud Go+ play as its 30 s preview.
-- **YouTube Music** (in light red, "YT Music" in the top bar): songs,
-  albums, singles, artists and playlists found with `/` or a
-  music.youtube.com link; an artist's page with its songs, albums,
-  singles and EPs, videos and playlists; a whole album or playlist on
-  one screen. Songs play as sound in mpv (music videos too, unless the
-  `ytmusic.video` setting says otherwise), resumed, and download (`d`,
-  or `D` for a whole album). The songs of your favourite artists'
-  newest releases are on its Home and come with `vts check`.
-- **Your library, on your computer.** History, Watch later and your own
-  playlists, never sent anywhere.
+## Why vts
+
+- **No ads.** YouTube videos play without ads, and Twitch streams too
+  (through Streamlink, which comes with vts): no pre-rolls, no
+  mid-rolls, no "commercial break in progress".
+- **No algorithm.** No recommendations, no trending, no autoplay into
+  what someone else chose for you, no endless feed built to keep you
+  watching. You see what you searched for and what your favourite
+  channels posted, newest first. That's it.
+- **A calm screen.** Plain text in your terminal, a few quiet colours.
+  No animations, no flashing emotes, no chat flying by, no previews that
+  start playing by themselves: easy on the eyes, and on people sensitive
+  to flashing images.
+- **No account, nothing collected.** You never sign in anywhere. Your
+  favourites, history, Watch later and playlists stay on your computer,
+  and vts sends no telemetry.
+- **Five sites, one place.** One list of favourites, one history, and one
+  `L` screen that shows who is live right now on YouTube, Twitch and
+  SOOP. `b` goes from one site to the next, Alt+1 to Alt+5 straight to
+  one.
+- **Keep what you watch.** Download videos, sound, whole playlists and
+  channels, past broadcasts, clips, albums; record a live stream to a
+  file while it runs.
+- **Told, not hooked.** A desktop notification for each new video or
+  track of your favourites, and (if you want) when one goes live, even
+  with vts closed. Nothing else.
+- **Light and fast.** A terminal and mpv: it runs fine on an old laptop,
+  everything is a key away, and the mouse works too.
+- **Keeps itself up to date.** When a site changes its pages, vts picks
+  up the fix by itself within a day; vts, yt-dlp and Streamlink update
+  themselves too.
+- **Yours to change.** Open source (Apache-2.0). Missing a feature? Fork
+  the repository and add it.
+
+## What each site has
+
+| | YouTube | Twitch | SOOP | SoundCloud | YouTube Music |
+| --- | --- | --- | --- | --- | --- |
+| Search | videos, Shorts, channels, playlists, live; the website's filters; suggestions | channels, categories | channels, categories, past broadcasts by title | artists, tracks, playlists, albums | songs, albums, singles, artists, playlists |
+| Your Home | new videos of your favourites | who is live, the rest greyed | who is live, past broadcasts to finish | new tracks of your artists | new releases of your artists |
+| Watch or listen | any quality to 4K, subtitles, speed, chapters, sound only | live without ads, low latency, from its start; past broadcasts, highlights, clips | live, past broadcasts (다시보기), highlights, Catch | the sound | songs as sound, music videos |
+| A channel's page | Videos, Shorts, Live, Playlists, Podcasts, Posts; search in it | past broadcasts, highlights, uploads, clips | past broadcasts, highlights, Catch, all videos, posts and notices | tracks, popular, albums, playlists, reposts, likes | songs, albums, singles & EPs, videos, playlists |
+| Download | videos, sound, whole playlists and channels | past broadcasts, clips; record live | past broadcasts; record live | tracks, whole albums and artists | songs, whole albums and playlists |
+| Notifications | new videos; going live | going live | going live | new tracks | new releases |
+| Also | comments (top or newest), dislikes (Return YouTube Dislike), Google Takeout import | categories by language | categories | | |
+
+Resumed where you stopped, everywhere. Every site's favourites export and
+import (OPML or CSV).
+
+## And also
+
 - **Thumbnails in the terminal,** as pictures where the terminal can show
   them (kitty, Ghostty, WezTerm, foot, Konsole, iTerm2, Windows
   Terminal), in coloured blocks elsewhere.
+- **mpv does the playing:** a queue that plays on, the video inside the
+  terminal if you want, seek, volume, chapters and quality from vts' keys
+  while it plays. Its window shows for the sound only too (or not: the
+  `sound_window` setting).
 - **Settings explained, changed in the app.** Every setting says what it
   does and which values it takes, and changes on the Settings screen
   (`4`), with "Check now" and "Update now" there too: no file to edit by
-  hand. `vts config --help` explains them on the command line.
-- **It keeps up with YouTube.** When YouTube changes its pages, vts picks
-  up the fix by itself within a day, and keeps yt-dlp up to date.
+  hand. Sites you don't use can be left out of the top bar.
+  `vts config --help` explains them on the command line.
+- **Your library, on your computer.** History, Watch later and your own
+  playlists, never sent anywhere.
 
 Some things need a Google account and stay out of reach: liking,
 commenting, subscribing on YouTube's side, YouTube's own recommendations,
@@ -85,7 +88,8 @@ age-restricted and members-only videos.
 | ![Home: the new videos of your favourite channels](doc/screenshots/home.svg) | ![A video page: description, chapters and what comes next](doc/screenshots/video.svg) |
 | ![Search suggestions as you type](doc/screenshots/suggestions.svg) | ![Settings: each one explained, changed in place](doc/screenshots/settings.svg) |
 | ![Twitch: your favourite channels, the live ones first](doc/screenshots/twitch.svg) | ![SOOP: a channel, live now, and its past broadcasts](doc/screenshots/soop.svg) |
-| ![SoundCloud: an artist, its tabs, its most played tracks](doc/screenshots/soundcloud.svg) | |
+| ![SoundCloud: an artist, its tabs, its most played tracks](doc/screenshots/soundcloud.svg) | ![YouTube Music: an artist, its songs, albums and singles](doc/screenshots/ytmusic.svg) |
+| ![Live now: your favourites live on YouTube, Twitch and SOOP](doc/screenshots/live.svg) | |
 
 In the app, `?` shows the keys. The main ones:
 

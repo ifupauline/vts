@@ -2,9 +2,10 @@
 # SPDX-License-Identifier: Apache-2.0
 """
 Make the screenshots of the README: runs vts on a pseudo terminal against
-the test server (the recorded YouTube, Twitch and SOOP answers, made-up
-thumbnails), reads
-its screen with pyte and writes each one as an SVG picture.
+the test server (the recorded answers of YouTube, Twitch, SOOP,
+SoundCloud and YouTube Music, made-up thumbnails), reads its screen with
+pyte and writes each one as an SVG picture (and as PNG, for pages that
+don't show SVG, when rsvg-convert is there).
 
 usage: shoot.py VTS [OUTDIR]   (OUTDIR: this folder)
 """
@@ -181,7 +182,7 @@ def main():
            "XDG_RUNTIME_DIR": os.path.join(work, "run"),
            "VTS_BASE_URL": url, "VTS_IMAGE_URL": url,
            "VTS_TWITCH_URL": url + "/gql", "VTS_SOOP_URL": url,
-           "VTS_SOUNDCLOUD_URL": url}
+           "VTS_SOUNDCLOUD_URL": url, "VTS_YTMUSIC_URL": url}
     # a favourite, so Home has something
     subprocess.run([vts, "fav", "add", "-g", "Science", "@kurzgesagt"],
                    env=env, check=True, capture_output=True)
@@ -244,16 +245,44 @@ def main():
         t.pump(None, 2)
         shots.append(("soundcloud", "vts: a SoundCloud artist",
                       svg(t.screen, "SoundCloud")))
+        # Live now: favourites of three sites, those live
+        favs = os.path.join(work, "favourites.csv")
+        with open(favs, "w") as f:
+            f.write("Channel Id,Channel Url,Channel Title\n"
+                    "UCSJ4gkVC6NrvII8umztf0Ow,,Lofi Girl\n"
+                    "soop:momo130,,effort김정우\n")
+        subprocess.run([vts, "fav", "import", favs], env=env, check=True,
+                       capture_output=True)
+        t.keys("\x1b1", None)
+        t.keys("1", "Kurzgesagt")
+        t.keys("L", "effort김정우")
+        t.pump(None, 2)
+        shots.append(("live", "vts: Live now",
+                      svg(t.screen, "Live now")))
+        # YouTube Music: an artist's page
+        t.keys("\x1b5", "No YouTube Music artists yet.")
+        t.keys("/", "Find a YouTube Music artist")
+        t.keys("daft punk\r", "monthly audience")
+        t.keys("\r", "Singles & EPs")
+        t.pump(None, 2)
+        shots.append(("ytmusic", "vts: a YouTube Music artist",
+                      svg(t.screen, "YouTube Music")))
         # Home quits
-        t.keys("1", "SoundCloud artists")
+        t.keys("1", "YouTube Music artists")
         os.write(t.fd, b"q")
         os.waitpid(t.pid, 0)
     finally:
         server.terminate()
+    import shutil
+    png = shutil.which("rsvg-convert")
     for name, title, text in shots:
-        with open(os.path.join(outdir, name + ".svg"), "w") as f:
+        path = os.path.join(outdir, name + ".svg")
+        with open(path, "w") as f:
             f.write(text)
         print(f"{name}.svg  {title}")
+        if png:
+            subprocess.run([png, "-z", "1.5", "-o", path[:-4] + ".png",
+                            path], check=True)
 
 
 if __name__ == "__main__":

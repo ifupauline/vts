@@ -94,6 +94,36 @@ def test_seen(lib):
     assert [i["id"] for i in lib.seen_recent()] == ["aaaaaaaaaaa"]
 
 
+def test_seen_lengths(lib, tmp_path):
+    # a track's length is kept for Home (a short one, or a two-hour set),
+    # and noted for those seen before vts kept it
+    lib.fav_add("soundcloud:1", "Artist")
+    it = Item("video", id="soundcloud:track:5", channel_id="soundcloud:1",
+              title="Set", date="2026-11-01T00:00:00+00:00")
+    assert lib.seen_add(it)
+    assert lib.seen_recent(0, "soundcloud").items[0]["duration"] is None
+    it.f["duration"] = "1:58:02"
+    assert not lib.seen_add(it)
+    assert lib.seen_recent(0, "soundcloud").items[0]["duration"] == "1:58:02"
+    # a library without the column (an older vts's) gets it, as is
+    import sqlite3
+    from vts import library
+    path = str(tmp_path / "older.db")
+    db = sqlite3.connect(path)
+    for sql in (library.SCHEMA_1, library.SCHEMA_2):
+        for stmt in sql.split(";\n"):
+            if stmt.strip():
+                db.execute(stmt)
+    db.execute(f"PRAGMA user_version = {library.VERSION}")
+    db.commit()
+    db.close()
+    with Library(path) as lb:
+        lb.fav_add("soundcloud:1", "Artist")
+        assert lb.seen_add(it)
+        assert lb.seen_recent(0, "soundcloud").items[0]["duration"] == \
+            "1:58:02"
+
+
 def test_history(lib):
     it = video("aaaaaaaaaaa", title="A", channel="C", duration="10:00")
     lib.hist_record(it, 30, 600)
