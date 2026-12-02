@@ -440,6 +440,11 @@ best, audio, 2160, 1440, 1080 (the default), 720, 480, 360, 240 or 144.
 The sound only, played or downloaded: high (the default, the best
 YouTube has), medium (about 128 kbit/s) or low (about 64 kbit/s).
 .TP
+.BR precise_seeking " = " yes | no
+Every seek (arrows, the seek bar, the keys of vts) goes to the exact
+point, picture and sound together; no: to the nearest keyframe, after
+which YouTube's sound can run ahead of the picture.
+.TP
 .BR hardware_decoding " = " yes | no
 The graphics card decodes the videos (mpv's hwdec=auto-safe).
 .TP

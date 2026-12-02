@@ -549,7 +549,8 @@ def test_play(vts, work):
         check(argv[1:] == [
             "--ytdl-format=bestvideo[height<=?720]+bestaudio/best[height<=?720]/best",
             "--ytdl-raw-options-append=format-sort=res,vcodec:vp9",
-            "--hwdec=auto-safe",
+            "--hwdec=auto-safe", "--hr-seek=yes",
+            "--script-opts-append=osc-seekbarkeyframes=no",
             "--force-window=immediate",
             "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
             "https://www.youtube.com/watch?v=mfv0V1SxbNA"]
@@ -567,7 +568,9 @@ def test_play(vts, work):
                              env=e)
         argv = mpv_log()[0]["argv"]
         check(code == 0 and argv[1:] == [
-            "--ytdl-format=bestaudio/best", "--no-video", "--speed=1.50",
+            "--ytdl-format=bestaudio/best", "--hr-seek=yes",
+            "--script-opts-append=osc-seekbarkeyframes=no",
+            "--no-video", "--speed=1.50",
             "--slang=fr,en", "--ytdl-raw-options-append=sub-langs=fr,en",
             "--ytdl-raw-options-append=write-subs=",
             "--ytdl-raw-options-append=write-auto-subs=",

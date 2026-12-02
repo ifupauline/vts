@@ -303,6 +303,12 @@ SETTINGS = (
             ": smooth big videos, a cool computer, the picture in time "
             "with the sound. no: as mpv's own settings say.",
             ["yes", "no"], "General"),
+    Setting("precise_seeking", check_bool, "yes or no", "yes",
+            "Every seek (arrows, the seek bar, , and .) goes to the exact "
+            "point, picture and sound together. no: to the nearest "
+            "keyframe, a little faster, but the sound of YouTube's videos "
+            "can then run ahead of the picture.", ["yes", "no"],
+            "General"),
     Setting("sound_window", check_bool, "yes or no", "yes",
             "Show mpv's window when only the sound plays (a song, a "
             "SoundCloud track, a for the sound only), to pause, seek or "
@@ -500,6 +506,7 @@ class Config:
         self.sound_quality = "high"
         self.sound_window = True
         self.hardware_decoding = True
+        self.precise_seeking = True
         self.video_codec = "vp9"
         self.player = "mpv"
         self.downloader = "yt-dlp"

@@ -131,6 +131,7 @@ class PlayOptions:
         self.sound_window = bool(cfg.sound_window) if cfg else True
         self.codec = cfg.video_codec if cfg else "vp9"
         self.hwdec = bool(cfg.hardware_decoding) if cfg else True
+        self.precise_seek = bool(cfg.precise_seeking) if cfg else True
         # SponsorBlock: the kinds of parts to skip, () for none
         from vts import sponsorblock
         self.sponsor = sponsorblock.categories(cfg) if cfg else ()
@@ -333,6 +334,13 @@ class Player:
         if o.hwdec and o.quality != QUALITY_AUDIO:
             # the graphics card decodes, where mpv knows it to be safe
             a.append("--hwdec=auto-safe")
+        if o.precise_seek:
+            # every seek to the exact point, the seek bar's too: YouTube's
+            # picture and sound are two streams, and a seek to the nearest
+            # keyframe (mpv's way for arrows and the seek bar) can leave
+            # the sound up to a second ahead of the picture
+            a += ["--hr-seek=yes",
+                  "--script-opts-append=osc-seekbarkeyframes=no"]
         if o.quality == QUALITY_AUDIO and not self.covers:
             # (songs with their picture: the sound only all the same, mpv
             # shows the picture as their video)
