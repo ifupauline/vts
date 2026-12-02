@@ -96,8 +96,8 @@ def test_settings_screen(app):
 
 def test_sites(app):
     t = app()
-    assert " vts  YouTube  Twitch  SOOP  SoundCloud  › Home" in t.line(0), \
-        t.line(0)
+    assert " vts  YouTube  Twitch  SOOP  SoundCloud  YT Music  › Home" in \
+        t.line(0), t.line(0)
     bar = t.screen.buffer[0]
     youtube_bg = bar[7].bg
     # YouTube stands out (reversed), the others don't
@@ -113,11 +113,15 @@ def test_sites(app):
     assert t.keys("b", "No SOOP favourites yet."), t.text()
     soop_bg = t.screen.buffer[0][0].bg
     assert soop_bg not in (youtube_bg, twitch_bg)
-    # SoundCloud, in orange, then YouTube again
+    # SoundCloud, in orange, YouTube Music, then YouTube again
     assert t.keys("b", "No SoundCloud artists yet."), t.text()
-    assert t.screen.buffer[0][0].bg not in (youtube_bg, twitch_bg, soop_bg)
+    sc_bg = t.screen.buffer[0][0].bg
+    assert sc_bg not in (youtube_bg, twitch_bg, soop_bg)
+    assert t.keys("b", "No YouTube Music artists yet."), t.text()
+    assert t.screen.buffer[0][0].bg not in (youtube_bg, twitch_bg, soop_bg,
+                                            sc_bg)
     t.keys("b", None, 0.3)
-    assert t.wait(lambda: "YouTube  Twitch  SOOP  SoundCloud  › Library"
+    assert t.wait(lambda: "SOOP  SoundCloud  YT Music  › Library"
                   in t.line(0)), \
         t.line(0)
     assert t.screen.buffer[0][0].bg == youtube_bg
@@ -130,7 +134,7 @@ def test_alt_digits(app):
     assert t.keys("\x1b3", "No SOOP favourites yet."), t.text()
     assert t.keys("\x1b2", "No Twitch favourites yet."), t.text()
     t.keys("\x1b1", None, 0.3)
-    assert t.wait(lambda: "YouTube  Twitch  SOOP  SoundCloud  › Library"
+    assert t.wait(lambda: "SOOP  SoundCloud  YT Music  › Library"
                   in t.line(0)), \
         t.line(0)
     # Esc alone still goes back
@@ -517,6 +521,56 @@ def test_soundcloud(app):
     # Home: the newest tracks of the artists kept
     t.keys("1", None, 0.5)
     assert t.wait(lambda: "New from your artists" in t.text(), 10), t.text()
+
+
+def test_ytmusic(app):
+    t = app()
+    # Alt+5: YouTube Music, its Home empty
+    t.keys("\x1b5", "No YouTube Music artists yet.")
+    assert "YT Music" in t.line(0), t.line(0)
+    # / finds artists, songs, albums and playlists
+    t.keys("/", "Find a YouTube Music artist")
+    assert t.keys("daft punk\r", "Find: daft punk"), t.text()
+    assert t.wait(lambda: "Artists" in t.text() and "Songs" in t.text()
+                  and "monthly audience" in t.text()), t.text()
+    # its page: its tabs, its songs; f keeps it
+    t.keys("\r", None, 0.3)
+    assert t.wait(lambda: "Songs  Albums  Singles & EPs  Videos  Playlists"
+                  in t.text() and "Get Lucky" in t.text(), 10), t.text()
+    assert t.keys("f", "Daft Punk is a favourite"), t.text()
+    # p plays a song: the sound only, from music.youtube.com
+    t.keys("p", "Playing")
+    assert t.wait(lambda: mpv_runs(app.log)), t.text()
+    run = mpv_runs(app.log)[-1]
+    assert "https://music.youtube.com/watch?v=5NV6Rdv1a3I" in run, run
+    assert any("--no-video" in a or "bestaudio" in a for a in run), run
+    t.keys("x", "Stopped")
+    # Albums: Enter opens one, all its songs
+    t.keys("\t", None, 0.5)
+    assert t.wait(lambda: "Random Access Memories" in t.text() and
+                  "Discovery" in t.text()), t.text()
+    t.keys("\r", None, 0.5)
+    assert t.wait(lambda: "Album · Daft Punk · 3 songs · 2013" in t.text(),
+                  10), t.text()
+    # D: the whole album, as its playlist, in the sound or the video
+    t.keys("D", "Download all of Random Access Memories")
+    assert "Sound only, MP3" in t.text() and "The video" in t.text()
+    t.keys("\x1b", None, 0.3)
+    # d on a song: the same menu
+    t.keys("d", "Sound only, as YouTube has it")
+    t.keys("\x1b", None, 0.3)
+    # Home: the songs of the newest releases of the artists kept
+    t.keys("1", None, 0.5)
+    assert t.wait(lambda: "New from your artists" in t.text() and
+                  "Get Lucky (Radio Edit)" in t.text(), 10), t.text()
+    # left out of the top bar: the sites setting
+    t.keys("4", "Settings")
+    down_to(t, "The sites in the top bar")
+    t.keys("\r", "sites")
+    t.keys("\x15youtube,ytmusic\r", None, 0.3)
+    assert t.wait(lambda: "sites = youtube,ytmusic" in t.text()), t.text()
+    assert "Twitch" not in t.line(0) and "YT Music" in t.line(0), t.line(0)
+    t.keys("\x1b2", "is left out")
 
 
 def mpv_runs(log):

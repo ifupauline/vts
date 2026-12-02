@@ -27,6 +27,8 @@ THEMES = {
     "soop": {256: (33, 117, 25), 8: ("BLUE", "CYAN", "BLUE")},
     # SoundCloud's orange
     "soundcloud": {256: (208, 215, 166), 8: ("YELLOW", "YELLOW", "YELLOW")},
+    # YouTube Music's red, on a darker bar than YouTube's
+    "ytmusic": {256: (203, 217, 88), 8: ("RED", "MAGENTA", "RED")},
 }
 _theme = "youtube"
 _bg = -1

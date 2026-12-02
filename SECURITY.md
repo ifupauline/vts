@@ -30,7 +30,9 @@ assumes everything coming from the network is hostile:
   another site. Text in desktop notifications has its markup escaped.
 - **Network.** HTTPS only to YouTube, i.ytimg.com, GitHub, Twitch's,
   SOOP's and SoundCloud's public APIs and pictures (SoundCloud's key is
-  read from its mobile page and kept in the cache), and, only with `dislikes = yes`,
+  read from its mobile page and kept in the cache), YouTube Music's
+  (music.youtube.com, as its website asks it) and, only with
+  `dislikes = yes`,
   returnyoutubedislikeapi.com (the id of each video opened) (an `https`
   request is never redirected to `http`); answers are size-limited, and
   timeouts and retries are bounded. Thumbnail addresses are made from

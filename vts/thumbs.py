@@ -47,14 +47,16 @@ class Thumb:
         self.lines = lines  # blocks: one line of text per row
 
 
-# where Twitch's and SOOP's pictures come from
+# where the pictures of Twitch, SOOP, SoundCloud and YouTube Music come
+# from
 _SITE_HOSTS = (".jtvnw.net", ".twitch.tv", ".sooplive.co.kr",
-               ".sooplive.com", ".afreecatv.com")
+               ".sooplive.com", ".afreecatv.com", ".sndcdn.com",
+               ".googleusercontent.com", ".ggpht.com", ".ytimg.com")
 LIVE_FRESH = 600  # a live stream's preview is fetched again after this
 
 
 def site_picture(url):
-    """@url if it is a picture of Twitch or SOOP (https), else None"""
+    """@url if it is a picture of one of the sites (https), else None"""
     if not isinstance(url, str) or not url.startswith("https://"):
         return None
     host = (urllib.parse.urlsplit(url).hostname or "").lower()
@@ -67,10 +69,11 @@ def site_picture(url):
 def thumb_id(it):
     """the video whose thumbnail stands for @it (a video, Short, playlist)"""
     if sites.site_of(it["id"]) != "youtube":
-        # Twitch's and SOOP's: their own picture, by their id
+        # the other sites': their own picture, by their id
         if site_picture(it["thumbnail"]) and (
                 sites.valid_video_id(it["id"]) or
-                sites.valid_channel_id(it["id"])):
+                sites.valid_channel_id(it["id"]) or
+                sites.valid_playlist_id(it["id"])):
             return it["id"]
         return None
     if it.kind in ("video", "short"):

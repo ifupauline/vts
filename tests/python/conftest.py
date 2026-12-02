@@ -70,6 +70,7 @@ def env(tmp_path, youtube):
         "VTS_SOOP_URL": youtube.url,
         "VTS_RYD_URL": youtube.url,
         "VTS_SOUNDCLOUD_URL": youtube.url,
+        "VTS_YTMUSIC_URL": youtube.url,
         "VTS_STREAMLINK": os.path.join(TESTS, "fake_streamlink.py"),
         "PYTHONPATH": ROOT,
         "PYTHONIOENCODING": "utf-8",

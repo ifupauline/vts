@@ -5,7 +5,8 @@ at a time), each entry not seen before is new. The first time a channel
 is checked, what its feed holds is only noted, so adding a favourite
 doesn't bring fifteen notifications.
 
-SoundCloud's favourite artists the same way: their newest tracks, each
+The favourite artists of SoundCloud and YouTube Music the same way: their
+newest tracks (YouTube Music: the songs of their newest releases), each
 not seen before new.
 
 And who is live now among the favourites of YouTube, Twitch and SOOP
@@ -65,14 +66,15 @@ def _take_items(lib, fav, items, c):
             c.fresh.add(it)
 
 
-def run_soundcloud(lib, c=None):
-    """the newest tracks of the favourite artists of SoundCloud; LibError"""
+def run_music(lib, c=None, key="soundcloud"):
+    """the newest tracks of the favourite artists of SoundCloud or YouTube
+    Music (@key); LibError"""
     c = c or Check()
-    favs = lib.favs("soundcloud")
+    favs = lib.favs(key)
     if not favs:
         return c
     c.channels += len(favs)
-    site = sites.get("soundcloud")
+    site = sites.get(key)
 
     def newest(f):
         try:
@@ -91,9 +93,11 @@ def run_soundcloud(lib, c=None):
 
 
 def run(yt, lib):
-    """check every favourite, of YouTube and SoundCloud; LibError"""
+    """check every favourite, of YouTube, SoundCloud and YouTube Music;
+    LibError"""
     c = Check()
-    run_soundcloud(lib, c)
+    for key in sites.MUSIC_SITES:
+        run_music(lib, c, key)
     favs = lib.favs()
     c.channels += len(favs)
     if not favs:

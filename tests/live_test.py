@@ -284,7 +284,8 @@ SOOP_QUERIES = ("스타", "롤", "발로란트")
 
 def site(key):
     sys.path.insert(0, ROOT)
-    for name in ("VTS_TWITCH_URL", "VTS_SOOP_URL", "VTS_SOUNDCLOUD_URL"):
+    for name in ("VTS_TWITCH_URL", "VTS_SOOP_URL", "VTS_SOUNDCLOUD_URL",
+                 "VTS_YTMUSIC_URL"):
         os.environ.pop(name, None)
     from vts import sites
     return sites, sites.get(key)
@@ -398,11 +399,57 @@ def check_soundcloud(vts, env):
     at_least(plain, 10, "tracks that play")
 
 
+def check_ytmusic(vts, env):
+    """the real YouTube Music: an artist, its tabs, a playlist, search
+    (where music.youtube.com can't be reached, through www.youtube.com:
+    the same answers, as some networks get them, without songs)"""
+    sites, ym = site("ytmusic")
+    try:
+        found = ym.find("daft punk")
+    except sites.SiteError as e:
+        print(f"  music.youtube.com: {e}; through www.youtube.com")
+        from vts.sites.ytmusic import YTMusic
+        d = dict(ym.d, api="https://www.youtube.com/youtubei/v1")
+        d.pop("origin", None)
+        ym = YTMusic(d)
+        found = ym.find("daft punk")
+    at_least(found, 3, "artists")
+    dp = "ytmusic:UCRr1xG_2WIDs18a6cIiCxeA"
+    if found[0]["id"] != dp:
+        raise AssertionError(f"find daft punk: {found[0]['id']} first")
+    c, _ = ym.channel(dp)
+    has(c, "title", "description")
+    tabs = {k: ym.videos(dp, k) for k in ("songs", "albums", "singles",
+                                          "videos", "playlists")}
+    at_least(tabs["videos"].items, 5, "Daft Punk's videos")
+    has(tabs["videos"].items[0], "id", "title", "channel", "views")
+    more = ym.videos(dp, "videos", tabs["videos"].continuation)
+    at_least(more.items, 20, "all of Daft Punk's videos")
+    if tabs["songs"].items:
+        # where songs are licensed: albums too, and their songs
+        has(tabs["songs"].items[0], "id", "title", "channel")
+        at_least(tabs["albums"].items, 2, "Daft Punk's albums")
+        info, p = ym.playlist(tabs["albums"].items[0]["id"])
+        at_least(p.items, 3, f"the songs of {info['title']}")
+        has(info, "title", "channel", "list")
+        has(p.items[0], "id", "title", "duration")
+    else:
+        print("  no songs nor albums on this network")
+    sets = ym.search_sets("daft punk")
+    at_least(sets, 5, "albums and playlists found")
+    info, p = ym.playlist(next(it["id"] for it in sets
+                               if it["game"] == "Playlist"))
+    at_least(p.items, 5, f"the songs of {info['title']}")
+    has(p.items[0], "id", "title", "duration")
+    at_least(ym.search_videos("daft punk get lucky").items, 10,
+             "songs (or videos) found")
+
+
 CHECKS = [check_search, check_filters, check_video, check_chapters,
           check_comments, check_channel, check_youtube_live,
           check_posts_podcasts, check_playlist,
           check_feed, check_suggest, check_doctor, check_twitch, check_soop,
-          check_soundcloud]
+          check_soundcloud, check_ytmusic]
 
 
 def main():

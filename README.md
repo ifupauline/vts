@@ -2,8 +2,8 @@
 
 A terminal client for YouTube: search, watch, browse channels, playlists
 and comments, keep a list of favourite channels and get notified of their
-new videos, all without a Google account. Twitch, SOOP and SoundCloud
-too, without an account either. For Linux and Windows.
+new videos, all without a Google account. Twitch, SOOP, SoundCloud and
+YouTube Music too, without an account either. For Linux and Windows.
 
 ![Search results, with the selected video and its thumbnail on the right](doc/screenshots/search.svg)
 
@@ -28,15 +28,16 @@ browsing.
   resumes where you stopped.
 - **Favourite channels, no account.** Your own list, the subscriptions
   you export from Google Takeout (or an OPML file), exported back when
-  you want (Twitch's, SOOP's and SoundCloud's too, as CSV), and a desktop
+  you want (the other sites' too, as CSV), and a desktop
   notification for each new video, even with vts closed.
 - **Live now, everywhere.** `L` shows who of your favourites is live on
   YouTube, Twitch and SOOP, in one screen; `vts check` prints it, and the
   `live_notify` setting sends a notification when one goes live.
 - **Twitch and SOOP too.** `b` goes to Twitch (in purple), then to SOOP
-  (in blue), then SoundCloud, or Alt+1 to Alt+4 straight to YouTube,
-  Twitch, SOOP, SoundCloud: your favourite channels, those live first,
-  played in mpv
+  (in blue), then SoundCloud and YouTube Music, or Alt+1 to Alt+5
+  straight to YouTube, Twitch, SOOP, SoundCloud, YouTube Music (the
+  `sites` setting leaves out those you don't use). Twitch's and SOOP's
+  Homes are your favourite channels, those live first, played in mpv
   without Twitch's ads (through Streamlink, which comes with vts), in the
   quality you choose, and recorded to a file if you want. Categories
   (StarCraft, 스타크래프트...) list everyone live in them, the most watched
@@ -53,6 +54,14 @@ browsing.
   `vts check`, notified like YouTube's new videos. Tracks of labels that
   SoundCloud streams encrypted can't play (marked "protected"); those of
   SoundCloud Go+ play as its 30 s preview.
+- **YouTube Music** (in light red, "YT Music" in the top bar): songs,
+  albums, singles, artists and playlists found with `/` or a
+  music.youtube.com link; an artist's page with its songs, albums,
+  singles and EPs, videos and playlists; a whole album or playlist on
+  one screen. Songs play as sound in mpv (music videos too, unless the
+  `ytmusic.video` setting says otherwise), resumed, and download (`d`,
+  or `D` for a whole album). The songs of your favourite artists'
+  newest releases are on its Home and come with `vts check`.
 - **Your library, on your computer.** History, Watch later and your own
   playlists, never sent anywhere.
 - **Thumbnails in the terminal,** as pictures where the terminal can show
@@ -83,8 +92,9 @@ In the app, `?` shows the keys. The main ones:
 | Key                 | What                                              |
 | ------------------- | ------------------------------------------------- |
 | `1` `2` `3` `4`     | Home, Favourites, Library, Settings               |
-| `b`                 | the next site: YouTube, Twitch, SOOP |
-| Alt+`1` `2` `3` `4` | YouTube, Twitch, SOOP, SoundCloud                 |
+| `b`                 | the next site: YouTube, Twitch, SOOP, SoundCloud, YouTube Music |
+| Alt+`1` to `5`      | YouTube, Twitch, SOOP, SoundCloud, YouTube Music  |
+| `L`                 | Live now: your favourites live on YouTube, Twitch and SOOP |
 | `/`                 | search (recent searches, suggestions as you type, `F` for filters; Esc cancels); a link or an @handle opens what it names, a handle without its @ is found too |
 | Enter, Backspace    | open, back                                        |
 | `p` `P` `a`         | play, play from here on, sound only               |
@@ -167,10 +177,9 @@ Nothing to do by hand: vts keeps itself and what it uses up to date.
 - YouTube changes its pages often. Where vts finds each piece of
   information is described in a data file, and once a day the app (or
   `vts check`) fetches the latest one from this repository, checks it,
-  and keeps it only if it is complete and newer. Twitch's and SOOP's
-  descriptions (`twitch.json`, `soop.json`, `soundcloud.json`) are kept
-  up to date the
-  same way.
+  and keeps it only if it is complete and newer. The other sites'
+  descriptions (`twitch.json`, `soop.json`, `soundcloud.json`,
+  `ytmusic.json`) are kept up to date the same way.
 - Once a day the app asks GitHub whether there is a newer vts. If there
   is, it is installed after you quit the app, in the background, and
   the next start says so ("vts was updated").
@@ -245,7 +254,7 @@ sends nothing anywhere: no account, no telemetry.
 | Library: favourites, history, Watch later, playlists, recent searches, the list of downloads (SQLite) | `%LOCALAPPDATA%\vts\vts.db` (with `vts.db-wal` and `vts.db-shm`) |
 | The site you were on, for `start_site = last` | `%LOCALAPPDATA%\vts\last-site` |
 | vts updating itself: the newer version to install when you quit (`vts-pending`), the one installed (`vts-commit`), what happened, said at the next start (`self-update.json`) | `%LOCALAPPDATA%\vts` |
-| Cache, safe to delete: thumbnails (`thumbs`), the latest rules (`rules.json`) and descriptions of Twitch, SOOP and SoundCloud (`twitch.json`, `soop.json`, `soundcloud.json`), SoundCloud's key (`soundcloud-key`), YouTube's web client version (`client`), when updates last ran (`checked-*`), yt-dlp's version (`yt-dlp-version`), the app's log (`vts.log`), mpv's (`mpv.log`) and Streamlink's (`streamlink.log`) | `%LOCALAPPDATA%\vts\cache` |
+| Cache, safe to delete: thumbnails (`thumbs`), the latest rules (`rules.json`) and descriptions of Twitch, SOOP, SoundCloud and YouTube Music (`twitch.json`, `soop.json`, `soundcloud.json`, `ytmusic.json`), SoundCloud's key (`soundcloud-key`), YouTube's web client version (`client`), when updates last ran (`checked-*`), yt-dlp's version (`yt-dlp-version`), the app's log (`vts.log`), mpv's (`mpv.log`) and Streamlink's (`streamlink.log`) | `%LOCALAPPDATA%\vts\cache` |
 | Downloads and recordings of live streams | your Downloads folder, or the `downloads` setting |
 | What `D` downloaded, to skip it next time (`downloads_skip`) | `%LOCALAPPDATA%\vts\downloaded.txt` |
 | The program | `%USERPROFILE%\.local\bin\vts.exe`, and its Python environment in pipx's folder (`py -m pipx environment` says where), Streamlink (for Twitch's and SOOP's live streams) inside it |

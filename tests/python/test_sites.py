@@ -379,3 +379,140 @@ def test_soundcloud_playlist_and_links(soundcloud):
         "https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi")
     assert sites.valid_playlist_id("soundcloud:set:1") and not \
         sites.valid_playlist_id("soundcloud:set:x")
+
+
+# --- YouTube Music ---------------------------------------------------------
+# Its answers: real ones (artists, playlists, videos, an artist's page);
+# songs and albums made in its format, as the workspace's YouTube Music has
+# no music catalog (tests/fixtures/youtube/ytmusic-*.json)
+
+DAFT_PUNK = "ytmusic:UCRr1xG_2WIDs18a6cIiCxeA"
+
+
+@pytest.fixture
+def ytmusic(youtube, monkeypatch):
+    from vts.sites import ytmusic as ym
+    monkeypatch.setenv("VTS_YTMUSIC_URL", youtube.url)
+    return ym.YTMusic()
+
+
+def test_ytmusic_search(ytmusic, youtube):
+    found = ytmusic.find("daft punk")
+    assert found[0]["id"] == DAFT_PUNK and found[0]["title"] == "Daft Punk"
+    assert found[0]["subscribers"].endswith("monthly audience")
+    # what was asked: WEB_REMIX, as music.youtube.com
+    req = json.loads(youtube.get("/last-request"))
+    assert req["context"]["client"]["clientName"] == "WEB_REMIX"
+    songs = ytmusic.search_videos("daft punk").items
+    assert [it["id"] for it in songs][:1] == ["ytmusic:track:5NV6Rdv1a3I"]
+    s = songs[0]
+    assert s["channel"] == "Daft Punk" and s["channel_id"] == DAFT_PUNK
+    assert s["album"] == "Random Access Memories" and \
+        s["album_id"] == "ytmusic:set:MPREb_AbCdEfGhIjK"
+    assert s["duration"] == "6:09" and s["music"] == "song"
+    sets = ytmusic.search_sets("daft punk")
+    assert sets[0]["id"] == "ytmusic:set:MPREb_AbCdEfGhIjK" and \
+        sets[0]["game"] == "Album" and sets[0]["published"] == "2013"
+    assert sets[1]["game"] == "Single"
+    # then playlists, with who made them
+    pl = [it for it in sets if it["game"] == "Playlist"]
+    assert pl and pl[0]["channel"] and pl[0]["id"].startswith(
+        "ytmusic:set:PL")
+
+
+def test_ytmusic_no_songs_then_videos(ytmusic, youtube, monkeypatch):
+    # where YouTube Music has no songs: its music videos
+    monkeypatch.setitem(ytmusic.d["search"], "songs", "nothing-here")
+    got = ytmusic.search_videos("daft punk").items
+    assert got and all(it.kind == "video" for it in got)
+    assert got[0]["music"] == "video" and got[0]["views"]
+
+
+def test_ytmusic_artist(ytmusic):
+    c, live = ytmusic.channel(DAFT_PUNK)
+    assert c["title"] == "Daft Punk" and live is None
+    assert c["description"].startswith("Daft Punk were a French")
+    songs = ytmusic.videos(DAFT_PUNK, "songs")
+    assert len(songs.items) == 3 and songs.continuation
+    albums = ytmusic.videos(DAFT_PUNK, "albums").items
+    assert [it["title"] for it in albums] == ["Random Access Memories",
+                                              "Discovery"]
+    singles = ytmusic.videos(DAFT_PUNK, "singles").items
+    assert singles[0]["game"] == "Single"
+    videos = ytmusic.videos(DAFT_PUNK, "videos")
+    assert len(videos.items) >= 5 and videos.continuation
+    # all of them: the page YouTube Music has of them
+    more = ytmusic.videos(DAFT_PUNK, "videos", videos.continuation)
+    assert len(more.items) > len(videos.items) and all(
+        it.kind == "video" for it in more.items)
+    assert ytmusic.videos(DAFT_PUNK, "playlists").items
+    with pytest.raises(sites.SiteError):
+        ytmusic.videos(DAFT_PUNK, "likes")
+    with pytest.raises(sites.SiteError):
+        ytmusic.channel("ytmusic:nope")
+
+
+def test_ytmusic_albums_and_newest(ytmusic):
+    info, p = ytmusic.playlist("ytmusic:set:MPREb_AbCdEfGhIjK")
+    assert info["title"] == "Random Access Memories" and \
+        info["game"] == "Album" and info["channel"] == "Daft Punk"
+    assert info["list"] == "OLAK5uy_mRamRandomAccessMemoriesTest01"
+    assert info["videos"] == "3 songs" and info["published"] == "2013"
+    assert [it["duration"] for it in p.items] == ["6:09", "5:37", "5:53"]
+    assert all(it["channel_id"] == DAFT_PUNK and it["album"] ==
+               "Random Access Memories" for it in p.items)
+    # a long playlist, more as it goes down
+    info, p = ytmusic.playlist(
+        "ytmusic:set:PL5A-FXHBxgj3Gfluaje-MuhXC5iBsZF5w")
+    assert info["game"] == "Playlist" and info["videos"].endswith(
+        " tracks") and info["list"] == "PL5A-FXHBxgj3Gfluaje-MuhXC5iBsZF5w"
+    assert len(p.items) >= 20 and p.continuation
+    # the newest releases' songs: the single (2023), then the album
+    newest = ytmusic.newest(DAFT_PUNK)
+    assert [it["id"] for it in newest] == [
+        "ytmusic:track:h5EofwRzit0", "ytmusic:track:5NV6Rdv1a3I",
+        "ytmusic:track:IluRBvnYMoY", "ytmusic:track:LL-gyhZVvx0"]
+    assert newest[0]["date"].startswith("2023") and all(
+        it["channel_id"] == DAFT_PUNK for it in newest)
+
+
+@pytest.mark.parametrize("text, ident", [
+    ("https://music.youtube.com/watch?v=5NV6Rdv1a3I&list=RDAMVM",
+     "ytmusic:track:5NV6Rdv1a3I"),
+    ("https://music.youtube.com/channel/UCRr1xG_2WIDs18a6cIiCxeA",
+     DAFT_PUNK),
+    ("https://music.youtube.com/playlist?list=OLAK5uy_mRamRandomAccess",
+     "ytmusic:set:OLAK5uy_mRamRandomAccess"),
+    ("https://music.youtube.com/browse/MPREb_AbCdEfGhIjK",
+     "ytmusic:set:MPREb_AbCdEfGhIjK"),
+    ("https://www.youtube.com/watch?v=5NV6Rdv1a3I", None),
+    ("https://music.youtube.com/watch?v=bad", None),
+])
+def test_ytmusic_links(ytmusic, text, ident):
+    assert ytmusic.link(text) == ident
+
+
+def test_ytmusic_ids():
+    assert sites.site_of("ytmusic:track:5NV6Rdv1a3I") == "ytmusic"
+    assert sites.valid_video_id("ytmusic:track:5NV6Rdv1a3I")
+    assert not sites.valid_video_id("ytmusic:track:5NV6")
+    assert sites.valid_channel_id(DAFT_PUNK)
+    assert not sites.valid_channel_id("ytmusic:daftpunk")
+    assert sites.valid_playlist_id("ytmusic:set:MPREb_AbCdEfGhIjK")
+    assert not sites.valid_playlist_id("ytmusic:set:a b")
+    assert sites.page_url("ytmusic:track:5NV6Rdv1a3I") == \
+        "https://music.youtube.com/watch?v=5NV6Rdv1a3I"
+    assert sites.page_url("ytmusic:set:OLAK5uy_x") == \
+        "https://music.youtube.com/playlist?list=OLAK5uy_x"
+
+
+def test_ytmusic_description(tmp_path):
+    from vts.sites import ytmusic as ym
+    d = ym.load_description()
+    assert d["client"]["clientName"] == "WEB_REMIX"
+    for bad in (dict(d, search={}), dict(d, api="http://x"),
+                dict(d, shelves={"songs": []})):
+        path = tmp_path / "ytmusic.json"
+        path.write_text(json.dumps(bad))
+        with pytest.raises(ValueError):
+            ym.load_description(str(path))

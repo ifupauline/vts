@@ -22,6 +22,8 @@ With FIXTURES (tests/fixtures/youtube), it also plays YouTube:
   GET /                       FIXTURES/home.html (the web client's version)
   POST /youtubei/v1/ENDPOINT  the recorded answer that index.json gives
                               for this request, or a 404 error
+  POST /ytmusic/ENDPOINT      YouTube Music's answer index.json gives
+                              ("ytmusic/ENDPOINT"), or one with nothing
   GET /complete/search        FIXTURES/suggest.json
   GET /feeds/videos.xml?channel_id=ID (or playlist_id=ID)
                               FIXTURES/feed-ID.xml, or a 404
@@ -142,6 +144,19 @@ class Handler(BaseHTTPRequestHandler):
                           [("Content-Type", "application/json")])
             else:
                 self.send(200, json.dumps({"data": {"users": []}}))
+        elif fixtures and self.command == "POST" and \
+                url.path.startswith("/ytmusic/"):
+            # YouTube Music's InnerTube, matched on the request's fields
+            with lock:
+                last_request = body
+                posts += 1
+            e = fixture_for(url.path[1:], body)
+            if e:
+                self.send(200, read_fixture(e["file"]),
+                          [("Content-Type", "application/json")])
+            else:
+                self.send(200, '{"contents": {}}',
+                          [("Content-Type", "application/json")])
         elif fixtures and url.path.startswith("/soop/"):
             # SOOP's answers: by the address asked, host/path?query
             asked = self.path[len("/soop/"):]
@@ -242,7 +257,8 @@ class Handler(BaseHTTPRequestHandler):
                     self.send(200, latest[0])
                 else:
                     self.send(404, "{}")
-        elif url.path in ("/twitch.json", "/soop.json", "/soundcloud.json"):
+        elif url.path in ("/twitch.json", "/soop.json", "/soundcloud.json",
+                          "/ytmusic.json"):
             # newer descriptions of Twitch and SOOP in "the repository"
             with lock:
                 if self.command == "POST":

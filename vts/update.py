@@ -125,7 +125,7 @@ def update_rules(current):
 
 # --- Twitch's and SOOP's descriptions (twitch.json, soop.json) -------------
 
-SITE_FILES = ("twitch", "soop", "soundcloud")
+SITE_FILES = ("twitch", "soop", "soundcloud", "ytmusic")
 SITE_MAX = 64 * 1024
 
 

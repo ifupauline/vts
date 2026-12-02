@@ -552,6 +552,82 @@
         "path": "api-v2.soundcloud.com/resolve?url=https%3A%2F%2Fsoundcloud.com%2Fflume%2Fsets%2Fdumb-499556491"
       },
       "file": "soundcloud-resolve-dumb.json"
+    },
+    {
+      "endpoint": "ytmusic/search",
+      "match": {
+        "query": "daft punk",
+        "params": "EgWKAQIgAWoKEAUQBBAVEAoQEQ=="
+      },
+      "file": "ytmusic-search-artists.json"
+    },
+    {
+      "endpoint": "ytmusic/search",
+      "match": {
+        "query": "daft punk",
+        "params": "EgeKAQQoAEABagoQBRAEEBUQChAR"
+      },
+      "file": "ytmusic-search-playlists.json"
+    },
+    {
+      "endpoint": "ytmusic/search",
+      "match": {
+        "query": "daft punk",
+        "params": "EgWKAQIQAWoKEAUQBBAVEAoQEQ=="
+      },
+      "file": "ytmusic-search-videos.json"
+    },
+    {
+      "endpoint": "ytmusic/browse",
+      "match": {
+        "browseId": "UCRr1xG_2WIDs18a6cIiCxeA"
+      },
+      "file": "ytmusic-artist-daftpunk.json"
+    },
+    {
+      "endpoint": "ytmusic/browse",
+      "match": {
+        "browseId": "VLOLAK5uy_mvGpNqcAglCR8WbCLLHnIitRBdLjho0ZI",
+        "params": "ggMCCAI%3D"
+      },
+      "file": "ytmusic-artist-videos.json"
+    },
+    {
+      "endpoint": "ytmusic/browse",
+      "match": {
+        "browseId": "VLPL5A-FXHBxgj3Gfluaje-MuhXC5iBsZF5w"
+      },
+      "file": "ytmusic-playlist.json"
+    },
+    {
+      "endpoint": "ytmusic/search",
+      "match": {
+        "query": "daft punk",
+        "params": "EgWKAQIIAWoKEAUQBBAVEAoQEQ=="
+      },
+      "file": "ytmusic-search-songs.json"
+    },
+    {
+      "endpoint": "ytmusic/search",
+      "match": {
+        "query": "daft punk",
+        "params": "EgWKAQIYAWoKEAUQBBAVEAoQEQ=="
+      },
+      "file": "ytmusic-search-albums.json"
+    },
+    {
+      "endpoint": "ytmusic/browse",
+      "match": {
+        "browseId": "MPREb_AbCdEfGhIjK"
+      },
+      "file": "ytmusic-album-ram.json"
+    },
+    {
+      "endpoint": "ytmusic/browse",
+      "match": {
+        "browseId": "MPREb_SiNgLeTeStAb"
+      },
+      "file": "ytmusic-album-single.json"
     }
   ]
 }

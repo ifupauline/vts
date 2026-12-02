@@ -48,7 +48,8 @@ keys; `q` goes back, and quits from one of the four sections:
   `n` turns its notifications on or off, `S` whether its Shorts count,
   `g` puts it in a group, `i` imports a subscriptions file and `e`
   exports them (OPML, or CSV when the name ends in `.csv`). On Twitch,
-  SOOP and SoundCloud, `2` is their favourite channels the same way: `N`
+  SOOP, SoundCloud and YouTube Music, `2` is their favourite channels the
+  same way: `N`
   adds one by its name or link, `n` turns its notifications on or off,
   `g` groups it, `-` removes it, `i` and `e` import and export them (as
   CSV), Enter opens its page.
@@ -68,11 +69,12 @@ on YouTube, Twitch and SOOP together, a heading for each site. Enter or
 `live_sites` setting says which sites it asks (YouTube is the slowest:
 one question for each favourite channel).
 
-The top bar names four sites: YouTube, Twitch, SOOP and SoundCloud. `b`
-goes to the next one, in its own colours (YouTube red, Twitch purple,
-SOOP blue, SoundCloud orange), and Alt+1 to Alt+4 straight to one, back
-where you left it; the `start_site` setting says which one vts
-opens on.
+The top bar names five sites: YouTube, Twitch, SOOP, SoundCloud and
+YouTube Music ("YT Music"). `b` goes to the next one, in its own colours
+(YouTube red, Twitch purple, SOOP blue, SoundCloud orange, YouTube Music
+light red), and Alt+1 to Alt+5 straight to one, back where you left it;
+the `start_site` setting says which one vts opens on, and the `sites`
+setting leaves out of the bar (and of `b`) those you don't use.
 
 **Twitch** is for its live streams. Its Home is your Twitch favourites:
 those live now first (with their title, game, viewers and how long they
@@ -136,6 +138,21 @@ those tracks "protected" and can't play them. SoundCloud Go+ tracks play
 as the 30 s preview SoundCloud gives without an account.
 
 ![A SoundCloud artist: its tabs, its most played tracks](screenshots/soundcloud.svg)
+
+**YouTube Music** (the fifth site: `b` or Alt+5) works like SoundCloud.
+Its Home is what you stopped in the middle, then the songs of your
+favourite artists' newest releases (their latest albums and singles; `r`
+looks again). `/` finds artists, songs, albums and singles, and
+playlists, or opens a music.youtube.com link. An artist's page has tabs
+(`ytmusic.tabs`): its songs, albums, singles and EPs, music videos and
+playlists; scrolling down a tab brings all of them where YouTube Music
+has a page of them. Enter on an album or a playlist shows all its songs,
+Enter on a song plays the album from there. Songs play as sound only;
+music videos too, unless `ytmusic.video = yes`, and `Q` gives a video's
+quality menu. `d` downloads a song (the sound, in the format you choose,
+or the video) and `D` a whole album or playlist. Where YouTube Music has
+no songs (it shows them only where they are licensed), its search falls
+back to music videos.
 
 Live streams play through Streamlink,
 which comes with vts and leaves Twitch's ads out: `p` in the quality of
@@ -267,7 +284,8 @@ $ vts fav import subscriptions.csv
 
 (or `i` on the Favourites screen). OPML files from feed readers work too,
 and `vts fav export` (or `e` on the Favourites screen) writes one.
-Twitch's, SOOP's and SoundCloud's favourites export and import as CSV:
+Twitch's, SOOP's, SoundCloud's and YouTube Music's favourites export and
+import as CSV:
 `vts fav export --site twitch > twitch.csv` (or `--site all` for every
 site, `--csv` for YouTube's as CSV), `vts fav import twitch.csv`, or `e`
 and `i` on that site's Favourites screen.
@@ -291,9 +309,10 @@ desktop has them: **Play** and **Watch later**. The first check of a
 new favourite only notes what is already there. `vts check --uninstall`
 stops it; Settings (`4`) turns it on and off too.
 
-Your favourite SoundCloud artists are checked the same way: each new
-track is printed and notified like a new video (a track not seen before;
-the first check notes what is there).
+Your favourite SoundCloud and YouTube Music artists are checked the same
+way: each new track (on YouTube Music, a song of one of the artist's two
+newest releases) is printed and notified like a new video (a track not
+seen before; the first check notes what is there).
 
 Run by hand, `vts check` then says which of your favourites are live
 now, on YouTube, Twitch and SOOP (a YouTube channel live on many streams
@@ -385,7 +404,8 @@ updates = yes
 | `updates` | yes, no | yes |
 | `live_sites` | some of youtube, twitch, soop: the sites `L` and `vts check` ask who is live | youtube,twitch,soop |
 | `live_notify` | some of youtube, twitch, soop, or nothing: a notification when a favourite goes live | nothing |
-| `start_site` | youtube, twitch, soop, soundcloud, last (the one you quit on) | youtube |
+| `sites` | the sites in the top bar, that `b` goes through | youtube,twitch,soop,soundcloud,ytmusic |
+| `start_site` | youtube, twitch, soop, soundcloud, ytmusic, last (the one you quit on) | youtube |
 | `twitch.quality` | best, 1080, 720, 480, 360, 160, audio | best |
 | `twitch.low_latency` | yes, no: a few seconds closer to live | no |
 | `twitch.categories` | the categories on Twitch's Home (`f` on one keeps it) | none |
@@ -393,6 +413,8 @@ updates = yes
 | `twitch.rewind` | yes, no: `p` plays a live stream from its start | no |
 | `soop.tabs` | a channel's tabs: past, highlights, catch, all, posts | all five |
 | `soundcloud.tabs` | an artist's tabs: tracks, popular, albums, playlists, reposts, likes | all six |
+| `ytmusic.tabs` | an artist's tabs: songs, albums, singles, videos, playlists | all five |
+| `ytmusic.video` | yes, no: music videos play with their picture | no |
 | `twitch.languages` | languages of a category's streams: `en,ko`, or nothing for all | all |
 | `soop.categories` | the categories on SOOP's Home | none |
 | `soop.quality` | best, 1080, 720, 540, 360, audio: live streams | best |

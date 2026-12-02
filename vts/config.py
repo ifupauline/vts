@@ -15,12 +15,13 @@ QUALITY_AUDIO = 0
 HEIGHTS = (2160, 1440, 1080, 720, 480, 360, 240, 144)
 THUMBNAILS = ("no", "auto", "blocks", "sixel", "kitty", "iterm2")
 SOUND_QUALITIES = ("high", "medium", "low")
-START_SITES = ("youtube", "twitch", "soop", "soundcloud", "last")
+START_SITES = ("youtube", "twitch", "soop", "soundcloud", "ytmusic", "last")
 # the qualities live streams and past broadcasts come in (Streamlink's
 # names without "p"; audio: the sound only)
 TWITCH_QUALITIES = ("best", "1080", "720", "480", "360", "160", "audio")
 SOOP_QUALITIES = ("best", "1080", "720", "540", "360", "audio")
-SECTIONS = ("General", "YouTube", "Twitch", "SOOP", "SoundCloud")
+SECTIONS = ("General", "YouTube", "Twitch", "SOOP", "SoundCloud",
+            "YouTube Music")
 PROGRAM_MAX = 255
 
 
@@ -145,7 +146,9 @@ def check_languages(v):
 SITE_TABS = {"twitch": ("past", "highlights", "uploads", "clips"),
              "soop": ("past", "highlights", "catch", "all", "posts"),
              "soundcloud": ("tracks", "popular", "albums", "playlists",
-                            "reposts", "likes")}
+                            "reposts", "likes"),
+             "ytmusic": ("songs", "albums", "singles", "videos",
+                         "playlists")}
 
 
 def _tabs_of(site):
@@ -158,6 +161,16 @@ def _tabs_of(site):
 
 
 LIVE_SITE_NAMES = ("youtube", "twitch", "soop")
+ALL_SITES = ("youtube", "twitch", "soop", "soundcloud", "ytmusic")
+
+
+def check_sites(v):
+    """ "youtube,twitch": the sites the app shows, at least one"""
+    want = [t.strip().lower() for t in v.split(",") if t.strip()]
+    if not want or any(t not in ALL_SITES for t in want):
+        raise BadValue("expected some of " + ", ".join(ALL_SITES) +
+                       ", with commas (one at least)")
+    return ",".join(t for t in ALL_SITES if t in want)
 
 
 def check_live_sites(v):
@@ -333,8 +346,15 @@ SETTINGS = (
             "once a stream: each check then asks who is live. n on "
             "Favourites leaves a channel out, as for its new videos.",
             None, "General"),
+    Setting("sites", check_sites,
+            "some of " + ", ".join(ALL_SITES) + ", with commas",
+            ",".join(ALL_SITES),
+            "The sites in the top bar, that b goes through (Alt+1 to Alt+5 "
+            "name them in this order: YouTube, Twitch, SOOP, SoundCloud, "
+            "YouTube Music). Leave out those you don't use.", None,
+            "General"),
     Setting("start_site", _one_of(START_SITES),
-            "youtube, twitch, soop, soundcloud or last", "youtube",
+            "youtube, twitch, soop, soundcloud, ytmusic or last", "youtube",
             "The site vts opens on (b switches between them). last: the "
             "one you were on when you quit.", list(START_SITES), "General"),
     Setting("twitch.quality", _one_of(TWITCH_QUALITIES),
@@ -393,6 +413,16 @@ SETTINGS = (
             "The tabs of a SoundCloud artist's page (Tab goes through "
             "them): its tracks, the most played ones, its albums, "
             "playlists, reposts and likes.", None, "SoundCloud"),
+    Setting("ytmusic.tabs", _tabs_of("ytmusic"),
+            "some of songs, albums, singles, videos, playlists, with commas",
+            "songs,albums,singles,videos,playlists",
+            "The tabs of a YouTube Music artist's page (Tab goes through "
+            "them): its songs, albums, singles and EPs, music videos and "
+            "playlists.", None, "YouTube Music"),
+    Setting("ytmusic.video", check_bool, "yes or no", "no",
+            "Play music videos with their picture (in the quality of the "
+            "quality setting). no: the sound only, as for songs; Q still "
+            "offers the picture.", ["yes", "no"], "YouTube Music"),
 )
 
 _BY_KEY = {s.key: s for s in SETTINGS}
@@ -421,6 +451,7 @@ class Config:
         self.downloads_folders = True
         self.downloads_skip = True
         self.updates = True
+        self.sites = ",".join(ALL_SITES)
         self.start_site = "youtube"
         self.live_sites = "youtube,twitch,soop"
         self.live_notify = ""
@@ -431,6 +462,8 @@ class Config:
         self.twitch_rewind = False
         self.soop_tabs = "past,highlights,catch,all,posts"
         self.soundcloud_tabs = "tracks,popular,albums,playlists,reposts,likes"
+        self.ytmusic_tabs = "songs,albums,singles,videos,playlists"
+        self.ytmusic_video = False
         self.twitch_languages = ""
         self.soop_categories = ""
         self.soop_quality = "best"

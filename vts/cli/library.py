@@ -28,8 +28,8 @@ Your favourite channels, kept on your computer, no account.
                                 (or a CSV vts wrote, of any site)
   vts fav export [--csv] [--site SITE]
                                 print them as OPML (or as CSV);
-                                --site twitch, soop, soundcloud or
-                                all: their CSV
+                                --site twitch, soop, soundcloud,
+                                ytmusic or all: their CSV
   vts fav --json                list them as JSON
 """
 

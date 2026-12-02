@@ -17,15 +17,20 @@ their site, so that one library holds them all:
     soundcloud:NUMBER     an artist
     soundcloud:track:N    one of its tracks
     soundcloud:set:N      a playlist or an album
+    ytmusic:UC...         a YouTube Music artist
+    ytmusic:track:VIDEO   a song (or a music video): a YouTube video
+    ytmusic:set:ID        an album (MPREb_...) or a playlist
 """
 
 from vts import rules
 
-SITES = ("youtube", "twitch", "soop", "soundcloud")
+SITES = ("youtube", "twitch", "soop", "soundcloud", "ytmusic")
 NAMES = {"youtube": "YouTube", "twitch": "Twitch", "soop": "SOOP",
-         "soundcloud": "SoundCloud"}
+         "soundcloud": "SoundCloud", "ytmusic": "YouTube Music"}
 # the sites with live streams (SoundCloud has none)
 LIVE_SITES = ("twitch", "soop")
+# the sites of music: sound first, artists, albums, new tracks checked
+MUSIC_SITES = ("soundcloud", "ytmusic")
 
 _LOWER = frozenset("abcdefghijklmnopqrstuvwxyz0123456789_")
 
@@ -50,7 +55,13 @@ def _number(s):
 
 
 # SoundCloud: an artist by the number SoundCloud gives (soundcloud:2976616)
-_CHANNEL = {"twitch": twitch_login, "soop": soop_id, "soundcloud": _number}
+_CHANNEL = {"twitch": twitch_login, "soop": soop_id, "soundcloud": _number,
+            "ytmusic": rules.valid_channel_id}
+
+
+def _set(s):
+    """an album or a playlist of YouTube Music"""
+    return isinstance(s, str) and 2 <= len(s) <= 80 and rules.id_chars(s)
 
 
 def site_of(ident):
@@ -103,14 +114,19 @@ def valid_video_id(s):
             len(name) <= 20
     if site == "soundcloud":
         return what == "track" and _number(name)
+    if site == "ytmusic":
+        return what == "track" and rules.valid_video_id(name)
     return False
 
 
 def valid_playlist_id(s):
-    """a playlist or album of SoundCloud: soundcloud:set:NUMBER"""
+    """a playlist or album of SoundCloud (soundcloud:set:NUMBER) or of
+    YouTube Music (ytmusic:set:ID)"""
     if not isinstance(s, str):
         return False
     site, what, name = split(s)
+    if site == "ytmusic":
+        return what == "set" and _set(name)
     return site == "soundcloud" and what == "set" and _number(name)
 
 
@@ -212,6 +228,9 @@ def get(key):
         elif key == "soundcloud":
             from vts.sites.soundcloud import SoundCloud
             _made[key] = SoundCloud()
+        elif key == "ytmusic":
+            from vts.sites.ytmusic import YTMusic
+            _made[key] = YTMusic()
         else:
             raise KeyError(key)
     return _made[key]
@@ -242,6 +261,14 @@ def live_url(ident):
 def page_url(ident):
     """the web page of a Twitch or SOOP channel, stream or broadcast"""
     site, what, name = split(ident)
+    if site == "ytmusic":
+        if what == "track":
+            return f"https://music.youtube.com/watch?v={name}"
+        if what == "set":
+            return f"https://music.youtube.com/playlist?list={name}" \
+                if not name.startswith("MPREb") else \
+                f"https://music.youtube.com/browse/{name}"
+        return f"https://music.youtube.com/channel/{name}"
     if site == "soundcloud":
         # as yt-dlp knows them, by their number
         return "https://api.soundcloud.com/" + {

@@ -244,6 +244,31 @@ def test_search_dropped_filters(vts):
     assert r.code == 2 and "expected relevance, popularity" in r.err, r
 
 
+def test_check_ytmusic(vts, env, monkeypatch):
+    # a favourite YouTube Music artist: the songs of its newest releases
+    # noted the first time, then one not seen before is new
+    for k, v in env.items():
+        monkeypatch.setenv(k, v)
+    from vts.library import Library
+    with Library() as lib:
+        lib.fav_add("ytmusic:UCRr1xG_2WIDs18a6cIiCxeA", "Daft Punk", None)
+    r = vts("check", "-n", "--no-live")
+    assert r.code == 0 and r.out == "" and "for the first time" in r.err, r
+    with Library() as lib:
+        newest = lib.seen_recent(0, "ytmusic").items
+        assert len(newest) == 4 and newest[0]["id"] == \
+            "ytmusic:track:h5EofwRzit0"
+        lib._run("DELETE FROM seen WHERE video_id = ?", (newest[0]["id"],))
+    r = vts("check", "-n", "--no-live")
+    assert r.code == 0, r
+    lines = [ln.split("\t") for ln in r.out.splitlines()]
+    assert [ln[:2] for ln in lines] == [["video", newest[0]["id"]]], r.out
+    # its CSV, as any site's
+    r = vts("fav", "export", "--site", "ytmusic")
+    assert "ytmusic:UCRr1xG_2WIDs18a6cIiCxeA,https://music.youtube.com/" \
+        "channel/UCRr1xG_2WIDs18a6cIiCxeA,Daft Punk" in r.out, r
+
+
 def test_check_soundcloud(vts, env, monkeypatch):
     # a favourite artist: its newest tracks noted the first time, then a
     # track not seen before is new (printed, notified)
@@ -358,7 +383,8 @@ def test_update_rules(vts, env, youtube):
     r = vts("update", "--rules")
     assert r.code == 0 and r.out == (
         f"rules: revision {rev + 1} (was {rev})\ntwitch.json: up to date\n"
-        "soop.json: up to date\nsoundcloud.json: up to date\n"), r
+        "soop.json: up to date\nsoundcloud.json: up to date\n"
+        "ytmusic.json: up to date\n"), r
     assert os.path.exists(os.path.join(cache_dir(env), "rules.json"))
     assert vts("--offline", "update").code == 1
 

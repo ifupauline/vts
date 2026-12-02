@@ -75,7 +75,7 @@ The CI runs them on Linux and Windows, with Python 3.10 and 3.13.
 | `vts/thumbs.py`      | thumbnails: downloaded in the background, cached, drawn for the terminal (blocks, sixels, kitty, iTerm2) |
 | `vts/update.py`      | updates of the rules, of Twitch's and SOOP's descriptions and of yt-dlp, when due; whether playing can work |
 | `vts/selfupdate.py`  | vts and Streamlink updated after the app quits: the latest commit on GitHub, the helper that runs pip |
-| `vts/sites/`         | Twitch (`twitch.py`, its public GraphQL, `vts/twitch.json`), SOOP (`soop.py`, `vts/soop.json`) and SoundCloud (`soundcloud.py`, its api-v2 with the key of its own page, `vts/soundcloud.json`): favourites, live status, search, channels' tabs, categories, past broadcasts, tracks and playlists |
+| `vts/sites/`         | Twitch (`twitch.py`, its public GraphQL, `vts/twitch.json`), SOOP (`soop.py`, `vts/soop.json`) SoundCloud (`soundcloud.py`, its api-v2 with the key of its own page, `vts/soundcloud.json`) and YouTube Music (`ytmusic.py`, InnerTube's WEB_REMIX client, read loosely: items found anywhere by what they link to; `vts/ytmusic.json`): favourites, live status, search, channels' tabs, categories, past broadcasts, tracks, albums and playlists |
 | `vts/config.py`      | the settings, what each one means, the settings file   |
 | `vts/http.py`        | HTTP: size limits, retries, parallel requests, no https to http |
 | `vts/text.py`        | cleaning text from YouTube before display, widths      |

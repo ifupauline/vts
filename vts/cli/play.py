@@ -45,8 +45,9 @@ def collect(cfg, refs):
         ident = video.ref(ref)
         if not ident and sites.site_of(ref) != "youtube" and \
                 sites.valid_video_id(ref):
-            # SoundCloud's tracks, Twitch's and SOOP's past broadcasts and
-            # live streams (a notification's Play)
+            # SoundCloud's tracks, YouTube Music's songs, Twitch's and
+            # SOOP's past broadcasts and live streams (a notification's
+            # Play)
             ident = ref
         if ident:
             items.append(Item("video", id=ident))
@@ -101,7 +102,10 @@ def cmd_play(cfg, argv):
                        ["quality=", "audio", "sound-quality=", "speed=",
                         "subs=", "terminal", "from=", "no-resume", "help"])
     o = player.PlayOptions(cfg)
+    asked = False  # a quality given
     for k, v in opts:
+        asked = asked or k in ("-q", "--quality", "-a", "--audio",
+                               "--sound-quality")
         if k in ("-h", "--help"):
             sys.stdout.write(PLAY_USAGE)
             return EXIT_OK
@@ -142,6 +146,11 @@ def cmd_play(cfg, argv):
     items = collect(cfg, args)
     if items is None:
         return EXIT_FAIL
+    from vts import sites
+    if not asked and items and all(sites.site_of(it["id"]) in
+                                   sites.MUSIC_SITES for it in items):
+        # SoundCloud's tracks, YouTube Music's songs: the sound
+        o.quality = config.QUALITY_AUDIO
     # too old a yt-dlp: said first, in case it plays nothing
     problem = update.can_play(cfg.player, cfg.downloader)
     if problem:

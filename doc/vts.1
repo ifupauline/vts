@@ -24,8 +24,8 @@ all without a Google account.
 It keeps a list of favourite channels on your computer and sends a
 desktop notification for each of their new videos.
 History, Watch later and your own playlists stay on your computer too.
-The app also shows Twitch, SOOP and SoundCloud, without an account
-either.
+The app also shows Twitch, SOOP, SoundCloud and YouTube Music, without
+an account either.
 .PP
 Without a command,
 .B vts
@@ -191,7 +191,7 @@ for Takeout's format;
 .IR site ,
 or
 .BR all ,
-those of Twitch, SOOP or SoundCloud, as CSV, which
+those of Twitch, SOOP, SoundCloud or YouTube Music, as CSV, which
 .B "fav import"
 takes back).
 .TP
@@ -229,7 +229,8 @@ desktop notification for each (none with
 nothing printed with
 .BR \-q ).
 A channel's first check only notes what is there.
-Favourite SoundCloud artists are checked too: their new tracks.
+Favourite SoundCloud and YouTube Music artists are checked too: their
+new tracks (YouTube Music: the songs of their newest releases).
 Then say which favourites are live now, on the sites of the
 .B live_sites
 setting (not with
@@ -289,10 +290,11 @@ The main keys
 .RB ( ? " shows them all):"
 .TP 14
 .B b
-The next site (YouTube, Twitch, SOOP, SoundCloud), each with its screens
-and colours;
-.BR Alt+1 " to " Alt+4
-go straight to YouTube, Twitch, SOOP, SoundCloud.
+The next site (YouTube, Twitch, SOOP, SoundCloud, YouTube Music; the
+.B sites
+setting leaves some out), each with its screens and colours;
+.BR Alt+1 " to " Alt+5
+go straight to YouTube, Twitch, SOOP, SoundCloud, YouTube Music.
 Twitch's and SOOP's Home list their favourite channels, those live
 first; live streams play through Streamlink (comes with vts), and
 .B d
@@ -302,6 +304,11 @@ A channel's page has tabs (Tab): past broadcasts, highlights, clips
 SoundCloud's Home has the new tracks of your favourite artists; an
 artist's page has its tracks, popular ones, albums, playlists, reposts
 and likes; tracks play and download as sound.
+YouTube Music's Home has the songs of your favourite artists' newest
+releases; an artist's page has its songs, albums, singles, videos and
+playlists; songs play as sound and download as sound or video;
+.B D
+downloads a whole album.
 .TP
 .B R
 A Twitch live stream from its start (the broadcast it records).
@@ -488,7 +495,12 @@ A notification when a favourite goes live on these sites (some of
 youtube, twitch, soop; nothing by default), with the timer of
 .BR "vts check" .
 .TP
-.BR start_site " = " youtube | twitch | soop | soundcloud | last
+.BR sites " = " youtube,twitch,soop,soundcloud,ytmusic
+The sites of the top bar, that
+.B b
+goes through.
+.TP
+.BR start_site " = " youtube | twitch | soop | soundcloud | ytmusic | last
 The site vts opens on; last: the one it was on when it quit.
 .TP
 .BR twitch.quality " = " best | 1080 | 720 | 480 | 360 | 160 | audio
@@ -501,10 +513,15 @@ on one found with
 .B /
 keeps it; Enter lists everyone live in it.
 .TP
-.BI twitch.tabs ", " soop.tabs ", " soundcloud.tabs " = tabs"
+.BI twitch.tabs ", " soop.tabs ", " soundcloud.tabs ", " ytmusic.tabs " = tabs"
 The tabs of a channel's page, with commas: past, highlights, uploads,
 clips (Twitch); past, highlights, catch, all, posts (SOOP); tracks,
-popular, albums, playlists, reposts, likes (SoundCloud).
+popular, albums, playlists, reposts, likes (SoundCloud); songs, albums,
+singles, videos, playlists (YouTube Music).
+.TP
+.BR ytmusic.video " = " yes | no
+YouTube Music's music videos play with their picture (no: the sound
+only, as songs).
 .TP
 .BR twitch.rewind " = " yes | no
 .B p
@@ -529,8 +546,8 @@ fetch newer rules from vts' repository and keep them in
 .I ~/.cache/vts/rules.json
 if they are complete, newer and load without error; otherwise the
 built\-in rules stay in use.
-Twitch's and SOOP's descriptions
-.RI ( twitch.json ", " soop.json )
+The other sites' descriptions
+.RI ( twitch.json ", " soop.json ", " soundcloud.json ", " ytmusic.json )
 are kept up to date the same way.
 Once a day the app asks GitHub for the latest vts; a newer one is
 installed by pip, in vts' own environment, after the app quits, and the

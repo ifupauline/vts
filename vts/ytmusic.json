@@ -1,0 +1,41 @@
+{
+  "revision": 2026120201,
+  "api": "https://music.youtube.com/youtubei/v1",
+  "origin": "https://music.youtube.com",
+  "client": {
+    "clientName": "WEB_REMIX",
+    "clientVersion": "1.20251124.01.00",
+    "hl": "en"
+  },
+  "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0 Safari/537.36",
+  "search": {
+    "songs": "EgWKAQIIAWoKEAUQBBAVEAoQEQ==",
+    "videos": "EgWKAQIQAWoKEAUQBBAVEAoQEQ==",
+    "albums": "EgWKAQIYAWoKEAUQBBAVEAoQEQ==",
+    "artists": "EgWKAQIgAWoKEAUQBBAVEAoQEQ==",
+    "playlists": "EgeKAQQoAEABagoQBRAEEBUQChAR",
+    "featured": "EgeKAQQoADgBagoQBRAEEBUQChAR"
+  },
+  "shelves": {
+    "songs": [
+      "Top songs",
+      "Songs"
+    ],
+    "albums": [
+      "Albums"
+    ],
+    "singles": [
+      "Singles & EPs",
+      "Singles",
+      "EPs"
+    ],
+    "videos": [
+      "Videos"
+    ],
+    "playlists": [
+      "Playlists",
+      "Featured on"
+    ]
+  },
+  "newest_releases": 2
+}
