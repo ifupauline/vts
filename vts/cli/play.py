@@ -263,7 +263,8 @@ def cmd_download(cfg, argv):
         from vts import sponsorblock
         status = player.download(cfg.downloader, folder, items, quality,
                                  audio_format, sound,
-                                 sponsorblock.categories(cfg))
+                                 sponsorblock.categories(cfg),
+                                 cfg.video_codec)
     except FileNotFoundError:
         log.err(f"{cfg.downloader} is not installed")
         return EXIT_FAIL

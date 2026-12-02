@@ -1365,7 +1365,8 @@ class App:
         try:
             dl = player.Download(self.cfg.downloader, folder, it, quality,
                                  fmt, sound,
-                                 sponsor=sponsorblock.categories(self.cfg))
+                                 sponsor=sponsorblock.categories(self.cfg),
+                                 codec=self.cfg.video_codec)
         except FileNotFoundError:
             self.say(f"{self.cfg.downloader} is not installed", True)
             return
@@ -1477,7 +1478,8 @@ class App:
         try:
             dl = player.Download(self.cfg.downloader, folder, job_it,
                                  quality, fmt, sound, whole,
-                                 sponsorblock.categories(self.cfg))
+                                 sponsorblock.categories(self.cfg),
+                                 self.cfg.video_codec)
         except FileNotFoundError:
             self.say(f"{self.cfg.downloader} is not installed", True)
             return

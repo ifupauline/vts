@@ -71,14 +71,25 @@ def ytdl_format(quality):
             f"best[height<=?{quality}]/best")
 
 
-def ytdl_sort(quality, sound):
+# the video_codec setting: the codec yt-dlp should prefer (and those
+# older), for each the name yt-dlp knows
+CODECS = {"vp9": "vp9", "h264": "h264", "av1": None, "any": None}
+
+
+def ytdl_sort(quality, sound, codec="vp9"):
     """
-    how yt-dlp should rank the streams for the sound only in @sound, or
-    None for its own order (by bitrate alone, it would put a 70 kbit/s
-    Opus before a 128 kbit/s M4A)
+    how yt-dlp should rank the streams, or None for its own order: for
+    the sound only, near the bitrate of @sound (by bitrate alone, it would
+    put a 70 kbit/s Opus before a 128 kbit/s M4A); for videos, the
+    highest, then in @codec rather than a newer one (yt-dlp would take
+    AV1 first, which most graphics cards can't decode: big videos then
+    stutter and their picture lags behind the sound)
     """
-    rate = _SOUND[sound][0] if quality == QUALITY_AUDIO else None
-    return f"abr~{rate}" if rate else None
+    if quality == QUALITY_AUDIO:
+        rate = _SOUND[sound][0]
+        return f"abr~{rate}" if rate else None
+    name = CODECS.get(codec)
+    return f"res,vcodec:{name}" if name else None
 
 
 def video_url(it):
@@ -118,6 +129,8 @@ class PlayOptions:
         self.low_latency = bool(cfg.twitch_low_latency) if cfg else False
         # mpv's window for the sound only too, to pause, seek, close it
         self.sound_window = bool(cfg.sound_window) if cfg else True
+        self.codec = cfg.video_codec if cfg else "vp9"
+        self.hwdec = bool(cfg.hardware_decoding) if cfg else True
         # SponsorBlock: the kinds of parts to skip, () for none
         from vts import sponsorblock
         self.sponsor = sponsorblock.categories(cfg) if cfg else ()
@@ -314,9 +327,12 @@ class Player:
         a.append(f"--ytdl-format={ytdl_format(o.quality)}")
         if o.from_start:
             a.append("--demuxer-lavf-o-append=live_start_index=0")
-        sort = ytdl_sort(o.quality, o.sound)
+        sort = ytdl_sort(o.quality, o.sound, o.codec)
         if sort:
             a.append(f"--ytdl-raw-options-append=format-sort={sort}")
+        if o.hwdec and o.quality != QUALITY_AUDIO:
+            # the graphics card decodes, where mpv knows it to be safe
+            a.append("--hwdec=auto-safe")
         if o.quality == QUALITY_AUDIO and not self.covers:
             # (songs with their picture: the sound only all the same, mpv
             # shows the picture as their video)
@@ -733,7 +749,8 @@ def whole_url(it, tab=None):
 
 
 def download_args(ytdlp, folder, items, quality, audio_format=None,
-                  quiet=False, sound="high", whole=None, sponsor=()):
+                  quiet=False, sound="high", whole=None, sponsor=(),
+                  codec="vp9"):
     if quality == QUALITY_AUDIO and audio_format and \
             audio_format not in AUDIO_FORMATS:
         raise ValueError(audio_format)
@@ -751,7 +768,7 @@ def download_args(ytdlp, folder, items, quality, audio_format=None,
     else:
         a = [ytdlp, "--no-playlist", "-f", ytdl_format(quality), "-o",
              os.path.join(folder, "%(title)s [%(id)s].%(ext)s")]
-    sort = ytdl_sort(quality, sound)
+    sort = ytdl_sort(quality, sound, codec)
     if sort:
         a += ["-S", sort]
     if quiet:
@@ -774,14 +791,14 @@ def download_args(ytdlp, folder, items, quality, audio_format=None,
 
 
 def download(ytdlp, folder, items, quality, audio_format=None,
-             sound="high", sponsor=()):
+             sound="high", sponsor=(), codec="vp9"):
     """download @items into @folder, yt-dlp showing it; its exit status"""
     path = platform.find_program(ytdlp)
     if not path:
         raise FileNotFoundError(ytdlp)
     p = subprocess.Popen(download_args(path, folder, items, quality,
                                        audio_format, sound=sound,
-                                       sponsor=sponsor))
+                                       sponsor=sponsor, codec=codec))
     try:
         return p.wait()
     except KeyboardInterrupt:
@@ -794,7 +811,7 @@ class Download:
     """a download in the background, its progress read from yt-dlp"""
 
     def __init__(self, ytdlp, folder, item, quality, audio_format=None,
-                 sound="high", whole=None, sponsor=()):
+                 sound="high", whole=None, sponsor=(), codec="vp9"):
         path = platform.find_program(ytdlp)
         if not path:
             raise FileNotFoundError(ytdlp)
@@ -810,7 +827,7 @@ class Download:
         self._lines = queue.Queue()
         self.proc = subprocess.Popen(
             download_args(path, folder, [item], quality, audio_format, True,
-                          sound, whole, sponsor),
+                          sound, whole, sponsor, codec),
             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT, **platform._popen_flags(True))
         self._reader = threading.Thread(target=self._read, daemon=True)

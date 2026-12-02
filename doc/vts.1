@@ -440,6 +440,15 @@ best, audio, 2160, 1440, 1080 (the default), 720, 480, 360, 240 or 144.
 The sound only, played or downloaded: high (the default, the best
 YouTube has), medium (about 128 kbit/s) or low (about 64 kbit/s).
 .TP
+.BR hardware_decoding " = " yes | no
+The graphics card decodes the videos (mpv's hwdec=auto-safe).
+.TP
+.BR video_codec " = " vp9 | h264 | av1 | any
+The kind of YouTube video played and downloaded when there's a choice:
+vp9 (the default) up to 4K, h264 up to 1080p, av1 only on recent
+graphics cards (elsewhere the picture stutters and lags behind the
+sound), any as yt-dlp picks.
+.TP
 .BR sound_window " = " yes | no
 mpv's window shows when only the sound plays (yes, the default), to
 pause, seek or close it there; songs and tracks show their picture in

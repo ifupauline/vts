@@ -548,6 +548,8 @@ def test_play(vts, work):
         argv = mpv_log()[0]["argv"]
         check(argv[1:] == [
             "--ytdl-format=bestvideo[height<=?720]+bestaudio/best[height<=?720]/best",
+            "--ytdl-raw-options-append=format-sort=res,vcodec:vp9",
+            "--hwdec=auto-safe",
             "--force-window=immediate",
             "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
             "https://www.youtube.com/watch?v=mfv0V1SxbNA"]
@@ -639,7 +641,8 @@ def test_play(vts, work):
         check(code == 0 and argv == [
             "--no-playlist", "-f",
             "bestvideo[height<=?720]+bestaudio/best[height<=?720]/best",
-            "-o", "/tmp/x y/%(title)s [%(id)s].%(ext)s", "--",
+            "-o", "/tmp/x y/%(title)s [%(id)s].%(ext)s",
+            "-S", "res,vcodec:vp9", "--",
             "https://www.youtube.com/watch?v=dQw4w9WgXcQ"],
             f"download: {argv!r} {err!r}")
         code, out, err = run(vts, "-c", conf, "download", "-a",

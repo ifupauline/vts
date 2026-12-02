@@ -593,3 +593,15 @@ def test_cover_urls():
     # not songs: none
     assert thumbs.cover_url(Item("video", id="dQw4w9WgXcQ")) is None
     assert thumbs.cover_url(Item("video", id="soundcloud:track:5")) is None
+
+
+def test_codec_sort():
+    from vts import player
+    from vts.config import QUALITY_AUDIO
+    # VP9 (or older) rather than AV1, unless asked
+    assert player.ytdl_sort(1080, "high") == "res,vcodec:vp9"
+    assert player.ytdl_sort(1080, "high", "h264") == "res,vcodec:h264"
+    assert player.ytdl_sort(1080, "high", "av1") is None
+    assert player.ytdl_sort(1080, "high", "any") is None
+    # the sound only: by its bitrate
+    assert player.ytdl_sort(QUALITY_AUDIO, "medium", "h264") == "abr~128"

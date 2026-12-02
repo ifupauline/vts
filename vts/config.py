@@ -280,6 +280,14 @@ SETTINGS = (
             "the sound only, without picture.",
             ["best", "2160", "1440", "1080", "720", "480", "360", "240",
              "144", "audio"]),
+    Setting("video_codec", _one_of(("vp9", "h264", "av1", "any")),
+            "vp9, h264, av1 or any", "vp9",
+            "The kind of video YouTube's are played and downloaded in, when "
+            "there's a choice. vp9: decoded by nearly every graphics card, "
+            "up to 4K. h264: by any, up to 1080p. av1: smaller, but only "
+            "recent cards decode it: on others big videos stutter and the "
+            "picture lags behind the sound. any: as yt-dlp picks (AV1 "
+            "first).", ["vp9", "h264", "av1", "any"]),
     Setting("sound_quality", check_sound, "high, medium or low", "high",
             "The quality of the sound when only the sound plays (a, or "
             "quality = audio) or is downloaded; Q and d ask. high: the best "
@@ -290,6 +298,11 @@ SETTINGS = (
             "mpv", "The program that plays videos. vts talks to it while it "
             "plays (position, pause, next), which only mpv can do.",
             section="General"),
+    Setting("hardware_decoding", check_bool, "yes or no", "yes",
+            "Let the graphics card decode the videos (mpv's hwdec=auto-safe)"
+            ": smooth big videos, a cool computer, the picture in time "
+            "with the sound. no: as mpv's own settings say.",
+            ["yes", "no"], "General"),
     Setting("sound_window", check_bool, "yes or no", "yes",
             "Show mpv's window when only the sound plays (a song, a "
             "SoundCloud track, a for the sound only), to pause, seek or "
@@ -486,6 +499,8 @@ class Config:
         self.quality = 1080
         self.sound_quality = "high"
         self.sound_window = True
+        self.hardware_decoding = True
+        self.video_codec = "vp9"
         self.player = "mpv"
         self.downloader = "yt-dlp"
         self.subtitles = ""
