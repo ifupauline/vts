@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "vts"
 dynamic = ["version"]
-description = "Video Terminal Shell: YouTube, Twitch, SOOP, SoundCloud and YouTube Music in a terminal, without an account"
+description = "YouTube, Twitch, SOOP, SoundCloud and YouTube Music in your terminal: no ads, download anything in any format, no account"
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]

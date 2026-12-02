@@ -1,9 +1,10 @@
 # VTS, the Video Terminal Shell
 
-YouTube, Twitch, SOOP, SoundCloud and YouTube Music in your terminal:
-search, watch, listen, download, keep your favourite channels and know
-when they post or go live. No account, no ads, no recommendations. For
-Linux and Windows.
+YouTube, Twitch, SOOP, SoundCloud and YouTube Music in your terminal,
+**with no ads, and everything downloadable in the format you want**:
+videos up to 4K, the sound as MP3, M4A, Opus or FLAC, whole playlists,
+channels, albums and past broadcasts, with one key. No account, no
+recommendations. For Linux and Windows.
 
 ![Search results, with the selected video and its thumbnail on the right](doc/screenshots/search.svg)
 
@@ -15,7 +16,14 @@ keep browsing.
 
 - **No ads.** YouTube videos play without ads, and Twitch streams too
   (through Streamlink, which comes with vts): no pre-rolls, no
-  mid-rolls, no "commercial break in progress".
+  mid-rolls, no "commercial break in progress". No ad blocker needed.
+- **Download anything, in any format.** `d` on a video, a track, a song
+  or a past broadcast, then pick: the video in the quality you want, or
+  only the sound as MP3, M4A, Opus or FLAC. `D` takes a whole YouTube
+  playlist or channel, a SoundCloud artist or album, a YouTube Music
+  album, in one go (skipping what you already have). Twitch and SOOP
+  past broadcasts and clips download too, and `d` on a live stream
+  records it to a file while it runs. The same keys on all five sites.
 - **No algorithm.** No recommendations, no trending, no autoplay into
   what someone else chose for you, no endless feed built to keep you
   watching. You see what you searched for and what your favourite
@@ -31,9 +39,6 @@ keep browsing.
   `L` screen that shows who is live right now on YouTube, Twitch and
   SOOP. `b` goes from one site to the next, Alt+1 to Alt+5 straight to
   one.
-- **Keep what you watch.** Download videos, sound, whole playlists and
-  channels, past broadcasts, clips, albums; record a live stream to a
-  file while it runs.
 - **Told, not hooked.** A desktop notification for each new video,
   track or past broadcast of your favourites, and (if you want) when one
   goes live, even with vts closed. Nothing else.
