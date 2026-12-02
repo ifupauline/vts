@@ -80,6 +80,8 @@ The CI runs them on Linux and Windows, with Python 3.10 and 3.13.
 | `vts/http.py`        | HTTP: size limits, retries, parallel requests, no https to http |
 | `vts/text.py`        | cleaning text from YouTube before display, widths      |
 | `vts/platform.py`    | what differs between Linux and Windows: folders, programs, mpv's IPC |
+| `vts/sponsorblock.py` | SponsorBlock's parts of a video, asked by a hash prefix (`sponsorblock`) |
+| `packaging/`         | the Scoop manifest (`scoop/vts.json`) and the Arch package (`aur/PKGBUILD`, vts-git), built and installed in CI |
 
 ## YouTube's answers
 

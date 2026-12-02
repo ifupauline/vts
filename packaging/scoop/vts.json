@@ -1,0 +1,29 @@
+{
+    "version": "nightly",
+    "description": "YouTube, Twitch, SOOP, SoundCloud and YouTube Music in the terminal: no account, no ads, no recommendations.",
+    "homepage": "https://github.com/ifupauline/vts",
+    "license": "Apache-2.0",
+    "depends": [
+        "main/python",
+        "main/yt-dlp",
+        "main/ffmpeg",
+        "main/deno",
+        "extras/mpv"
+    ],
+    "url": "https://github.com/ifupauline/vts/archive/refs/heads/main.zip",
+    "extract_dir": "vts-main",
+    "installer": {
+        "script": [
+            "$python = (Get-Command python -ErrorAction Stop).Source",
+            "& $python -m venv \"$dir\\venv\"",
+            "if ($LASTEXITCODE -ne 0) { throw 'python -m venv failed' }",
+            "& \"$dir\\venv\\Scripts\\python.exe\" -m pip install --quiet --disable-pip-version-check \"$dir\"",
+            "if ($LASTEXITCODE -ne 0) { throw 'pip install failed' }"
+        ]
+    },
+    "bin": "venv\\Scripts\\vts.exe",
+    "notes": [
+        "Run vts for the app, vts --help for its commands.",
+        "scoop update vts brings the latest version."
+    ]
+}

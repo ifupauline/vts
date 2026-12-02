@@ -108,7 +108,9 @@ languages. SOOP's categories work the same way (`/ 스타`, kept in
 **SOOP** (sooplive.co.kr) works the same way, with the past broadcasts
 (다시보기) of each channel: its Home is your SOOP favourites, those live
 first, then the past broadcasts you stopped in the middle ("Continue
-watching"), then the others. `/` finds a channel by its name or its id
+watching"), then the new past broadcasts of your favourites (those not
+watched to the end; `r` looks again, and `vts check` too: see the
+`new_replays` setting), then the others. `/` finds a channel by its name or its id
 (`momo130`), or opens a SOOP link; it also finds SOOP's videos with these
 words in their title. A channel's page has its live stream if it is on,
 then tabs (Tab or `[`/`]`, chosen by `soop.tabs`): its past broadcasts,
@@ -154,7 +156,12 @@ music videos too, unless `ytmusic.video = yes`, and `Q` gives a video's
 quality menu. `d` downloads a song (the sound, in the format you choose,
 or the video) and `D` a whole album or playlist. Where YouTube Music has
 no songs (it shows them only where they are licensed), its search falls
-back to music videos.
+back to music videos. `Y` on a song (or while one plays) shows its
+lyrics, when YouTube Music has them.
+
+While a song or a track plays, mpv's window shows its picture (the
+album's cover, the track's artwork); `sound_window = no` plays the sound
+alone, without a window.
 
 ![A YouTube Music artist: its songs, albums and singles](screenshots/ytmusic.svg)
 
@@ -213,6 +220,15 @@ next. With `dislikes = yes`, it also shows how many disliked the video:
 YouTube hides that number, so it comes from Return YouTube Dislike, a
 public service that estimates it (it then learns which videos you open,
 nothing else).
+
+With `sponsorblock = yes`, the parts of a video that people marked on
+SponsorBlock are skipped while it plays ("Skipped the sponsor (30 s)"
+at the bottom and in mpv's window), and cut out of what you download.
+`sponsorblock_categories` says which parts: sponsors, self-promotion and
+reminders to subscribe by default; intros, end cards, previews, the
+talk in music videos and filler too, if you want. SponsorBlock only
+learns the first four characters of a hash of each video played, never
+which one.
 
 A **channel** has its tabs (Videos, Shorts, Live, Playlists, Podcasts,
 Posts: Tab or `[`/`]` to switch) and `/` searches inside it. Posts are
@@ -316,7 +332,10 @@ stops it; Settings (`4`) turns it on and off too.
 Your favourite SoundCloud and YouTube Music artists are checked the same
 way: each new track (on YouTube Music, a song of one of the artist's two
 newest releases) is printed and notified like a new video (a track not
-seen before; the first check notes what is there).
+seen before; the first check notes what is there). So are the new past
+broadcasts of your SOOP favourites (`new_replays = soop`, the default;
+`twitch,soop` for Twitch's too, nothing for none), one question to SOOP
+for each favourite.
 
 Run by hand, `vts check` then says which of your favourites are live
 now, on YouTube, Twitch and SOOP (a YouTube channel live on many streams
@@ -403,12 +422,15 @@ updates = yes
 | `thumbnails` | auto, blocks, sixel, kitty, iterm2, no | auto |
 | `comments` | top, newest: the order comments come in | top |
 | `dislikes` | yes, no: dislikes on the video page (Return YouTube Dislike) | no |
+| `sponsorblock` | yes, no: skip what SponsorBlock marked, cut it out of downloads | no |
+| `sponsorblock_categories` | some of sponsor, selfpromo, interaction, intro, outro, preview, music_offtopic, filler | sponsor,selfpromo,interaction |
 | `channel_tabs` | a channel's tabs to show, with commas | videos,shorts,live,playlists,podcasts,posts |
 | `downloads_folders` | yes, no: `D` puts a playlist in a folder of its own | yes |
 | `downloads_skip` | yes, no: `D` skips what it downloaded before | yes |
 | `updates` | yes, no | yes |
 | `live_sites` | some of youtube, twitch, soop: the sites `L` and `vts check` ask who is live | youtube,twitch,soop |
 | `live_notify` | some of youtube, twitch, soop, or nothing: a notification when a favourite goes live | nothing |
+| `new_replays` | some of twitch, soop, or nothing: `vts check` looks for the favourites' new past broadcasts | soop |
 | `sites` | the sites in the top bar, that `b` goes through | youtube,twitch,soop,soundcloud,ytmusic |
 | `start_site` | youtube, twitch, soop, soundcloud, ytmusic, last (the one you quit on) | youtube |
 | `twitch.quality` | best, 1080, 720, 480, 360, 160, audio | best |

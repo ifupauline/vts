@@ -558,6 +558,30 @@ class YTMusic(Site):
         p.continuation = continuation_in(a.get("contents"))
         return info, p
 
+    def lyrics(self, ident):
+        """(the lyrics of the song @ident, where they come from) or None
+        when YouTube Music has none"""
+        site, what, video = split(ident)
+        if site != "ytmusic" or what != "track" or not yt_video(video):
+            raise SiteError(f"not a YouTube Music song: {ident}")
+        a = self._post("next", {"videoId": video})
+        page = None
+        for b in _find_key(a.get("contents"), "browseEndpoint", 20):
+            if isinstance(b, dict) and str(b.get("browseId", "")).startswith(
+                    "MPLY") and id_chars(b["browseId"]):
+                page = b["browseId"]
+                break
+        if not page:
+            return None
+        a = self._post("browse", {"browseId": page})
+        for s in _find_key(a.get("contents"), "musicDescriptionShelfRenderer",
+                           8):
+            text = _text((s or {}).get("description"))
+            if text.strip():
+                text = clean(text.replace("\r\n", "\n"), True)
+                return text, clean(_text(s.get("footer"))) or None
+        return None
+
     def more_tracks(self, token):
         """the next songs of a long playlist"""
         return self._list("browse", {}, token)

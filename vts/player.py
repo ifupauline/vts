@@ -118,6 +118,9 @@ class PlayOptions:
         self.low_latency = bool(cfg.twitch_low_latency) if cfg else False
         # mpv's window for the sound only too, to pause, seek, close it
         self.sound_window = bool(cfg.sound_window) if cfg else True
+        # SponsorBlock: the kinds of parts to skip, () for none
+        from vts import sponsorblock
+        self.sponsor = sponsorblock.categories(cfg) if cfg else ()
 
     def copy(self):
         o = PlayOptions()
@@ -176,6 +179,12 @@ class Player:
         self.paused = False
         self.volume = None
         self.status = None
+        # SponsorBlock's parts of each video, asked while it starts
+        self.segments = {}
+        self.skipped = set()
+        self.notice = None  # what happened, for vts to say once
+        if o.sponsor:
+            self._ask_segments(o.sponsor)
         self.conn = None
         self.addr = platform.ipc_address(f"mpv-{next(_count)}")
         if not self.addr:
@@ -201,6 +210,12 @@ class Player:
             except OSError:
                 pass
         live = sites.is_live(self.tracks[0].item["id"])
+        # songs: their picture in mpv's window
+        self.covers = {}
+        if not live and not o.terminal and (
+                o.sound_window or o.quality != QUALITY_AUDIO):
+            from vts import thumbs
+            self.covers = thumbs.covers([t.item for t in self.tracks])
         args = self._live_args(o) if live else self._args(o, ytdl)
         if not platform.WINDOWS:
             try:
@@ -302,7 +317,9 @@ class Player:
         sort = ytdl_sort(o.quality, o.sound)
         if sort:
             a.append(f"--ytdl-raw-options-append=format-sort={sort}")
-        if o.quality == QUALITY_AUDIO:
+        if o.quality == QUALITY_AUDIO and not self.covers:
+            # (songs with their picture: the sound only all the same, mpv
+            # shows the picture as their video)
             a.append("--no-video")
         if o.speed > 0 and (o.speed < 0.999 or o.speed > 1.001):
             a.append(f"--speed={o.speed:.2f}")
@@ -318,15 +335,20 @@ class Player:
         elif o.quality != QUALITY_AUDIO or o.sound_window:
             a.append("--force-window=immediate")
         # each video with its own start; links built here, never options
-        for t in self.tracks:
+        for i, t in enumerate(self.tracks):
+            own = []
             if t.start > 0:
-                a += ["--{", f"--start={int(t.start)}"]
+                own.append(f"--start={int(t.start)}")
+            if i in self.covers:
+                own.append(f"--cover-art-files-append={self.covers[i]}")
+            if own:
+                a += ["--{", *own]
             if "file" in t.item.f:
                 # a downloaded file: its whole path, never an option
                 a.append(os.path.abspath(t.item.f["file"]))
             else:
                 a.append(video_url(t.item))
-            if t.start > 0:
+            if own:
                 a.append("--}")
         return a
 
@@ -400,11 +422,37 @@ class Player:
         if name == "time-pos" and number:
             t.pos = float(data)
             t.played = True
+            self._skip(t)
         elif name == "duration" and number:
             t.len = float(data)
         elif (name == "media-title" and isinstance(data, str) and
               "title" not in t.item.f and not data.startswith("https://")):
             t.item.f["title"] = clean(data)
+
+    def _ask_segments(self, cats):
+        """SponsorBlock's parts of the YouTube videos, in the background"""
+        from vts import sponsorblock
+        videos = [t.item["id"] for t in self.tracks
+                  if valid_video_id(t.item["id"])]
+
+        def ask():
+            for v in videos:
+                self.segments[v] = sponsorblock.segments(v, cats)
+        if videos:
+            threading.Thread(target=ask, daemon=True).start()
+
+    def _skip(self, t):
+        """past a part SponsorBlock marked, once each"""
+        from vts import sponsorblock
+        for start, end, cat in self.segments.get(t.item["id"]) or ():
+            key = (t.item["id"], start)
+            if start <= t.pos < end - 1 and key not in self.skipped:
+                self.skipped.add(key)
+                self.command("seek", f"{end:.2f}", "absolute")
+                what = sponsorblock.CATEGORIES.get(cat, cat)
+                self.notice = f"Skipped the {what} ({int(end - start)} s)"
+                self.command("show-text", self.notice)
+                break
 
     def _read(self, timeout):
         try:
@@ -685,7 +733,7 @@ def whole_url(it, tab=None):
 
 
 def download_args(ytdlp, folder, items, quality, audio_format=None,
-                  quiet=False, sound="high", whole=None):
+                  quiet=False, sound="high", whole=None, sponsor=()):
     if quality == QUALITY_AUDIO and audio_format and \
             audio_format not in AUDIO_FORMATS:
         raise ValueError(audio_format)
@@ -715,20 +763,25 @@ def download_args(ytdlp, folder, items, quality, audio_format=None,
             # the bitrate of the sound quality (lossless: the best)
             rate = "0" if audio_format in LOSSLESS else _SOUND[sound][1]
             a += ["--audio-format", audio_format, "--audio-quality", rate]
+    urls = [whole.url] if whole else [video_url(it) for it in items]
+    if sponsor and all(u.startswith("https://www.youtube.com/")
+                       for u in urls):
+        # SponsorBlock's parts cut out (with ffmpeg)
+        a += ["--sponsorblock-remove", ",".join(sponsor)]
     # nothing after this is an option, whatever it looks like
     a.append("--")
-    a += [whole.url] if whole else [video_url(it) for it in items]
-    return a
+    return a + urls
 
 
 def download(ytdlp, folder, items, quality, audio_format=None,
-             sound="high"):
+             sound="high", sponsor=()):
     """download @items into @folder, yt-dlp showing it; its exit status"""
     path = platform.find_program(ytdlp)
     if not path:
         raise FileNotFoundError(ytdlp)
     p = subprocess.Popen(download_args(path, folder, items, quality,
-                                       audio_format, sound=sound))
+                                       audio_format, sound=sound,
+                                       sponsor=sponsor))
     try:
         return p.wait()
     except KeyboardInterrupt:
@@ -741,7 +794,7 @@ class Download:
     """a download in the background, its progress read from yt-dlp"""
 
     def __init__(self, ytdlp, folder, item, quality, audio_format=None,
-                 sound="high", whole=None):
+                 sound="high", whole=None, sponsor=()):
         path = platform.find_program(ytdlp)
         if not path:
             raise FileNotFoundError(ytdlp)
@@ -757,7 +810,7 @@ class Download:
         self._lines = queue.Queue()
         self.proc = subprocess.Popen(
             download_args(path, folder, [item], quality, audio_format, True,
-                          sound, whole),
+                          sound, whole, sponsor),
             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT, **platform._popen_flags(True))
         self._reader = threading.Thread(target=self._read, daemon=True)

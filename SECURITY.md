@@ -31,12 +31,16 @@ assumes everything coming from the network is hostile:
 - **Network.** HTTPS only to YouTube, i.ytimg.com, GitHub, Twitch's,
   SOOP's and SoundCloud's public APIs and pictures (SoundCloud's key is
   read from its mobile page and kept in the cache), YouTube Music's
-  (music.youtube.com, as its website asks it) and, only with
+  (music.youtube.com, as its website asks it), only with
+  `sponsorblock = yes` sponsor.ajay.app (the first 4 characters of the
+  SHA-256 of each video played, never the id itself) and, only with
   `dislikes = yes`,
   returnyoutubedislikeapi.com (the id of each video opened) (an `https`
   request is never redirected to `http`); answers are size-limited, and
-  timeouts and retries are bounded. Thumbnail addresses are made from
-  video identifiers, not taken from answers.
+  timeouts and retries are bounded. YouTube's thumbnail addresses are
+  made from video identifiers; the other sites' pictures (and the covers
+  mpv shows for songs, kept in the cache) are taken from their answers
+  only when they are https addresses on those sites' own picture hosts.
 - **Parsing.** JSON and XML (expat, with document types refused, so no
   entity expansion) are read with size limits, and results are not
   looked for deeper than a limit; identifiers and links in them are

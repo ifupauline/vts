@@ -173,6 +173,27 @@ def check_sites(v):
     return ",".join(t for t in ALL_SITES if t in want)
 
 
+def check_replay_sites(v):
+    """ "soop": some of the sites with past broadcasts, or none"""
+    want = [t.strip().lower() for t in v.split(",") if t.strip()]
+    if any(t not in ("twitch", "soop") for t in want):
+        raise BadValue("expected some of twitch, soop, with commas, or "
+                       "nothing")
+    return ",".join(t for t in ("twitch", "soop") if t in want)
+
+
+SPONSOR_CATEGORIES = ("sponsor", "selfpromo", "interaction", "intro",
+                      "outro", "preview", "music_offtopic", "filler")
+
+
+def check_sponsor_categories(v):
+    want = [t.strip().lower() for t in v.split(",") if t.strip()]
+    if not want or any(t not in SPONSOR_CATEGORIES for t in want):
+        raise BadValue("expected some of " + ", ".join(SPONSOR_CATEGORIES)
+                       + ", with commas")
+    return ",".join(t for t in SPONSOR_CATEGORIES if t in want)
+
+
 def check_live_sites(v):
     """ "twitch,soop": some of the sites with live streams, or none"""
     want = [t.strip().lower() for t in v.split(",") if t.strip()]
@@ -287,6 +308,20 @@ SETTINGS = (
             "top", "The order comments come in: YouTube's top ones first, or "
             "the newest first (o switches on the comments; vts comments "
             "--top or --newest).", ["top", "newest"]),
+    Setting("sponsorblock", check_bool, "yes or no", "no",
+            "Skip the parts of YouTube videos that people marked on "
+            "SponsorBlock (sponsor.ajay.app) while they play, and leave "
+            "them out of downloads (sponsorblock_categories says which). "
+            "yes sends SponsorBlock the first 4 characters of a hash of "
+            "each video played (nothing else).", ["yes", "no"]),
+    Setting("sponsorblock_categories", check_sponsor_categories,
+            "some of " + ", ".join(SPONSOR_CATEGORIES) + ", with commas",
+            "sponsor,selfpromo,interaction",
+            "The parts SponsorBlock skips: sponsor (paid ads), selfpromo "
+            "(the channel's own merchandise...), interaction (reminders to "
+            "like and subscribe), intro, outro (end cards), preview "
+            "(recaps), music_offtopic (talk in music videos), filler "
+            "(tangents).", None),
     Setting("dislikes", check_bool, "yes or no", "no",
             "Show how many dislike a video (an estimate of Return YouTube "
             "Dislike, a public service: YouTube hides them). yes sends the "
@@ -350,6 +385,13 @@ SETTINGS = (
             "for these sites, with the timer of vts check (its minutes), "
             "once a stream: each check then asks who is live. n on "
             "Favourites leaves a channel out, as for its new videos.",
+            None, "General"),
+    Setting("new_replays", check_replay_sites,
+            "some of twitch, soop, with commas, or nothing", "soop",
+            "vts check (and r on the site's Home) looks for the new past "
+            "broadcasts of your favourites of these sites: printed, "
+            "notified like new videos (n on Favourites leaves a channel "
+            "out), listed on the site's Home. One question a favourite.",
             None, "General"),
     Setting("sites", check_sites,
             "some of " + ", ".join(ALL_SITES) + ", with commas",
@@ -450,6 +492,8 @@ class Config:
         self.thumbnails = "auto"
         self.comments = "top"
         self.dislikes = False
+        self.sponsorblock = False
+        self.sponsorblock_categories = "sponsor,selfpromo,interaction"
         self.channel_tabs = ",".join(CHANNEL_TABS)
         self.notifications = True
         self.notifier = "notify-send"
@@ -461,6 +505,7 @@ class Config:
         self.start_site = "youtube"
         self.live_sites = "youtube,twitch,soop"
         self.live_notify = ""
+        self.new_replays = "soop"
         self.twitch_quality = "best"
         self.twitch_low_latency = False
         self.twitch_categories = ""

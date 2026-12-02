@@ -92,12 +92,46 @@ def run_music(lib, c=None, key="soundcloud"):
     return c
 
 
-def run(yt, lib):
+REPLAYS_KEPT = 10  # the newest past broadcasts of a channel, each check
+
+
+def run_replays(lib, c=None, key="soop"):
+    """the newest past broadcasts of the favourites of Twitch or SOOP
+    (@key), those not seen before new; LibError"""
+    c = c or Check()
+    favs = lib.favs(key)
+    if not favs:
+        return c
+    c.channels += len(favs)
+    site = sites.get(key)
+
+    def past(f):
+        try:
+            got = site.videos(f.id, "past").items
+        except sites.SiteError as e:
+            return e
+        # a broadcast still going on is a live stream, not a replay yet
+        return [it for it in got if it.kind == "video" and
+                not it["recording"]][:REPLAYS_KEPT]
+    with ThreadPoolExecutor(PARALLEL) as pool:
+        got = list(pool.map(past, favs))
+    for f, r in zip(favs, got):
+        if isinstance(r, sites.SiteError):
+            log.warn(f"{f.name}: its past broadcasts can't be read ({r})")
+            c.failed += 1
+            continue
+        _take_items(lib, f, r, c)
+    return c
+
+
+def run(yt, lib, replays=()):
     """check every favourite, of YouTube, SoundCloud and YouTube Music;
     LibError"""
     c = Check()
     for key in sites.MUSIC_SITES:
         run_music(lib, c, key)
+    for key in replays:
+        run_replays(lib, c, key)
     favs = lib.favs()
     c.channels += len(favs)
     if not favs:

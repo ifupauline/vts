@@ -241,7 +241,8 @@ def cmd_check(cfg, argv):
         yt = Client(cfg)
         maintain(cfg, yt)
         try:
-            c = check.run(yt, lib)
+            c = check.run(yt, lib, [s for s in cfg.new_replays.split(",")
+                                    if s])
         except LibError as e:
             log.err(str(e))
             return EXIT_FAIL

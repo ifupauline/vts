@@ -66,6 +66,82 @@ def site_picture(url):
     return url if host.endswith(_SITE_HOSTS) else None
 
 
+# --- covers: the picture mpv shows while a song plays ----------------------
+
+COVER_MAX = 4 * 1024 * 1024
+COVERS_AT_ONCE = 4
+COVER_WAIT = 6.0  # seconds, at most, before mpv starts without them
+
+
+def cover_url(it):
+    """the picture of a song of SoundCloud or YouTube Music, as big as the
+    site gives it, or None"""
+    site, what, name = sites.split(it["id"])
+    # only from the sites' own picture hosts
+    url = site_picture(it["thumbnail"])
+    if site == "soundcloud" and url:
+        return url.replace("-t300x300.", "-t500x500.").replace(
+            "-large.", "-t500x500.")
+    if site == "ytmusic" and what == "track":
+        if url and ".googleusercontent.com/" in url:
+            # an album's square picture, in a bigger size
+            import re
+            return re.sub(r"=w\d+-h\d+", "=w544-h544", url)
+        # the video's own (a song's: its album's)
+        return f"{DEFAULT_IMAGE_BASE}/vi/{name}/hqdefault.jpg"
+    return None
+
+
+def _picture_kind(data):
+    return data[:3] == b"\xff\xd8\xff" or data[:8] == b"\x89PNG\r\n\x1a\n" \
+        or (data[:4] == b"RIFF" and data[8:12] == b"WEBP")
+
+
+def covers(items):
+    """
+    {index in @items: a file of its picture} for the songs of SoundCloud
+    and YouTube Music, downloaded into the cache (once for an album's
+    songs, which share it), a few seconds at most; those that couldn't be
+    had are left out
+    """
+    import hashlib
+    d = platform.cache_dir()
+    if not d:
+        return {}
+    folder = os.path.join(d, "covers")
+    test = os.environ.get("VTS_IMAGE_URL", "")
+    want = {}  # url: file
+    which = {}
+    for i, it in enumerate(items):
+        url = cover_url(it)
+        if not url:
+            continue
+        if test.startswith(("http://", "https://")) and \
+                not url.startswith(test):
+            # the tests' pictures, never the real sites'
+            url = f"{test}/vi/sitepicture/mqdefault.jpg"
+        name = hashlib.sha1(url.encode()).hexdigest()[:20] + ".jpg"
+        want[url] = os.path.join(folder, name)
+        which[i] = want[url]
+    todo = [u for u, f in want.items() if not os.path.exists(f)]
+    if todo:
+        try:
+            platform.mkdirs(folder)
+        except OSError:
+            return {}
+        platform.prune_dir(folder, KEEP_DAYS * 86400)
+        got = http.fetch_all([http.Request(u, max_size=COVER_MAX,
+                                           timeout=COVER_WAIT)
+                              for u in todo], COVERS_AT_ONCE)
+        for u, r in zip(todo, got):
+            if r.status == 200 and _picture_kind(r.body):
+                try:
+                    platform.write_atomic(want[u], r.body)
+                except OSError:
+                    pass
+    return {i: f for i, f in which.items() if os.path.exists(f)}
+
+
 def thumb_id(it):
     """the video whose thumbnail stands for @it (a video, Short, playlist)"""
     if sites.site_of(it["id"]) != "youtube":

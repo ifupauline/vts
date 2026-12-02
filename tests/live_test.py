@@ -443,6 +443,9 @@ def check_ytmusic(vts, env):
     has(p.items[0], "id", "title", "duration")
     at_least(ym.search_videos("daft punk get lucky").items, 10,
              "songs (or videos) found")
+    got = ym.lyrics("ytmusic:track:FGBhQbmPwH8")  # One More Time
+    if not got or len(got[0].splitlines()) < 10:
+        raise AssertionError("no lyrics for One More Time")
 
 
 CHECKS = [check_search, check_filters, check_video, check_chapters,

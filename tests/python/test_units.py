@@ -575,3 +575,21 @@ def test_rules_kinds_to_come():
     p = r.page({"a": [{"songRenderer": {"songId": "abc"}},
                       {"videoRenderer": {"videoId": "dQw4w9WgXcQ"}}]}, Page())
     assert [it.kind for it in p.items] == ["video"]
+
+
+def test_cover_urls():
+    from vts import thumbs
+    from vts.rules import Item
+    sc = Item("video", id="soundcloud:track:5", thumbnail="https://i1."
+              "sndcdn.com/artworks-x-t300x300.jpg")
+    assert thumbs.cover_url(sc).endswith("-t500x500.jpg")
+    ym = Item("video", id="ytmusic:track:5NV6Rdv1a3I",
+              thumbnail="https://lh3.googleusercontent.com/x=w120-h120-l90")
+    assert thumbs.cover_url(ym) == \
+        "https://lh3.googleusercontent.com/x=w544-h544-l90"
+    bare = Item("video", id="ytmusic:track:5NV6Rdv1a3I")
+    assert thumbs.cover_url(bare) == \
+        "https://i.ytimg.com/vi/5NV6Rdv1a3I/hqdefault.jpg"
+    # not songs: none
+    assert thumbs.cover_url(Item("video", id="dQw4w9WgXcQ")) is None
+    assert thumbs.cover_url(Item("video", id="soundcloud:track:5")) is None

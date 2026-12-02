@@ -170,7 +170,10 @@ def cmd_play(cfg, argv):
     # Ctrl-C closes mpv, and the position is kept
     try:
         while p.poll(0.5):
-            pass
+            if p.notice:
+                # SponsorBlock skipped a part
+                print(f"vts: {p.notice}", file=sys.stderr)
+                p.notice = None
     except KeyboardInterrupt:
         pass
     status, problem = p.finish()
@@ -257,8 +260,10 @@ def cmd_download(cfg, argv):
     if items is None:
         return EXIT_FAIL
     try:
+        from vts import sponsorblock
         status = player.download(cfg.downloader, folder, items, quality,
-                                 audio_format, sound)
+                                 audio_format, sound,
+                                 sponsorblock.categories(cfg))
     except FileNotFoundError:
         log.err(f"{cfg.downloader} is not installed")
         return EXIT_FAIL

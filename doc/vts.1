@@ -230,7 +230,10 @@ nothing printed with
 .BR \-q ).
 A channel's first check only notes what is there.
 Favourite SoundCloud and YouTube Music artists are checked too: their
-new tracks (YouTube Music: the songs of their newest releases).
+new tracks (YouTube Music: the songs of their newest releases), and the
+favourites of the sites of
+.B new_replays
+(SOOP by default): their new past broadcasts.
 Then say which favourites are live now, on the sites of the
 .B live_sites
 setting (not with
@@ -312,6 +315,9 @@ downloads a whole album.
 .TP
 .B R
 A Twitch live stream from its start (the broadcast it records).
+.TP
+.B Y
+The lyrics of a YouTube Music song (or of the one playing).
 .TP
 .B L
 Live now: who of your favourites is live, on YouTube, Twitch and SOOP
@@ -436,7 +442,8 @@ YouTube has), medium (about 128 kbit/s) or low (about 64 kbit/s).
 .TP
 .BR sound_window " = " yes | no
 mpv's window shows when only the sound plays (yes, the default), to
-pause, seek or close it there.
+pause, seek or close it there; songs and tracks show their picture in
+it.
 .TP
 .BI subtitles " = langs"
 Subtitle languages for mpv (fr,en); empty for none.
@@ -470,6 +477,15 @@ The order comments come in (\fBo\fR switches on them).
 Show the dislikes of a video, an estimate of Return YouTube Dislike
 (which then learns the id of each video opened).
 .TP
+.BR sponsorblock " = " yes | no
+Skip the parts of YouTube videos marked on SponsorBlock while they play,
+and cut them out of downloads (SponsorBlock then learns the first 4
+characters of a hash of each video played).
+.TP
+.BI sponsorblock_categories " = kinds"
+Which parts, with commas: sponsor, selfpromo, interaction (the default),
+intro, outro, preview, music_offtopic, filler.
+.TP
 .BI channel_tabs " = tabs"
 A channel's tabs Tab goes through, with commas: videos, shorts, live,
 playlists, podcasts, posts.
@@ -498,6 +514,12 @@ ask who of your favourites is live (some of youtube, twitch, soop).
 A notification when a favourite goes live on these sites (some of
 youtube, twitch, soop; nothing by default), with the timer of
 .BR "vts check" .
+.TP
+.BR new_replays " = " soop
+The sites whose favourites'
+new past broadcasts
+.B "vts check"
+looks for (some of twitch, soop, or nothing).
 .TP
 .BR sites " = " youtube,twitch,soop,soundcloud,ytmusic
 The sites of the top bar, that

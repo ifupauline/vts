@@ -24,6 +24,8 @@ With FIXTURES (tests/fixtures/youtube), it also plays YouTube:
                               for this request, or a 404 error
   POST /ytmusic/ENDPOINT      YouTube Music's answer index.json gives
                               ("ytmusic/ENDPOINT"), or one with nothing
+  GET /api/skipSegments/HASH  SponsorBlock's parts (dQw4w9WgXcQ's)
+  GET /sponsor-asked          what was asked of SponsorBlock so far
   GET /complete/search        FIXTURES/suggest.json
   GET /feeds/videos.xml?channel_id=ID (or playlist_id=ID)
                               FIXTURES/feed-ID.xml, or a 404
@@ -61,6 +63,7 @@ latest = [None]
 SOUNDCLOUD_KEY = "TestKeyTestKeyTestKeyTestKey0123"
 sc_keys = []
 site_files = {}
+sponsor_asked = []
 
 
 def fixture_for(endpoint, body):
@@ -236,6 +239,28 @@ class Handler(BaseHTTPRequestHandler):
             with lock:
                 rules[0] = body if body else None
             self.send(200, "ok")
+        elif url.path.startswith("/api/skipSegments/"):
+            # SponsorBlock: by the hash's prefix, two videos of it (one
+            # vts asked for), a sponsor from 20 s to 50 s
+            with lock:
+                sponsor_asked.append(self.path)
+            prefix = url.path.rsplit("/", 1)[1]
+            if prefix == "5f6b":
+                self.send(200, json.dumps([
+                    {"videoID": "dQw4w9WgXcQ", "segments": [
+                        {"category": "sponsor", "actionType": "skip",
+                         "segment": [20.0, 50.0], "UUID": "a"},
+                        {"category": "intro", "actionType": "skip",
+                         "segment": [0.0, 5.0], "UUID": "b"}]},
+                    {"videoID": "otherVideo1", "segments": [
+                        {"category": "sponsor", "actionType": "skip",
+                         "segment": [1.0, 2.0], "UUID": "c"}]}]),
+                    [("Content-Type", "application/json")])
+            else:
+                self.send(404, "Not Found")
+        elif url.path == "/sponsor-asked":
+            with lock:
+                self.send(200, json.dumps(sponsor_asked))
         elif url.path == "/votes":
             # Return YouTube Dislike: one video it knows
             vid = urllib.parse.parse_qs(url.query).get("videoId", [""])[0]

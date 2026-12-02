@@ -381,6 +381,22 @@ def test_live_now(app, env, monkeypatch):
     assert "Lofi Girl" not in t.text() and "effort" not in t.text()
 
 
+def test_soop_new_replays(app, env, monkeypatch):
+    # SOOP's Home: the new past broadcasts of the favourites, with their
+    # length (new_replays), under who is live
+    for k, v in env.items():
+        monkeypatch.setenv(k, v)
+    from vts.library import Library
+    with Library() as lib:
+        lib.fav_add("soop:momo130", "effort김정우", "momo130")
+    t = app()
+    t.keys("\x1b3", None, 0.3)
+    assert t.wait(lambda: "New past broadcasts" in t.text() and
+                  "7:26:55 · effort김정우" in t.text(), 10), t.text()
+    text = t.text()
+    assert text.index("Live now") < text.index("New past broadcasts")
+
+
 def test_soop(app):
     t = app()
     t.keys("bb", "No SOOP favourites yet.")
@@ -548,7 +564,17 @@ def test_ytmusic(app):
     assert any("--no-video" in a or "bestaudio" in a for a in run), run
     # with mpv's window all the same (sound_window)
     assert "--force-window=immediate" in run, run
+    # and the song's picture in it, kept in the cache
+    covers = [x for x in run if x.startswith("--cover-art-files-append=")]
+    assert len(covers) == 1 and os.path.getsize(covers[0].split("=", 1)[1])
     t.keys("x", "Stopped")
+    # Y: its lyrics, a line an entry, where they come from
+    t.keys("Y", None, 0.3)
+    assert t.wait(lambda: "Second line, a little longer" in t.text() and
+                  "Source: LyricFind" in t.text()), t.text()
+    t.keys("q", None, 0.3)
+    t.keys("jY", "has no lyrics for Instant Crush")
+    t.keys("k", None, 0.2)
     # Albums: Enter opens one, all its songs
     t.keys("\t", None, 0.5)
     assert t.wait(lambda: "Random Access Memories" in t.text() and

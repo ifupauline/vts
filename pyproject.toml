@@ -5,13 +5,14 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "vts"
 dynamic = ["version"]
-description = "Video Terminal Shell: YouTube in a terminal, without a Google account"
+description = "Video Terminal Shell: YouTube, Twitch, SOOP, SoundCloud and YouTube Music in a terminal, without an account"
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.10"
 authors = [{ name = "ifupauline" }]
-keywords = ["youtube", "terminal", "tui", "mpv", "yt-dlp"]
+keywords = ["youtube", "twitch", "soop", "soundcloud", "youtube-music",
+            "terminal", "tui", "mpv", "yt-dlp", "streamlink"]
 classifiers = [
     "Environment :: Console :: Curses",
     "Operating System :: POSIX :: Linux",

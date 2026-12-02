@@ -516,3 +516,16 @@ def test_ytmusic_description(tmp_path):
         path.write_text(json.dumps(bad))
         with pytest.raises(ValueError):
             ym.load_description(str(path))
+
+
+def test_ytmusic_lyrics(ytmusic):
+    text, source = ytmusic.lyrics("ytmusic:track:5NV6Rdv1a3I")
+    assert text.split("\n") == ["First line of the test song",
+                                "Second line, a little longer", "",
+                                "A last line after a blank one"]
+    assert source == "Source: LyricFind"
+    # none for this one, nor for a song YouTube Music doesn't know
+    assert ytmusic.lyrics("ytmusic:track:IluRBvnYMoY") is None
+    assert ytmusic.lyrics("ytmusic:track:LL-gyhZVvx0") is None
+    with pytest.raises(sites.SiteError):
+        ytmusic.lyrics("soundcloud:track:5")

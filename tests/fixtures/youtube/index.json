@@ -628,6 +628,34 @@
         "browseId": "MPREb_SiNgLeTeStAb"
       },
       "file": "ytmusic-album-single.json"
+    },
+    {
+      "endpoint": "ytmusic/next",
+      "match": {
+        "videoId": "5NV6Rdv1a3I"
+      },
+      "file": "ytmusic-next-getlucky.json"
+    },
+    {
+      "endpoint": "ytmusic/browse",
+      "match": {
+        "browseId": "MPLYt_TestLyrics01"
+      },
+      "file": "ytmusic-lyrics-getlucky.json"
+    },
+    {
+      "endpoint": "ytmusic/next",
+      "match": {
+        "videoId": "IluRBvnYMoY"
+      },
+      "file": "ytmusic-next-instant.json"
+    },
+    {
+      "endpoint": "ytmusic/browse",
+      "match": {
+        "browseId": "MPLYt_TestNoLyrics"
+      },
+      "file": "ytmusic-lyrics-none.json"
     }
   ]
 }

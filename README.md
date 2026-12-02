@@ -34,9 +34,13 @@ keep browsing.
 - **Keep what you watch.** Download videos, sound, whole playlists and
   channels, past broadcasts, clips, albums; record a live stream to a
   file while it runs.
-- **Told, not hooked.** A desktop notification for each new video or
-  track of your favourites, and (if you want) when one goes live, even
-  with vts closed. Nothing else.
+- **Told, not hooked.** A desktop notification for each new video,
+  track or past broadcast of your favourites, and (if you want) when one
+  goes live, even with vts closed. Nothing else.
+- **No sponsor reads, if you like.** With the `sponsorblock` setting,
+  the parts of YouTube videos that people marked on SponsorBlock
+  (sponsors, "like and subscribe"...) are skipped, and left out of
+  downloads.
 - **Light and fast.** A terminal and mpv: it runs fine on an old laptop,
   everything is a key away, and the mouse works too.
 - **Keeps itself up to date.** When a site changes its pages, vts picks
@@ -50,11 +54,11 @@ keep browsing.
 | | YouTube | Twitch | SOOP | SoundCloud | YouTube Music |
 | --- | --- | --- | --- | --- | --- |
 | Search | videos, Shorts, channels, playlists, live; the website's filters; suggestions | channels, categories | channels, categories, past broadcasts by title | artists, tracks, playlists, albums | songs, albums, singles, artists, playlists |
-| Your Home | new videos of your favourites | who is live, the rest greyed | who is live, past broadcasts to finish | new tracks of your artists | new releases of your artists |
-| Watch or listen | any quality to 4K, subtitles, speed, chapters, sound only | live without ads, low latency, from its start; past broadcasts, highlights, clips | live, past broadcasts (다시보기), highlights, Catch | the sound | songs as sound, music videos |
+| Your Home | new videos of your favourites | who is live, the rest greyed | who is live, new past broadcasts, those to finish | new tracks of your artists, with their length | new releases of your artists |
+| Watch or listen | any quality to 4K, subtitles, speed, chapters, sound only, SponsorBlock | live without ads, low latency, from its start; past broadcasts, highlights, clips | live, past broadcasts (다시보기), highlights, Catch | the sound, with the track's picture | songs with their cover, music videos, lyrics |
 | A channel's page | Videos, Shorts, Live, Playlists, Podcasts, Posts; search in it | past broadcasts, highlights, uploads, clips | past broadcasts, highlights, Catch, all videos, posts and notices | tracks, popular, albums, playlists, reposts, likes | songs, albums, singles & EPs, videos, playlists |
 | Download | videos, sound, whole playlists and channels | past broadcasts, clips; record live | past broadcasts; record live | tracks, whole albums and artists | songs, whole albums and playlists |
-| Notifications | new videos; going live | going live | going live | new tracks | new releases |
+| Notifications | new videos; going live | going live | going live; new past broadcasts | new tracks | new releases |
 | Also | comments (top or newest), dislikes (Return YouTube Dislike), Google Takeout import | categories by language | categories | | |
 
 Resumed where you stopped, everywhere. Every site's favourites export and
@@ -67,8 +71,8 @@ import (OPML or CSV).
   Terminal), in coloured blocks elsewhere.
 - **mpv does the playing:** a queue that plays on, the video inside the
   terminal if you want, seek, volume, chapters and quality from vts' keys
-  while it plays. Its window shows for the sound only too (or not: the
-  `sound_window` setting).
+  while it plays. Its window shows for the sound only too, with the
+  song's picture (or not: the `sound_window` setting).
 - **Settings explained, changed in the app.** Every setting says what it
   does and which values it takes, and changes on the Settings screen
   (`4`), with "Check now" and "Update now" there too: no file to edit by
@@ -106,6 +110,7 @@ In the app, `?` shows the keys. The main ones:
 | `u`                 | choose the subtitles (also while it plays)        |
 | `d`                 | download the video in a quality, or the sound (high, medium or low quality); on a Twitch or SOOP live stream, record it until you stop it |
 | `R`                 | a Twitch live stream from its start |
+| `Y`                 | the lyrics of a YouTube Music song (or of the one playing) |
 | `w` `+` `A`         | Watch later, add to a playlist, add to what plays |
 | `c` `f` `y`         | the channel, favourite it, copy the link          |
 | `C` `t` `D`         | on a video: comments, chapters, whole description |
@@ -215,6 +220,16 @@ the thumbnails as pictures (in a window started otherwise, as coloured
 blocks, or as pictures with `thumbnails` set to `sixel` in the app's
 Settings).
 
+Or with [Scoop](https://scoop.sh), which brings mpv, yt-dlp, deno,
+ffmpeg and Python too:
+
+```powershell
+scoop bucket add extras
+scoop install https://raw.githubusercontent.com/ifupauline/vts/main/packaging/scoop/vts.json
+```
+
+Installed so, `scoop update vts` updates it (vts doesn't update itself).
+
 ### Linux
 
 vts is a Python program (3.10 or later), installed with
@@ -236,6 +251,16 @@ pipx install git+https://github.com/ifupauline/vts
 Then type `vts`. vts then updates itself (see
 [Keeping up to date](#keeping-up-to-date)); `pipx reinstall vts` installs
 it again if something went wrong.
+
+On Arch Linux, `packaging/aur/PKGBUILD` builds a package of the latest
+vts, with everything it needs from Arch's own packages:
+
+```sh
+git clone https://github.com/ifupauline/vts
+cd vts/packaging/aur && makepkg -si
+```
+
+Run `makepkg -si` there again (after a `git pull`) to update it.
 
 ### Then
 
@@ -323,11 +348,14 @@ py -m pip uninstall pipx
 (ffmpeg is `Gyan.FFmpeg` if the install put that one; Python goes from
 Settings, Apps, if you want.)
 
+Installed with Scoop: `vts check --uninstall`, then `scoop uninstall
+vts`.
+
 ### Linux
 
 ```sh
 vts check --uninstall
-pipx uninstall vts
+pipx uninstall vts          # or, on Arch: sudo pacman -R vts-git
 rm -r ~/.config/vts ~/.local/share/vts ~/.cache/vts   # your data, if you want
 ```
 

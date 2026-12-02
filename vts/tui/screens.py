@@ -21,6 +21,7 @@ from vts.youtube import YouTubeError
 
 HOME_RECENT = 200
 HOME_CONTINUE = 5
+HOME_REPLAYS = 20
 DESCRIPTION_LINES = 6
 COMMENT_LINES = 6
 
@@ -146,6 +147,7 @@ class SiteHome(Screen):
         super().__init__("Home")
         self.site = site
         self.failed = False
+        self.looked = False  # for new past broadcasts, once
 
     def load(self, app):
         self.items = []
@@ -193,6 +195,11 @@ class SiteHome(Screen):
         if cont:
             self.labels[len(self.items)] = "Continue watching"
             self.items += cont
+        # the new past broadcasts of the favourites (new_replays)
+        new = self.replays(app, favs)
+        if new:
+            self.labels[len(self.items)] = "New past broadcasts"
+            self.items += new
         if cats:
             self.labels[len(self.items)] = "Categories"
             self.items += cats
@@ -201,6 +208,25 @@ class SiteHome(Screen):
                 "Offline" if not self.failed else
                 f"Your favourites ({name} didn't answer)")
             self.items += offline
+
+    def replays(self, app, favs, looked=False):
+        """the latest past broadcasts vts check found, of those not
+        watched to their end"""
+        if self.site not in app.cfg.new_replays.split(","):
+            return []
+        try:
+            recent = app.lib.seen_recent(HOME_REPLAYS, self.site).items
+            if favs and not recent and not looked and not self.looked:
+                # never looked yet: now, once
+                self.looked = True
+                check.run_replays(app.lib, None, self.site)
+                recent = app.lib.seen_recent(HOME_REPLAYS, self.site).items
+            done = {w.item["id"] for w in app.lib.hist_list(200, self.site)
+                    if w.watched}
+        except LibError as e:
+            app.failed(e)
+            return []
+        return [it for it in recent if it["id"] not in done]
 
     def continuing(self, app):
         out = []
@@ -221,6 +247,13 @@ class SiteHome(Screen):
         return out
 
     def reload(self, app):
+        """r: who is live, and the new past broadcasts"""
+        if self.site in app.cfg.new_replays.split(","):
+            app.busy("Looking for new past broadcasts...")
+            try:
+                check.run_replays(app.lib, None, self.site)
+            except LibError as e:
+                app.failed(e)
         self.load(app)
 
     def key(self, app, key):
@@ -840,6 +873,64 @@ class SitePlaylist(Screen):
             i["game"], i["channel"], i["videos"], i["published"]) if x),
             app.cols - 2, D.pair(D.C_DIM))
         return y + 3
+
+
+class Lyrics(Screen):
+    """the lyrics of a YouTube Music song, a line an entry"""
+    hints = "j k scroll  PgUp PgDn  p play it  q back"
+    draws_entries = True
+
+    def __init__(self, song):
+        super().__init__("Lyrics")
+        self.song = song
+        self.source = None
+        self.done = True
+
+    def reload(self, app):
+        app.busy("Lyrics...")
+        try:
+            got = sites.get("ytmusic").lyrics(self.song["id"])
+        except sites.SiteError as e:
+            app.failed(e)
+            return False
+        if not got:
+            app.say(f"YouTube Music has no lyrics for "
+                    f"{self.song['title'] or 'this song'}", True)
+            return False
+        text, self.source = got
+        self.items = [Item("line", id=f"line{i}", text=line)
+                      for i, line in enumerate(text.split("\n"))]
+        if self.source:
+            self.items += [Item("line", id="blank", text=""),
+                           Item("line", id="source", text=self.source)]
+        return True
+
+    def entry_rows(self, app, i):
+        return 1
+
+    def entry_draw(self, app, i, y, rows, selected):
+        it = self.items[i]
+        D.put(y, 0, "▌" if selected else " ")
+        D.text(y, 2, it["text"], app.cols - 4, D.pair(D.C_DIM)
+               if it["id"] == "source" else 0)
+
+    def key(self, app, key):
+        if key in ("p", "a"):
+            app.play([self.song])
+            return True
+        return False
+
+    def header(self, app, y):
+        D.text(y, 1, self.song["title"] or "", app.cols - 2, curses.A_BOLD)
+        D.text(y + 1, 1, " · ".join(x for x in (
+            self.song["channel"], self.song["album"]) if x), app.cols - 2,
+            D.pair(D.C_DIM))
+        return y + 3
+
+
+def lyrics(app, song):
+    s = Lyrics(song)
+    return s if s.reload(app) else None
 
 
 def site_playlist(app, ident):

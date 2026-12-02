@@ -1,0 +1,38 @@
+# The latest vts from its repository, for Arch Linux (the AUR's vts-git).
+# makepkg -si in this folder builds and installs it.
+pkgname=vts-git
+pkgver=r0
+pkgrel=1
+pkgdesc="YouTube, Twitch, SOOP, SoundCloud and YouTube Music in the terminal: no account, no ads, no recommendations"
+arch=('any')
+url="https://github.com/ifupauline/vts"
+license=('Apache-2.0')
+depends=('python' 'python-pillow' 'streamlink' 'mpv' 'yt-dlp' 'ffmpeg'
+         'deno')
+optdepends=('libnotify: desktop notifications'
+            'chafa: finer thumbnails in coloured blocks')
+makedepends=('git' 'python-build' 'python-installer' 'python-setuptools'
+             'python-wheel')
+provides=('vts')
+conflicts=('vts')
+source=("vts::git+https://github.com/ifupauline/vts.git")
+sha256sums=('SKIP')
+
+pkgver() {
+    cd vts
+    printf "r%s.%s" "$(git rev-list --count HEAD)" \
+        "$(git rev-parse --short=7 HEAD)"
+}
+
+build() {
+    cd vts
+    python -m build --wheel --no-isolation
+}
+
+package() {
+    cd vts
+    python -m installer --destdir="$pkgdir" dist/*.whl
+    install -Dm644 doc/vts.1 "$pkgdir/usr/share/man/man1/vts.1"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+    install -Dm644 NOTICE "$pkgdir/usr/share/licenses/$pkgname/NOTICE"
+}

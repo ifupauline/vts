@@ -9,7 +9,7 @@ import os
 
 import pytest
 
-from conftest import cache_dir, config_dir
+from conftest import FAKE_MPV, cache_dir, config_dir
 
 from vts import __version__
 
@@ -267,6 +267,74 @@ def test_check_ytmusic(vts, env, monkeypatch):
     r = vts("fav", "export", "--site", "ytmusic")
     assert "ytmusic:UCRr1xG_2WIDs18a6cIiCxeA,https://music.youtube.com/" \
         "channel/UCRr1xG_2WIDs18a6cIiCxeA,Daft Punk" in r.out, r
+
+
+def test_check_replays(vts, env, monkeypatch, tmp_path):
+    # new_replays (soop by default): the past broadcasts of a favourite
+    # noted the first time, then one not seen before is new, notified
+    for k, v in env.items():
+        monkeypatch.setenv(k, v)
+    from vts.library import Library
+    with Library() as lib:
+        lib.fav_add("soop:momo130", "effort김정우", "momo130")
+    r = vts("check", "-n", "--no-live")
+    assert r.code == 0 and r.out == "" and "for the first time" in r.err, r
+    with Library() as lib:
+        seen = lib.seen_recent(0, "soop").items
+        assert len(seen) == 3 and seen[0]["id"].startswith("soop:vod:")
+        assert all(it["duration"] and it["date"] for it in seen)
+        # newest first
+        assert [it["date"] for it in seen] == sorted(
+            (it["date"] for it in seen), reverse=True)
+        lib._run("DELETE FROM seen WHERE video_id = ?", (seen[0]["id"],))
+    r = vts("check", "-n", "--no-live")
+    lines = [ln.split("\t") for ln in r.out.splitlines()]
+    assert [ln[:2] for ln in lines] == [["video", seen[0]["id"]]], r.out
+    # turned off: not asked
+    conf = tmp_path / "off.conf"
+    conf.write_text("new_replays =\n")
+    with Library() as lib:
+        lib._run("DELETE FROM seen WHERE video_id = ?", (seen[0]["id"],))
+    r = vts("-c", str(conf), "check", "-n", "--no-live")
+    assert r.code == 0 and r.out == "", r
+
+
+@pytest.mark.skipif(os.name == "nt", reason="the fake mpv's socket")
+def test_sponsorblock(vts, env, tmp_path, youtube):
+    # sponsorblock: the sponsor of dQw4w9WgXcQ (20 s to 50 s) skipped
+    # while it plays, once; the intro isn't asked for; downloads leave it
+    # out
+    import json
+    log = tmp_path / "mpv.log"
+    conf = tmp_path / "sb.conf"
+    conf.write_text(f"player = {FAKE_MPV}\ndownloader = {FAKE_MPV}\n"
+                    "sponsorblock = yes\n")
+    e = dict(FAKE_LOG=str(log), FAKE_PLAN="[[100, 212]]")
+    r = vts("-c", str(conf), "play", "-n", "dQw4w9WgXcQ", extra=e)
+    assert r.code == 0, r
+    entries = [json.loads(x) for x in log.read_text().splitlines()]
+    seeks = [x["command"] for x in entries if "command" in x and
+             x["command"][0] == "seek"]
+    assert seeks == [["seek", "50.00", "absolute"]], entries
+    assert "Skipped the sponsor (30 s)" in r.err, r
+    asked = json.loads(youtube.get("/sponsor-asked"))
+    # only the hash's prefix, and the kinds asked for
+    assert asked and all(a.startswith("/api/skipSegments/5f6b?") and
+                         "dQw4w9WgXcQ" not in a for a in asked), asked
+    assert "intro" not in asked[-1] and "sponsor" in asked[-1]
+    r = vts("-c", str(conf), "download", "-d", str(tmp_path),
+            "dQw4w9WgXcQ", extra=e)
+    argv = [x["argv"] for x in map(json.loads, log.read_text().splitlines())
+            if "argv" in x][-1]
+    i = argv.index("--sponsorblock-remove")
+    assert argv[i + 1] == "sponsor,selfpromo,interaction", argv
+    # off (the default): nothing asked, nothing skipped
+    before = len(json.loads(youtube.get("/sponsor-asked")))
+    conf.write_text(f"player = {FAKE_MPV}\ndownloader = {FAKE_MPV}\n")
+    log.unlink()
+    vts("-c", str(conf), "play", "-n", "dQw4w9WgXcQ", extra=e)
+    assert len(json.loads(youtube.get("/sponsor-asked"))) == before
+    assert '"seek"' not in log.read_text()
 
 
 def test_check_soundcloud(vts, env, monkeypatch):

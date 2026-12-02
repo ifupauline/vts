@@ -127,6 +127,7 @@ def video_item(n, login, name):
               duration=util.format_time(secs) if secs else None,
               views=_count(n.get("viewCount"), "views"),
               published=util.ago(when) if when else None,
+              date=when if isinstance(when, str) else None,
               game=clean((n.get("game") or {}).get("displayName") or "")
               or None, thumbnail=_https(thumb))
     if n.get("status") == "RECORDING":

@@ -209,7 +209,11 @@ class Soop(Site):
                     duration=util.format_time(ms // 1000) if ms else None,
                     views=_count(count.get("read_cnt"), "views"),
                     published=_ago(when), thumbnail=_https(ucc.get("thumb")),
-                    game=kind)
+                    game=kind,
+                    # as feeds give it: Home's order, vts check's
+                    date=datetime.datetime.fromtimestamp(
+                        when, datetime.timezone.utc).isoformat()
+                    if when else None)
 
     # --- the Site's questions --------------------------------------------
 

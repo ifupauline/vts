@@ -79,3 +79,40 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit 1 }
           & "$bin\vts.exe" --offline doctor
           exit 0
+
+  # the packages, built and installed as people do it (from main on GitHub)
+  scoop:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Scoop
+        shell: powershell
+        run: |
+          iex "& {$(irm get.scoop.sh)} -RunAsAdmin"
+          $env:PATH = "$env:USERPROFILE\scoop\shims;$env:PATH"
+          scoop bucket add extras
+          scoop install packaging\scoop\vts.json
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          vts --version
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          vts --offline doctor
+          exit 0
+
+  aur:
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: makepkg
+        run: |
+          pacman -Syu --noconfirm --needed git sudo
+          useradd -m builder
+          echo "builder ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/builder
+          cp packaging/aur/PKGBUILD /home/builder/
+          chown -R builder /home/builder
+          sudo -u builder bash -c 'cd ~ && makepkg -si --noconfirm'
+          vts --version
+          vts --offline doctor || true
+          test -f /usr/share/man/man1/vts.1

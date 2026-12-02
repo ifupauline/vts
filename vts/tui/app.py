@@ -11,7 +11,8 @@ import sys
 import threading
 import time
 
-from vts import config, log, platform, player, sites, update, util
+from vts import (config, log, platform, player, sites, sponsorblock,
+                 update, util)
 from vts import text as T
 from vts.library import EXISTS, WATCH_LATER, LibError, Library
 from vts.rules import BadRules, Item, valid_channel_id
@@ -179,6 +180,7 @@ HELP = (
     "  w  Watch later +  add to a playlist    y  copy the link",
     "  c  its channel f  favourite channel    R  a Twitch live stream "
     "from its start",
+    "  Y  the lyrics of a YouTube Music song (or of the one playing)",
     "While playing",
     "  Space  pause   < >  previous, next     x  stop",
     "  , .  back, forward 10 s   9 0  volume   m  mute",
@@ -247,8 +249,9 @@ class App:
         if not self.stack:
             self.root(self.home_of(site))
         elif site in sites.LIVE_SITES and len(self.stack) == 1:
-            # who is live now, not when it was left
-            self.stack[0].reload(self)
+            # who is live now, not when it was left (r looks for new past
+            # broadcasts too)
+            self.stack[0].load(self)
         save_last_site(site)
 
     def shown_sites(self):
@@ -1063,6 +1066,22 @@ class App:
         self.say("Recording: the top bar follows it; - on it in Library's "
                  "Downloads stops it")
 
+    def lyrics(self, it):
+        """Y: the lyrics of a YouTube Music song (the one selected, else the
+        one playing)"""
+        from vts.tui import screens as S
+        song = it if it and sites.split(it["id"])[:2] == ("ytmusic",
+                                                          "track") else None
+        if song is None and self.player:
+            t = self.player.tracks[min(self.player.cur,
+                                       len(self.player.tracks) - 1)]
+            if sites.split(t.item["id"])[:2] == ("ytmusic", "track"):
+                song = t.item
+        if song is None:
+            self.say("Y shows the lyrics of a YouTube Music song", True)
+            return
+        self.push(S.lyrics(self, song))
+
     def play_choose(self, it):
         it = as_live(it) if it else it
         if not it or it.kind not in ("video", "short"):
@@ -1258,6 +1277,10 @@ class App:
     def poll_player(self):
         if self.player and not self.player.poll(0) and not self.stop_player():
             self.say("Finished playing")
+        elif self.player and self.player.notice:
+            # SponsorBlock skipped a part
+            self.say(self.player.notice)
+            self.player.notice = None
 
     def player_key(self, key):
         """the keys of what plays; whether @key was one"""
@@ -1341,7 +1364,8 @@ class App:
             return
         try:
             dl = player.Download(self.cfg.downloader, folder, it, quality,
-                                 fmt, sound)
+                                 fmt, sound,
+                                 sponsor=sponsorblock.categories(self.cfg))
         except FileNotFoundError:
             self.say(f"{self.cfg.downloader} is not installed", True)
             return
@@ -1452,7 +1476,8 @@ class App:
         job_it = Item(it.kind, id=it["id"], title=what, channel=owner)
         try:
             dl = player.Download(self.cfg.downloader, folder, job_it,
-                                 quality, fmt, sound, whole)
+                                 quality, fmt, sound, whole,
+                                 sponsorblock.categories(self.cfg))
         except FileNotFoundError:
             self.say(f"{self.cfg.downloader} is not installed", True)
             return
@@ -1704,6 +1729,8 @@ class App:
             self.download(it)
         elif key == "R":
             self.rewind(it)
+        elif key == "Y":
+            self.lyrics(it)
         elif key == "D" and it and it.kind == "playlist":
             self.download_all(it)
         elif key == "y":
