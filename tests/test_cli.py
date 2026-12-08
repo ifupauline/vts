@@ -953,7 +953,7 @@ def test_tui(vts, work):
     try:
         check(t.pump("No favourite channels yet."), f"home: {t.text()!r}")
         check(t.line(0).startswith(" vts  YouTube  Twitch  SOOP  "
-                                   "SoundCloud  YT Music  \u203a Home"),
+                                   "SoundCloud  YT Music  Radio  \u203a Home"),
               f"home: top bar {t.line(0)!r}")
 
         # search, with suggestions while typing
@@ -1269,7 +1269,7 @@ def test_update(vts, work):
         # (and Twitch's and SOOP's descriptions: those of this vts)
         sites_same = ("twitch.json: up to date\nsoop.json: up to date\n"
                       "soundcloud.json: up to date\n"
-                      "ytmusic.json: up to date\n")
+                      "ytmusic.json: up to date\nradio.json: up to date\n")
         check(code == 0 and out == f"rules: revision {rev + 1} "
               f"(was {rev})\n" + sites_same,
               f"update: {code} {out!r} {err!r}")

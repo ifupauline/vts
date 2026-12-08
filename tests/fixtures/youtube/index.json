@@ -656,6 +656,132 @@
         "browseId": "MPLYt_TestNoLyrics"
       },
       "file": "ytmusic-lyrics-none.json"
+    },
+    {
+      "endpoint": "radio",
+      "match": {
+        "path": "rb/json/countries?order=name&hidebroken=true"
+      },
+      "file": "radio-b73470fa83.json"
+    },
+    {
+      "endpoint": "radio",
+      "match": {
+        "path": "rg/ara/content/places"
+      },
+      "file": "radio-f289ffee52.json"
+    },
+    {
+      "endpoint": "radio",
+      "match": {
+        "path": "rb/json/states/France/?order=stationcount&reverse=true&hidebroken=true"
+      },
+      "file": "radio-4e256fb669.json"
+    },
+    {
+      "endpoint": "radio",
+      "match": {
+        "path": "rb/json/stations/search?countrycode=FR&order=clickcount&reverse=true&hidebroken=true&limit=100"
+      },
+      "file": "radio-abd924d8ce.json"
+    },
+    {
+      "endpoint": "radio",
+      "match": {
+        "path": "rg/ara/content/page/B7DS4V1m/channels"
+      },
+      "file": "radio-dbc6793b63.json"
+    },
+    {
+      "endpoint": "radio",
+      "match": {
+        "path": "rb/json/stations/search?countrycode=FR&state=Paris&order=clickcount&reverse=true&hidebroken=true&limit=100"
+      },
+      "file": "radio-52b825a0e1.json"
+    },
+    {
+      "endpoint": "radio",
+      "match": {
+        "path": "rb/json/tags?order=stationcount&reverse=true&hidebroken=true&limit=500"
+      },
+      "file": "radio-e431eda94f.json"
+    },
+    {
+      "endpoint": "radio",
+      "match": {
+        "path": "rb/json/stations/search?tag=jazz&tagExact=true&order=clickcount&reverse=true&hidebroken=true&limit=100"
+      },
+      "file": "radio-88a705d139.json"
+    },
+    {
+      "endpoint": "radio",
+      "match": {
+        "path": "soma/channels.json"
+      },
+      "file": "radio-9830477ef1.json"
+    },
+    {
+      "endpoint": "radio",
+      "match": {
+        "path": "rb/json/stations/search?name=fip&order=clickcount&reverse=true&limit=60&hidebroken=true"
+      },
+      "file": "radio-3b7172b75a.json"
+    },
+    {
+      "endpoint": "radio",
+      "match": {
+        "path": "rg/search?q=fip"
+      },
+      "file": "radio-60010f49b8.json"
+    },
+    {
+      "endpoint": "radio",
+      "match": {
+        "path": "rb/json/stations/search?name=lyon&order=clickcount&reverse=true&limit=60&hidebroken=true"
+      },
+      "file": "radio-fd463b2ea0.json"
+    },
+    {
+      "endpoint": "radio",
+      "match": {
+        "path": "rg/search?q=lyon"
+      },
+      "file": "radio-3bc6b8b2f0.json"
+    },
+    {
+      "endpoint": "radio",
+      "match": {
+        "path": "rb/json/stations/byuuid/7b6aca3d-dfa3-47dd-9f57-820b04c3f339"
+      },
+      "file": "radio-a71c34fe32.json"
+    },
+    {
+      "endpoint": "radio",
+      "match": {
+        "path": "rb/json/stations/search?name=FIP&hidebroken=true&limit=40"
+      },
+      "file": "radio-b0b4d9dbbe.json"
+    },
+    {
+      "endpoint": "radio",
+      "match": {
+        "path": "rb/json/url/70ea44d2-ae95-4911-91ec-a2655b979950"
+      },
+      "file": "radio-c15aec0840.json"
+    },
+    {
+      "endpoint": "radio",
+      "match": {
+        "path": "soma/groovesalad256.pls"
+      },
+      "file": "radio-a557f0d42d.pls"
+    },
+    {
+      "endpoint": "radio",
+      "match": {
+        "path": "rg/ara/content/channel/YNeGA5ua"
+      },
+      "file": "radio-857a3734a6.json"
     }
   ]
 }

@@ -33,8 +33,9 @@ def app(tmp_path, env):
     e = dict(env, FAKE_PLAN="[[30, 600]]", FAKE_WAIT="1", FAKE_LOG=str(log))
     started = []
 
-    def start(cols=100, rows=30, prog=str(prog)):
-        t = test_cli.Tui(prog, ["-c", str(conf)], e, cols, rows)
+    def start(cols=100, rows=30, prog=str(prog), **more):
+        t = test_cli.Tui(prog, ["-c", str(conf)], dict(e, **more), cols,
+                         rows)
         started.append(t)
         assert t.pump("Home", 10), t.text()
         return t
@@ -96,7 +97,7 @@ def test_settings_screen(app):
 
 def test_sites(app):
     t = app()
-    assert " vts  YouTube  Twitch  SOOP  SoundCloud  YT Music  › Home" in \
+    assert " vts  YouTube  Twitch  SOOP  SoundCloud  YT Music  Radio  › Home" in \
         t.line(0), t.line(0)
     bar = t.screen.buffer[0]
     youtube_bg = bar[7].bg
@@ -118,10 +119,14 @@ def test_sites(app):
     sc_bg = t.screen.buffer[0][0].bg
     assert sc_bg not in (youtube_bg, twitch_bg, soop_bg)
     assert t.keys("b", "No YouTube Music artists yet."), t.text()
+    ytm_bg = t.screen.buffer[0][0].bg
+    assert ytm_bg not in (youtube_bg, twitch_bg, soop_bg, sc_bg)
+    # the Radio, in green
+    assert t.keys("b", "Countries"), t.text()
     assert t.screen.buffer[0][0].bg not in (youtube_bg, twitch_bg, soop_bg,
-                                            sc_bg)
+                                            sc_bg, ytm_bg)
     t.keys("b", None, 0.3)
-    assert t.wait(lambda: "SOOP  SoundCloud  YT Music  › Library"
+    assert t.wait(lambda: "SOOP  SoundCloud  YT Music  Radio  › Library"
                   in t.line(0)), \
         t.line(0)
     assert t.screen.buffer[0][0].bg == youtube_bg
@@ -134,7 +139,7 @@ def test_alt_digits(app):
     assert t.keys("\x1b3", "No SOOP favourites yet."), t.text()
     assert t.keys("\x1b2", "No Twitch favourites yet."), t.text()
     t.keys("\x1b1", None, 0.3)
-    assert t.wait(lambda: "SOOP  SoundCloud  YT Music  › Library"
+    assert t.wait(lambda: "SOOP  SoundCloud  YT Music  Radio  › Library"
                   in t.line(0)), \
         t.line(0)
     # Esc alone still goes back
@@ -604,6 +609,95 @@ def test_ytmusic(app):
     assert t.wait(lambda: "sites = youtube,ytmusic" in t.text()), t.text()
     assert "Twitch" not in t.line(0) and "YT Music" in t.line(0), t.line(0)
     t.keys("\x1b2", "is left out")
+
+
+def test_radio(app, tmp_path):
+    t = app(cols=120, FAKE_METADATA=json.dumps({"icy-title": "Band - Song",
+                                                "icy-name": "Test FM"}))
+    # Alt+6: the Radio, its places to browse
+    t.keys("\x1b6", "Countries")
+    assert t.wait(lambda: "Genres" in t.text() and "SomaFM" in t.text()), \
+        t.text()
+    # / finds stations, countries and cities
+    t.keys("/", "Find a radio station")
+    assert t.keys("franc\r", "Find: franc"), t.text()
+    assert t.wait(lambda: "Countries and cities" in t.text() and
+                  "3,056 stations" in t.text()), t.text()
+    # a country: its most listened stations, its cities, its regions
+    t.keys("\r", None, 0.3)
+    assert t.wait(lambda: "Most listened" in t.text() and "RTL" in t.text(),
+                  10), t.text()
+    for _ in range(20):
+        os.write(t.fd, b"j")
+        t.pump(None, 0.05)
+    t.keys("\r", None, 0.3)
+    assert t.wait(lambda: "The stations of Paris, France" in t.text(), 10), \
+        t.text()
+    # Enter plays one: the address Radio Garden gives, asked now
+    t.keys("\r", "Playing")
+    assert t.wait(lambda: mpv_runs(app.log)), t.text()
+    run = mpv_runs(app.log)[-1]
+    assert "--ytdl=no" in run, run
+    assert any(a.endswith("/radio/rg/ara/content/listen/fLPK38cR/"
+                          "channel.mp3") for a in run), run
+    assert any(a.startswith("--title=") and "Paris, France" in a
+               for a in run), run
+    # what it plays, in the top bar and above the list
+    assert t.wait(lambda: "♪ Band - Song" in t.line(0), 10), t.line(0)
+    assert t.wait(lambda: "Now playing" in t.text()), t.text()
+    # f: a favourite station
+    t.keys("f", "is a favourite")
+    # Q: its qualities (Radio Garden has one)
+    t.keys("Q", "Play in which quality?")
+    assert "(the only one listed)" in t.text(), t.text()
+    t.keys("\x1b", None, 0.3)
+    # d: recorded, as broadcast (no quality is known: nothing else)
+    t.keys("d", "as")
+    assert t.wait(lambda: "As broadcast (as Radio Garden has it)" in t.text()
+                  and "MP3," not in t.text()), t.text()
+    t.keys("\r", "One file a song")
+    t.keys("j\r", "Recording")
+    t.keys("x", "Stopped")
+    # Home: the favourite, and what was played
+    t.keys("1", None, 0.5)
+    assert t.wait(lambda: "Favourite stations" in t.text() and
+                  "103 Radio" in t.text(), 10), t.text()
+    # 2: the favourite stations, where they are; N adds one by its link
+    t.keys("2", None, 0.3)
+    assert t.wait(lambda: "103 Radio" in t.text() and "Paris, France" in
+                  t.text()), t.text()
+    t.keys("N", "Add the station")
+    t.keys("https://radio.garden/listen/fip/YNeGA5ua\r",
+           "FIP Radio is a favourite")
+    assert t.wait(lambda: "FIP Radio" in t.text()), t.text()
+    t.keys("j", None, 0.2)
+    assert t.wait(lambda: any("▌" in t.line(y) and "FIP Radio" in t.line(y)
+                              for y in range(30))), t.text()
+    assert t.keys("-", "Remove FIP Radio"), t.text()
+    assert t.keys("j\r", "Removed FIP Radio"), t.text()
+    t.keys("1", None, 0.5)
+    assert t.wait(lambda: "Favourite stations" in t.text()), t.text()
+    # - : no longer a favourite, still played lately; - again forgets it
+    t.keys("jjj", None, 0.3)
+    t.keys("-", "is no longer a favourite")
+    assert t.wait(lambda: "Played lately" in t.text() and "103 Radio" in
+                  t.text()), t.text()
+    t.keys("-", "forgotten")
+    assert t.wait(lambda: "103 Radio" not in t.text()), t.text()
+    # its colours: green, as in 256 colours
+    assert t.screen.buffer[0][0].bg == "005f00", t.screen.buffer[0][0]
+    # the recording: a file a song, in the downloads' folder
+    got = {}
+
+    def recorded():
+        got.update({p.name: p for p in (tmp_path / "home").rglob("*.mp3")})
+        return "003 Artist Three - Third.mp3" in got
+    assert t.wait(recorded, 10), sorted(got)
+    assert sorted(got) == ["001 Artist One - First Song.mp3",
+                           "002 Artist Two - Second.mp3",
+                           "003 Artist Three - Third.mp3"]
+    assert got["001 Artist One - First Song.mp3"].parent.name.startswith(
+        "103 Radio ")
 
 
 def mpv_runs(log):

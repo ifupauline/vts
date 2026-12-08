@@ -282,8 +282,8 @@ class SiteHome(Screen):
         D.text(y + 3, 2, f"/ finds a {name} channel or category by its "
                "name (or a link to it), and f keeps it.", app.cols - 4)
         D.text(y + 4, 2, "b goes to the next site (Alt+1 YouTube, Alt+2 "
-               "Twitch, Alt+3 SOOP, Alt+4 SoundCloud, Alt+5 YT Music).",
-               app.cols - 4)
+               "Twitch, Alt+3 SOOP, Alt+4 SoundCloud, Alt+5 YT Music, Alt+6 "
+               "Radio).", app.cols - 4)
         return y + 6
 
 
@@ -1689,6 +1689,9 @@ class Favourites(Screen):
         self.site = site
         if site != "youtube":
             self.hints = self.site_hints
+        if site == "radio":
+            self.hints = ("Enter play  N add  g group  - remove  i import  "
+                          "e export")
 
     def reload(self, app):
         self.items = []
@@ -1705,6 +1708,12 @@ class Favourites(Screen):
             if group is None or group != fv.group:
                 self.labels[len(self.items)] = fv.group or "Favourites"
                 group = fv.group
+            if self.site == "radio":
+                # a station: where it is
+                self.items.append(Item("channel", id=fv.id, title=fv.name,
+                                       channel=fv.handle,
+                                       subscribers=fv.handle))
+                continue
             self.items.append(Item(
                 "channel", id=fv.id, title=fv.name, handle=fv.handle,
                 subscribers=(("notified" if fv.notify else "not notified")
@@ -1714,6 +1723,12 @@ class Favourites(Screen):
     def header(self, app, y):
         if self.items:
             return y
+        if self.site == "radio":
+            D.text(y + 1, 2, "No favourite stations yet.", app.cols - 4,
+                   curses.A_BOLD)
+            D.text(y + 3, 2, "f on a station keeps it; N adds one by its name"
+                   " or a radio.garden or somafm.com link.", app.cols - 4)
+            return y + 5
         if self.site != "youtube":
             name = sites.NAMES[self.site]
             D.text(y + 1, 2, f"No {name} favourites yet.", app.cols - 4,
@@ -1735,8 +1750,9 @@ class Favourites(Screen):
         if key in ("-", "DELETE", "f"):
             if it:
                 app.favourite(it["id"], it["title"])
-        elif not yt and key == "S":
-            # YouTube's only
+        elif (not yt and key == "S") or (self.site == "radio" and
+                                         key == "n"):
+            # YouTube's only; a station has no notifications
             return True
         elif key in ("n", "S"):
             fav = app.lib.fav(it["id"]) if it else None
@@ -1784,6 +1800,9 @@ class Favourites(Screen):
         """a Twitch or SOOP channel named by its name, id or link; when
         the name isn't exact, what it finds, to keep one with f"""
         name = sites.NAMES[self.site]
+        if self.site == "radio":
+            self.add_station(app)
+            return
         ref = (app.prompt(f"Add the {name} channel (its name or a link)")
                or "").strip()
         if not ref:
@@ -1811,6 +1830,32 @@ class Favourites(Screen):
             app.say(f"{c['title']} is already a favourite")
             return
         app.favourite(c["id"], c["title"], c["handle"])
+
+    def add_station(self, app):
+        """a station named by its link, else those found by its name, to
+        keep one with f"""
+        from vts.tui import radio
+        ref = (app.prompt("Add the station (its name, or a radio.garden or "
+                          "somafm.com link)") or "").strip()
+        if not ref:
+            return
+        site = sites.get("radio")
+        ident = site.link(ref)
+        if not ident:
+            radio.search(app, ref)
+            app.say("f keeps one of these")
+            return
+        app.busy("Asking for the station...")
+        try:
+            st = site.station(ident)
+            app.lib.fav_add(st["id"], st["title"], st["channel"])
+        except sites.SiteError as e:
+            app.failed(e)
+            return
+        except LibError as e:
+            app.failed(e)
+            return
+        app.say(f"{st['title']} is a favourite")
 
     def add(self, app):
         """a channel named by its @handle, id or link"""

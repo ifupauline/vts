@@ -35,7 +35,12 @@ assumes everything coming from the network is hostile:
   `sponsorblock = yes` sponsor.ajay.app (the first 4 characters of the
   SHA-256 of each video played, never the id itself) and, only with
   `dislikes = yes`,
-  returnyoutubedislikeapi.com (the id of each video opened) (an `https`
+  returnyoutubedislikeapi.com (the id of each video opened); on the
+  Radio, the directories' public APIs (radio-browser.info's servers,
+  radio.garden, api.somafm.com) and the stations' own servers, which
+  may stream over plain `http`: what plays and what is recorded comes
+  from the station, and only its sound is kept, through mpv, or
+  written to a file as it arrives or through ffmpeg (an `https`
   request is never redirected to `http`); answers are size-limited, and
   timeouts and retries are bounded. YouTube's thumbnail addresses are
   made from video identifiers; the other sites' pictures (and the covers

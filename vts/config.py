@@ -15,13 +15,14 @@ QUALITY_AUDIO = 0
 HEIGHTS = (2160, 1440, 1080, 720, 480, 360, 240, 144)
 THUMBNAILS = ("no", "auto", "blocks", "sixel", "kitty", "iterm2")
 SOUND_QUALITIES = ("high", "medium", "low")
-START_SITES = ("youtube", "twitch", "soop", "soundcloud", "ytmusic", "last")
+START_SITES = ("youtube", "twitch", "soop", "soundcloud", "ytmusic", "radio",
+               "last")
 # the qualities live streams and past broadcasts come in (Streamlink's
 # names without "p"; audio: the sound only)
 TWITCH_QUALITIES = ("best", "1080", "720", "480", "360", "160", "audio")
 SOOP_QUALITIES = ("best", "1080", "720", "540", "360", "audio")
 SECTIONS = ("General", "YouTube", "Twitch", "SOOP", "SoundCloud",
-            "YouTube Music")
+            "YouTube Music", "Radio")
 PROGRAM_MAX = 255
 
 
@@ -161,7 +162,8 @@ def _tabs_of(site):
 
 
 LIVE_SITE_NAMES = ("youtube", "twitch", "soop")
-ALL_SITES = ("youtube", "twitch", "soop", "soundcloud", "ytmusic")
+ALL_SITES = ("youtube", "twitch", "soop", "soundcloud", "ytmusic", "radio")
+RADIO_QUALITIES = ("best", "320", "256", "192", "128", "96", "64", "32")
 
 
 def check_sites(v):
@@ -438,12 +440,13 @@ SETTINGS = (
     Setting("sites", check_sites,
             "some of " + ", ".join(ALL_SITES) + ", with commas",
             ",".join(ALL_SITES),
-            "The sites in the top bar, that b goes through (Alt+1 to Alt+5 "
+            "The sites in the top bar, that b goes through (Alt+1 to Alt+6 "
             "name them in this order: YouTube, Twitch, SOOP, SoundCloud, "
-            "YouTube Music). Leave out those you don't use.", None,
+            "YouTube Music, Radio). Leave out those you don't use.", None,
             "General"),
     Setting("start_site", _one_of(START_SITES),
-            "youtube, twitch, soop, soundcloud, ytmusic or last", "youtube",
+            "youtube, twitch, soop, soundcloud, ytmusic, radio or last",
+            "youtube",
             "The site vts opens on (b switches between them). last: the "
             "one you were on when you quit.", list(START_SITES), "General"),
     Setting("twitch.quality", _one_of(TWITCH_QUALITIES),
@@ -512,6 +515,16 @@ SETTINGS = (
             "Play music videos with their picture (in the quality of the "
             "quality setting). no: the sound only, as for songs; Q still "
             "offers the picture.", ["yes", "no"], "YouTube Music"),
+    Setting("radio.quality", _one_of(RADIO_QUALITIES),
+            "best, 320, 256, 192, 128, 96, 64 or 32", "best",
+            "The quality a station plays in, of those it has: the best, or "
+            "the best not above so many kbit/s (to spare a slow or metered "
+            "connection). Q chooses another for once.",
+            list(RADIO_QUALITIES), "Radio"),
+    Setting("radio.split", check_bool, "yes or no", "no",
+            "What d offers first for a recording: one file a song (cut "
+            "where the station says a new title, each named Artist - "
+            "Title), or one file for all.", ["yes", "no"], "Radio"),
 )
 
 _BY_KEY = {s.key: s for s in SETTINGS}
@@ -562,6 +575,8 @@ class Config:
         self.soundcloud_tabs = "tracks,popular,albums,playlists,reposts,likes"
         self.ytmusic_tabs = "songs,albums,singles,videos,playlists"
         self.ytmusic_video = False
+        self.radio_quality = "best"
+        self.radio_split = False
         self.twitch_languages = ""
         self.soop_categories = ""
         self.soop_quality = "best"

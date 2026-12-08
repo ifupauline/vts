@@ -508,7 +508,7 @@ def test_update_rules(vts, env, youtube):
     assert r.code == 0 and r.out == (
         f"rules: revision {rev + 1} (was {rev})\ntwitch.json: up to date\n"
         "soop.json: up to date\nsoundcloud.json: up to date\n"
-        "ytmusic.json: up to date\n"), r
+        "ytmusic.json: up to date\nradio.json: up to date\n"), r
     assert os.path.exists(os.path.join(cache_dir(env), "rules.json"))
     assert vts("--offline", "update").code == 1
 

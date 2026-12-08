@@ -29,6 +29,8 @@ THEMES = {
     "soundcloud": {256: (208, 215, 166), 8: ("YELLOW", "YELLOW", "YELLOW")},
     # YouTube Music's red, on a darker bar than YouTube's
     "ytmusic": {256: (203, 217, 88), 8: ("RED", "MAGENTA", "RED")},
+    # the radio: green on black, as music sites often are
+    "radio": {256: (41, 120, 22), 8: ("GREEN", "GREEN", "GREEN")},
 }
 _theme = "youtube"
 _bg = -1

@@ -7,6 +7,7 @@ its JSON IPC (a socket, a named pipe on Windows) to know where you are
 in each video.
 """
 
+import http.client as http_client
 import itertools
 import math
 import json
@@ -100,10 +101,28 @@ def video_url(it):
     ident = it["id"] if isinstance(it, Item) else it
     if valid_video_id(ident):
         return f"https://www.youtube.com/watch?v={ident}"
+    # a radio station: the address of its stream, asked just before
+    if sites.is_radio(ident) and isinstance(it, Item) and \
+            str(it["stream"] or "").startswith(("http://", "https://")):
+        return it["stream"]
     # a past broadcast of SOOP: yt-dlp plays it from its page
     if sites.valid_video_id(ident) and not sites.is_live(ident):
         return sites.page_url(ident)
     raise ValueError("not a video")
+
+
+def now_playing(meta):
+    """what a radio plays now, from mpv's metadata: "Artist - Title" (as
+    Icecast and Shoutcast send it), else the title and artist of the
+    stream's tags; None if it says nothing"""
+    if not isinstance(meta, dict):
+        return None
+    low = {str(k).lower(): v for k, v in meta.items() if isinstance(v, str)}
+    now = low.get("icy-title") or low.get("streamtitle")
+    if not now and low.get("title"):
+        now = " - ".join(x for x in (low.get("artist"), low["title"]) if x)
+    now = clean(now or "").strip(" -")
+    return now or None
 
 
 def langs_ok(s):
@@ -331,6 +350,15 @@ class Player:
         a = [self.player, f"--input-ipc-server={self.addr}"]
         if self.log_file:
             a.append(f"--log-file={self.log_file}")
+        first = self.tracks[0].item
+        if sites.is_radio(first["id"]):
+            # a station's stream, played as it is (no yt-dlp); mpv's window
+            # says what plays and where
+            where = " · ".join(x for x in (first["title"], first["channel"])
+                               if x)
+            a += ["--ytdl=no", "--title=${?metadata/by-key/icy-title:"
+                  "${metadata/by-key/icy-title} — }" + clean(where)]
+            ytdl = None
         # the yt-dlp vts knows about, not an older one mpv may find first
         if ytdl:
             a.append(f"--script-opts=ytdl_hook-ytdl_path={ytdl}")
@@ -434,7 +462,8 @@ class Player:
             self.conn = None
             return
         for n, name in enumerate(("playlist-pos", "time-pos", "duration",
-                                  "media-title", "pause", "volume"), 1):
+                                  "media-title", "pause", "volume",
+                                  "metadata"), 1):
             if not self._send({"command": ["observe_property", n, name]}):
                 log.dbg("player: can't follow mpv")
 
@@ -458,6 +487,14 @@ class Player:
         if name == "volume":
             if number:
                 self.volume = data
+            return
+        if name == "metadata":
+            # a radio's: what it plays now (the song, the show)
+            t = self.tracks[self.cur if self.cur < len(self.tracks) else 0]
+            now = now_playing(data)
+            if sites.is_radio(t.item["id"]) and now and \
+                    now != t.item["now"]:
+                t.item.f["now"] = now
             return
         t = self.tracks[self.cur if self.cur < len(self.tracks) else 0]
         if name == "time-pos" and number:
@@ -1106,3 +1143,306 @@ def subtitles(ytdlp, ident, language):
             if s:
                 out.append(s)
     return out
+
+
+# --- the radio's recordings -------------------------------------------------
+
+RADIO_MP3 = (320, 256, 192, 160, 128, 96, 64)
+RADIO_OPUS = (160, 128, 96, 64, 48)
+RADIO_READ = 16 * 1024
+RADIO_META_MAX = 255 * 16
+RADIO_TIMEOUT = 20
+
+# what a stream is, by its type: the file it is copied to, as broadcast
+_RADIO_TYPES = {"audio/mpeg": "mp3", "audio/mp3": "mp3", "audio/aac": "aac",
+                "audio/aacp": "aac", "audio/x-aac": "aac", "audio/ogg": "ogg",
+                "application/ogg": "ogg", "audio/opus": "opus",
+                "audio/flac": "flac", "audio/x-flac": "flac"}
+_RADIO_CODECS = {"MP3": "mp3", "AAC": "aac", "AAC+": "aac", "Opus": "opus",
+                 "Ogg Vorbis": "ogg", "FLAC": "flac"}
+
+
+def radio_record_choices(v):
+    """[(name, how, kbit/s)] a station's stream (quality @v) can be
+    recorded in: as broadcast, or re-encoded in MP3 or Opus below its own
+    bitrate (above it, nothing would be gained); only as broadcast when
+    its bitrate isn't known"""
+    out = [(f"As broadcast ({v['label']}), not re-encoded", "copy", None)]
+    rate = v.get("kbps") or 0
+    if rate:
+        out += [(f"MP3, {k} kbit/s", "mp3", k) for k in RADIO_MP3
+                if k < rate]
+        out += [(f"Opus, {k} kbit/s", "opus", k) for k in RADIO_OPUS
+                if k < rate]
+    return out
+
+
+def icy_title(meta):
+    """the StreamTitle of a block of Icecast/Shoutcast metadata"""
+    text = meta.rstrip(b"\0")
+    try:
+        s = text.decode("utf-8")
+    except UnicodeDecodeError:
+        s = text.decode("latin-1")
+    m = re.search(r"StreamTitle='(.*?)';", s, re.S)
+    return clean(m.group(1)).strip(" -") if m else None
+
+
+class _RadioFile:
+    """where a recording's sound goes: a file as broadcast, or ffmpeg
+    re-encoding it into one"""
+
+    def __init__(self, path, how, kbps):
+        self.path = path
+        self.proc = None
+        self.f = None
+        if how == "copy":
+            self.f = open(path, "xb")  # noqa: SIM115 (closed in close())
+            return
+        ffmpeg = platform.find_program("ffmpeg")
+        if not ffmpeg:
+            raise OSError("ffmpeg is needed to record in another quality")
+        codec = ["-c:a", "libmp3lame"] if how == "mp3" else \
+            ["-c:a", "libopus"]
+        self.proc = subprocess.Popen(
+            [ffmpeg, "-nostdin", "-loglevel", "error", "-i", "pipe:0",
+             "-vn", *codec, "-b:a", f"{kbps}k", "-y", path],
+            stdin=subprocess.PIPE, stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL, **platform._popen_flags(True))
+        self.f = self.proc.stdin
+
+    def write(self, data):
+        self.f.write(data)
+
+    def close(self):
+        try:
+            self.f.close()
+        except OSError:
+            pass
+        if self.proc:
+            try:
+                self.proc.wait(30)
+            except subprocess.TimeoutExpired:
+                self.proc.kill()
+
+
+class RadioRecording:
+    """
+    a radio station's stream written to files until it is stopped (what is
+    in them stays): as broadcast, or re-encoded by ffmpeg; in one file, or
+    in a file a song, cut where the station says a new title (Icecast's and
+    Shoutcast's metadata). Like a Download for the app.
+    """
+    recording = True
+
+    def __init__(self, folder, station, urls, how="copy", kbps=None,
+                 split=False, variant=None):
+        self.item = station
+        self.urls = list(urls)
+        self.how = how
+        self.kbps = kbps
+        self.split = split
+        self.variant = variant or {}
+        self.quality = QUALITY_AUDIO
+        self.progress = Progress()
+        self.status = None
+        self.cancelled = False
+        self.started = time.time()
+        self.now = None  # what the station said it plays
+        stamp = time.strftime("%Y-%m-%d %H-%M")
+        self.base = file_name(f"{station['title']} {stamp}")
+        self.folder = os.path.join(folder, self.base) if split else folder
+        if split:
+            os.makedirs(self.folder, exist_ok=True)
+        self.path = None
+        self.out = None
+        self.count = 0
+        self._resp = None
+        self._last = (time.monotonic(), 0)
+        self._thread = threading.Thread(target=self._run, daemon=True)
+        self._thread.start()
+
+    # --- the files -----------------------------------------------------
+
+    def _ext(self, ctype):
+        if self.how != "copy":
+            return self.how
+        t = (ctype or "").split(";")[0].strip().lower()
+        return _RADIO_TYPES.get(t) or _RADIO_CODECS.get(
+            self.variant.get("codec")) or "mka"
+
+    def _open(self, title, ext):
+        """the next file: the recording's, or the song's"""
+        self._close()
+        if self.split:
+            self.count += 1
+            name = f"{self.count:03d} " + file_name(title or "untitled")
+        else:
+            name = self.base
+        path = os.path.join(self.folder, f"{name}.{ext}")
+        n = 1
+        while os.path.exists(path):
+            n += 1
+            path = os.path.join(self.folder, f"{name} ({n}).{ext}")
+        self.out = _RadioFile(path, self.how, self.kbps)
+        self.path = path
+        self.progress.file = path
+        self.progress.files += 1
+
+    def _close(self):
+        if self.out:
+            self.out.close()
+            self.out = None
+
+    def _write(self, data):
+        if data:
+            self.out.write(data)
+            self.progress.done += len(data)
+
+    # --- the stream ----------------------------------------------------
+
+    def _run(self):
+        why = None
+        for url in self.urls:
+            if self.cancelled:
+                break
+            try:
+                self._record(url)
+            except (OSError, ValueError, http_client.HTTPException) as e:
+                if not self.cancelled:
+                    why = clean(str(e))[:200]
+            except Exception as e:  # a stream closed under it: stopped
+                if not self.cancelled:
+                    why = clean(str(e))[:200]
+            finally:
+                self._close()
+            if self.progress.done or self.cancelled:
+                break
+        if not self.progress.done and why:
+            self.progress.error = why
+        self.status = 0 if self.progress.done or self.cancelled else 1
+
+    def _record(self, url):
+        import urllib.request
+        if ".m3u8" in url.split("?")[0].lower():
+            self._record_hls(url)
+            return
+        req = urllib.request.Request(url, headers={
+            "Icy-MetaData": "1", "User-Agent": "vts"})
+        self._resp = resp = urllib.request.urlopen(req,
+                                                   timeout=RADIO_TIMEOUT)
+        try:
+            metaint = int(resp.headers.get("icy-metaint") or 0)
+        except ValueError:
+            metaint = 0
+        ext = self._ext(resp.headers.get("Content-Type"))
+        if not self.split:
+            self._open(None, ext)
+        pending = b""  # a song's sound before its title is known
+        while not self.cancelled:
+            data = resp.read(metaint or RADIO_READ)
+            if not data:
+                break
+            if not metaint:
+                if not self.out:
+                    self._open(None, ext)
+                self._write(data)
+                continue
+            # metaint bytes of sound, then the length of the metadata
+            # (in 16 bytes) and the metadata
+            while len(data) < metaint and not self.cancelled:
+                more = resp.read(metaint - len(data))
+                if not more:
+                    break
+                data += more
+            n = resp.read(1)
+            meta = resp.read(n[0] * 16) if n and n[0] else b""
+            if len(meta) > RADIO_META_MAX:
+                raise ValueError("bad metadata")
+            title = icy_title(meta) if meta else None
+            if self.out:
+                self._write(data)
+            else:
+                pending += data
+            if title is not None and title != self.now:
+                self.now = title
+                if self.split:
+                    self._open(title, ext)
+            if self.split and self.out is None and (
+                    title is not None or len(pending) > metaint * 4):
+                # no title said yet: the first file without one
+                self._open(self.now, ext)
+            if self.out and pending:
+                self._write(pending)
+                pending = b""
+        if pending and not self.cancelled:
+            if not self.out:
+                self._open(self.now, ext)
+            self._write(pending)
+
+    def _record_hls(self, url):
+        """HLS (pieces of a playlist): ffmpeg reads it; no titles, one file"""
+        ffmpeg = platform.find_program("ffmpeg")
+        if not ffmpeg:
+            raise OSError("ffmpeg is needed to record this station")
+        ext = self.how if self.how != "copy" else "mka"
+        path = os.path.join(self.folder, f"{self.base}.{ext}")
+        codec = ["-c", "copy"] if self.how == "copy" else \
+            ["-c:a", "libmp3lame" if self.how == "mp3" else "libopus",
+             "-b:a", f"{self.kbps}k"]
+        proc = subprocess.Popen(
+            [ffmpeg, "-nostdin", "-loglevel", "error", "-i", url, "-vn",
+             *codec, "-y", path], stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            **platform._popen_flags(True))
+        self.path = path
+        self.progress.file = path
+        self.progress.files = 1
+        while proc.poll() is None:
+            if self.cancelled:
+                proc.terminate()
+                break
+            try:
+                self.progress.done = os.path.getsize(path)
+            except OSError:
+                pass
+            time.sleep(0.5)
+        try:
+            proc.wait(10)
+            self.progress.done = os.path.getsize(path)
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+
+    # --- as a Download --------------------------------------------------
+
+    def poll(self):
+        """whether something changed"""
+        now = time.monotonic()
+        t0, s0 = self._last
+        if now - t0 >= 1:
+            self.progress.speed = (self.progress.done - s0) / (now - t0)
+            self._last = (now, self.progress.done)
+        return True
+
+    def running(self):
+        return self.status is None
+
+    def cancel(self):
+        """stop recording: what is in the files stays"""
+        self.cancelled = True
+        resp = self._resp
+        if resp is not None:
+            try:
+                resp.close()
+            except OSError:
+                pass
+
+    def wait(self, timeout=None):
+        self._thread.join(timeout)
+        return self.status is not None
+
+    def ok(self):
+        return self.progress.done > 0
+
+    def file(self):
+        return self.folder if self.split else self.path

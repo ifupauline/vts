@@ -64,6 +64,31 @@ SOUNDCLOUD_KEY = "TestKeyTestKeyTestKeyTestKey0123"
 sc_keys = []
 site_files = {}
 sponsor_asked = []
+radio_asked = []
+ICY_METAINT = 4000
+# the songs the test station plays, and how many bytes of each
+ICY_SONGS = (("Artist One - First Song", 12000), ("Artist Two - Second",
+                                                  12000),
+             ("Artist Three - Third", 8000))
+
+
+_icy_sound = []
+
+
+def icy_sound():
+    """some seconds of MP3 (a tone), for the test station"""
+    if not _icy_sound:
+        import shutil
+        import subprocess
+        data = b""
+        if shutil.which("ffmpeg"):
+            r = subprocess.run(
+                ["ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i",
+                 "sine=frequency=440:duration=4", "-b:a", "32k", "-f", "mp3",
+                 "-"], capture_output=True, timeout=60)
+            data = r.stdout
+        _icy_sound.append(data or b"\xff\xfb\x10\x00" * 4096)
+    return _icy_sound[0]
 
 
 def fixture_for(endpoint, body):
@@ -114,6 +139,39 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def icy_station(self):
+        """the test station: real MP3 sound (made by ffmpeg when it is
+        there), the songs of ICY_SONGS, their titles in between when the
+        client asks (Icy-MetaData: 1), then the end"""
+        meta = self.headers.get("Icy-MetaData") == "1"
+        self.send_response(200)
+        self.send_header("Content-Type", "audio/mpeg")
+        self.send_header("icy-name", "Test FM")
+        self.send_header("icy-br", "128")
+        if meta:
+            self.send_header("icy-metaint", str(ICY_METAINT))
+        self.end_headers()
+        sound = icy_sound()
+        out = bytearray()
+        title = None
+        pos = 0
+        for name, size in ICY_SONGS:
+            for _ in range(size):
+                if meta and pos and pos % ICY_METAINT == 0:
+                    if name != title:
+                        text = f"StreamTitle='{name}';".encode()
+                        n = (len(text) + 15) // 16
+                        out += bytes([n]) + text.ljust(n * 16, b"\0")
+                        title = name
+                    else:
+                        out += b"\0"
+                out.append(sound[pos % len(sound)])
+                pos += 1
+        try:
+            self.wfile.write(bytes(out))
+        except OSError:
+            pass
+
     def handle_any(self):
         with lock:
             connections.add(self.client_address)
@@ -160,6 +218,28 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 self.send(200, '{"contents": {}}',
                           [("Content-Type", "application/json")])
+        elif fixtures and url.path.startswith("/radio/"):
+            # the radio directories: by the address asked; Radio Garden's
+            # address of a station sends to the test's own station
+            asked = self.path[len("/radio/"):]
+            if asked.startswith("rg/ara/content/listen/"):
+                self.send(302, "", [("Location", "/icy/station.mp3")])
+                return
+            e = fixture_for("radio", json.dumps({"path": asked}))
+            with lock:
+                radio_asked.append(asked)
+            if e:
+                ctype = "audio/x-scpls" if e["file"].endswith(".pls") \
+                    else "application/json"
+                self.send(200, read_fixture(e["file"]),
+                          [("Content-Type", ctype)])
+            else:
+                self.send(404, "[]")
+        elif url.path == "/icy/station.mp3":
+            # a station, as Icecast sends one: its sound, and every
+            # ICY_METAINT bytes, when asked, what it plays
+            self.icy_station()
+            return
         elif fixtures and url.path.startswith("/soop/"):
             # SOOP's answers: by the address asked, host/path?query
             asked = self.path[len("/soop/"):]
@@ -283,7 +363,7 @@ class Handler(BaseHTTPRequestHandler):
                 else:
                     self.send(404, "{}")
         elif url.path in ("/twitch.json", "/soop.json", "/soundcloud.json",
-                          "/ytmusic.json"):
+                          "/ytmusic.json", "/radio.json"):
             # newer descriptions of Twitch and SOOP in "the repository"
             with lock:
                 if self.command == "POST":

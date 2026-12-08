@@ -29,6 +29,7 @@ PANE_MIN_COLS = 100  # the preview needs a terminal this wide
 MAX_DEPTH = 32
 SEEK = 10  # seconds, , and .
 QUALITY_SETTING = None  # as the settings say
+RADIO_FALLBACKS = 4  # a station's qualities tried, the one asked first
 
 _KEYS = {
     curses.KEY_UP: "UP", curses.KEY_DOWN: "DOWN", curses.KEY_LEFT: "LEFT",
@@ -76,7 +77,7 @@ def read_key(timeout):
     return _CHARS.get(k, k)
 
 
-# Alt+1 to Alt+5: the site
+# Alt+1 to Alt+6: the site
 ALT_SITES = {f"M-{i + 1}": s for i, s in enumerate(sites.SITES)}
 # in the top bar
 SHORT_NAMES = {"ytmusic": "YT Music"}
@@ -168,9 +169,9 @@ HELP = (
     "  Backspace h Esc                         back",
     "  1 Home  2 Favourites  3 Library  4 Settings  L live now",
     "  b                                       the next site: YouTube,"
-    " Twitch, SOOP, SoundCloud, YT Music",
-    "  Alt+1 to Alt+5                          YouTube, Twitch, SOOP, "
-    "SoundCloud, YT Music",
+    " Twitch, SOOP, SoundCloud, YT Music, Radio",
+    "  Alt+1 to Alt+6                          YouTube, Twitch, SOOP, "
+    "SoundCloud, YT Music, Radio",
     "  /  s                                    search (recent ones first)",
     "  r                                       reload",
     "On a video",
@@ -234,6 +235,9 @@ class App:
     def home_of(self, site):
         """the Home of @site"""
         from vts.tui import screens as S
+        if site == "radio":
+            from vts.tui import radio as R
+            return R.home(self)
         return S.home(self) if site == "youtube" else S.site_home(self, site)
 
     def go_site(self, site):
@@ -341,14 +345,23 @@ class App:
             _, pos, length = self.player.now()
             mark = "❚❚" if self.player.paused else "▶"
             cur = self.player.current()
-            if cur is not None and sites.is_live(cur["id"]):
-                # a live stream has no length: how long it was watched
-                length_s = "live"
+            if cur is not None and sites.is_radio(cur["id"]):
+                # a radio: how long it played, and what it plays now
+                right += (f"{mark} {util.format_time(max(0, pos))} "
+                          f"{self.playing or ''}"
+                          + (f" ♪ {cur['now']}" if cur["now"] else "") + " ")
             else:
-                length_s = util.format_time(length) if length else "--"
-            right += (f"{mark} {util.format_time(max(0, pos))}/{length_s} "
-                      f"{self.playing or ''} ")
-        w = min(T.width(right), max(0, D.cols() - x) // 2)
+                if cur is not None and sites.is_live(cur["id"]):
+                    # a live stream has no length: how long it was watched
+                    length_s = "live"
+                else:
+                    length_s = util.format_time(length) if length else "--"
+                right += (f"{mark} {util.format_time(max(0, pos))}/"
+                          f"{length_s} {self.playing or ''} ")
+        # what plays and downloads first; where it is in what is left (at
+        # least its start)
+        room = max(0, D.cols() - x)
+        w = min(T.width(right), max(room // 2, room - 18))
         D.text(0, x, left, D.cols() - x - w - 1,
                D.pair(D.C_BAR) | curses.A_BOLD)
         if w:
@@ -396,6 +409,13 @@ class App:
         def parts(*ss):
             return " · ".join(s for s in ss if s)
         other = sites.site_of(it["id"]) != "youtube"
+        if sites.site_of(it["id"]) == "radio":
+            if it.kind == "category":
+                return it["views"] or ""
+            # a station: where, how good, what it plays
+            return parts(it["channel"], it["views"] or it["quality"],
+                         it["genres"], "▶ playing" if self.radio_playing(it)
+                         else None)
         if it.kind == "channel" and other:
             if "live" in it.f:
                 return parts(None if badge else "LIVE", it["locked"],
@@ -847,6 +867,13 @@ class App:
         if not it:
             return
         site = sites.site_of(it["id"])
+        if site == "radio":
+            from vts.tui import radio as R
+            if it.kind == "category":
+                R.open_node(self, it)
+            elif sites.is_radio(it["id"]):
+                self.play_radio(it)
+            return
         if site != "youtube":
             if it.kind == "category":
                 self.push(S.site_category(self, it["id"], it["title"]))
@@ -887,7 +914,9 @@ class App:
             if not ident:
                 continue
             self.go_site(site)
-            if sites.valid_channel_id(ident):
+            if sites.is_radio(ident):
+                self.play_radio(Item("channel", id=ident, title=q))
+            elif sites.valid_channel_id(ident):
                 self.push(S.site_channel(self, ident))
             elif sites.valid_playlist_id(ident):
                 self.push(S.site_playlist(self, ident))
@@ -1191,6 +1220,149 @@ class App:
         if self.restart(self.play_opts(q, sound)):
             self.quality, self.sound = q, sound
             self.say(f"Playing in {player.play_name(q, sound)}")
+
+    # --- the radio ---------------------------------------------------------
+
+    def radio_playing(self, it):
+        cur = self.player.current() if self.player else None
+        return cur is not None and it is not None and cur["id"] == it["id"]
+
+    def radio_key(self, it, key):
+        """Enter, p, a, Q, d and f on a radio station"""
+        if key == "f":
+            self.favourite(it["id"], it["title"], it["channel"])
+        elif key == "d":
+            self.record_radio(it)
+        elif key == "Q":
+            st = self.radio_station(it)
+            if st is None:
+                return
+            pick = self.choose_radio_quality(st, "Play in which quality?")
+            if pick is not None:
+                self.play_radio(st, pick)
+        else:
+            self.play_radio(it)
+
+    def radio_station(self, it):
+        """@it with its qualities (variants): asked when a favourite or what
+        was played lately doesn't have them"""
+        if it["variants"]:
+            return it
+        self.busy("Asking for the station...")
+        try:
+            st = sites.get("radio").station(it["id"])
+        except sites.SiteError as e:
+            self.failed(e)
+            return None
+        return st
+
+    def choose_radio_quality(self, st, title):
+        """the index of one of the station's qualities, from a menu"""
+        names = [v["label"] for v in st["variants"]]
+        if len(names) == 1:
+            names[0] += " (the only one listed)"
+        pick = self.choose(title, names, self.radio_default(st))
+        return pick if pick >= 0 else None
+
+    def radio_default(self, st):
+        """the quality the radio.quality setting asks for: the best one not
+        above it"""
+        cap = self.cfg.radio_quality
+        vs = st["variants"]
+        if cap == "best" or not vs:
+            return 0
+        cap = int(cap)
+        for i, v in enumerate(vs):
+            if v["kbps"] and v["kbps"] <= cap:
+                return i
+        return len(vs) - 1
+
+    def play_radio(self, it, pick=None):
+        """a station: the address of the quality asked (the setting's by
+        default) asked now, the others after it in case it fails"""
+        st = self.radio_station(it)
+        if st is None:
+            return
+        if pick is None:
+            pick = self.radio_default(st)
+        vs = st["variants"]
+        order = [vs[pick]] + [v for i, v in enumerate(vs) if i != pick]
+        tracks = []
+        why = None
+        self.busy(f"Tuning in to {st['title']}...")
+        for v in order[:RADIO_FALLBACKS]:
+            try:
+                urls = sites.get("radio").streams(v)
+            except sites.SiteError as e:
+                why = why or e
+                continue
+            for u in urls[:3]:
+                tracks.append(Item(
+                    "video", id=st["id"], title=st["title"],
+                    channel=st["channel"], live=True, stream=u,
+                    quality=v["label"], genres=st["genres"]))
+        if not tracks:
+            self.failed(why or sites.SiteError("no stream for this station"))
+            return
+        self.stop_player()
+        o = self.play_opts(config.QUALITY_AUDIO, self.cfg.sound_quality)
+        o.resume = False
+        try:
+            self.player = player.Player(self.cfg.player, self.lib, tracks, o)
+        except player.PlayError as e:
+            self.say(str(e), True)
+            return
+        self.quality, self.sound = o.quality, o.sound
+        self.playing = st["title"]
+        self.say(f"Playing {st['title']}, {tracks[0]['quality']}"
+                 + (f" ({len(tracks) - 1} more addresses if it fails)"
+                    if len(tracks) > 1 else ""))
+
+    def record_radio(self, it):
+        """d on a station: its stream written to files, as broadcast or
+        in a lower quality, in one file or a file a song"""
+        st = self.radio_station(it)
+        if st is None:
+            return
+        pick = 0
+        if len(st["variants"]) > 1:
+            pick = self.choose_radio_quality(st, "Record which stream?")
+            if pick is None:
+                return
+        v = st["variants"][pick]
+        ways = player.radio_record_choices(v)
+        names = [w[0] for w in ways]
+        n = self.choose(f"Record {st['title']} ({v['label']}) as", names, 0)
+        if n < 0:
+            return
+        how = ways[n]
+        split = self.choose(
+            "In", ["One file", "One file a song (cut where the station "
+                   "says a new title)"], 1 if self.cfg.radio_split else 0)
+        if split < 0:
+            return
+        try:
+            urls = sites.get("radio").streams(v)
+            folder = self.cfg.downloads_dir()
+        except sites.SiteError as e:
+            self.failed(e)
+            return
+        except OSError:
+            folder = None
+        if not folder:
+            self.say("the folder for downloads can't be made: see downloads "
+                     "in the settings", True)
+            return
+        try:
+            rec = player.RadioRecording(folder, st, urls, how[1], how[2],
+                                        split == 1, v)
+        except OSError as e:
+            self.say(f"The recording didn't start: {e}", True)
+            return
+        self.downloads.append(DownloadJob(rec, st, folder,
+                                          f"Recording, {how[0]}"))
+        self.say("Recording: the top bar follows it; - on it in Library's "
+                 "Downloads stops it")
 
     def play(self, items, quality=QUALITY_SETTING, sound=None):
         # a new video: the subtitles of the settings
@@ -1704,6 +1876,9 @@ class App:
             s.sel = 0
         elif key in ("END", "G"):
             s.sel = max(0, n - 1)
+        elif it is not None and sites.is_radio(it["id"]) and \
+                key in ENTER_KEYS + ("p", "a", "Q", "d", "f"):
+            self.radio_key(it, key)
         elif key in ENTER_KEYS:
             self.open(it)
         elif key == "p":
@@ -1831,6 +2006,8 @@ class App:
                 "playlist (or a link)" if self.site == "soundcloud" else
                 "Find a YouTube Music artist, song, album or playlist (or a "
                 "link)" if self.site == "ytmusic" else
+                "Find a radio station or a city (or a radio.garden link)"
+                if self.site == "radio" else
                 f"Find a {sites.NAMES[self.site]} channel (its name, or a "
                 "link)", suggest=yt, recent=yt)
             if q:
@@ -1839,7 +2016,12 @@ class App:
                         self.lib.search_add(q)
                     except LibError:
                         pass
-                if not self.open_link(q):
+                if self.open_link(q):
+                    pass
+                elif self.site == "radio":
+                    from vts.tui import radio as R
+                    R.search(self, q)
+                else:
                     self.push(S.search(self, q) if yt else
                               S.site_search(self, self.site, q))
         elif key == "r":

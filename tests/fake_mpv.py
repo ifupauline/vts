@@ -125,7 +125,9 @@ def main():
         return 2
     sock_path = next(a.split("=", 1)[1] for a in args
                      if a.startswith("--input-ipc-server="))
-    files = [a for a in args if a.startswith("https://")]
+    # (and a radio's stream, from the tests' server)
+    files = [a for a in args if a.startswith("https://") or
+             (a.startswith("http://") and "/radio/" in a)]
     plan = json.loads(os.environ.get("FAKE_PLAN", "null")) or \
         [[100, 100] for _ in files]
 
@@ -172,6 +174,11 @@ def main():
                     "name": "media-title", "data": f"Fake video {i + 1}"})
         send(conn, {"event": "property-change", "id": 3,
                     "name": "duration", "data": length})
+        if os.environ.get("FAKE_METADATA"):
+            # a radio's: what it says it plays
+            send(conn, {"event": "property-change", "id": 7,
+                        "name": "metadata",
+                        "data": json.loads(os.environ["FAKE_METADATA"])})
         for t in range(0, pos + 1, max(1, pos // 5) if pos else 1):
             send(conn, {"event": "property-change", "id": 2,
                         "name": "time-pos", "data": float(t)})

@@ -46,7 +46,7 @@ version = { attr = "vts.__version__" }
 
 [tool.setuptools.package-data]
 vts = ["youtube.json", "twitch.json", "soop.json", "soundcloud.json",
-       "ytmusic.json"]
+       "ytmusic.json", "radio.json"]
 
 [tool.ruff]
 line-length = 79

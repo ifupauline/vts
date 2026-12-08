@@ -1,9 +1,10 @@
 # VTS, the Video Terminal Shell
 
-YouTube, Twitch, SOOP, SoundCloud and YouTube Music in your terminal,
-**with no ads, and everything downloadable in the format you want**:
-videos up to 4K, the sound as MP3, M4A, Opus or FLAC, whole playlists,
-channels, albums and past broadcasts, with one key. No account, no
+YouTube, Twitch, SOOP, SoundCloud, YouTube Music and the world's radio
+stations in your terminal, **with no ads, and everything downloadable in
+the format you want**: videos up to 4K, the sound as MP3, M4A, Opus or
+FLAC, whole playlists, channels, albums and past broadcasts, with one
+key; radios recorded live, a file a song. No account, no
 recommendations. For Linux and Windows.
 
 ![Search results, with the selected video and its thumbnail on the right](doc/screenshots/search.svg)
@@ -23,7 +24,7 @@ keep browsing.
   playlist or channel, a SoundCloud artist or album, a YouTube Music
   album, in one go (skipping what you already have). Twitch and SOOP
   past broadcasts and clips download too, and `d` on a live stream
-  records it to a file while it runs. The same keys on all five sites.
+  records it to a file while it runs. The same keys on all the sites.
 - **No algorithm.** No recommendations, no trending, no autoplay into
   what someone else chose for you, no endless feed built to keep you
   watching. You see what you searched for and what your favourite
@@ -35,10 +36,16 @@ keep browsing.
 - **No account, nothing collected.** You never sign in anywhere. Your
   favourites, history, Watch later and playlists stay on your computer,
   and vts sends no telemetry.
-- **Five sites, one place.** One list of favourites, one history, and one
+- **Six sites, one place.** One list of favourites, one history, and one
   `L` screen that shows who is live right now on YouTube, Twitch and
-  SOOP. `b` goes from one site to the next, Alt+1 to Alt+5 straight to
+  SOOP. `b` goes from one site to the next, Alt+1 to Alt+6 straight to
   one.
+- **The world's radios.** Some 50,000 stations by country, city, genre
+  or name, as on Radio Garden, with SomaFM's channels: pick the stream's
+  quality, see what plays (the song, the show) and where the station is,
+  record it live, in one file or a file a song, never in a higher
+  bitrate than it broadcasts. Where a station streams from is asked each
+  time it plays, so one that moves still plays.
 - **Told, not hooked.** A desktop notification for each new video,
   track or past broadcast of your favourites, and (if you want) when one
   goes live, even with vts closed. Nothing else.
@@ -56,15 +63,15 @@ keep browsing.
 
 ## What each site has
 
-| | YouTube | Twitch | SOOP | SoundCloud | YouTube Music |
-| --- | --- | --- | --- | --- | --- |
-| Search | videos, Shorts, channels, playlists, live; the website's filters; suggestions | channels, categories | channels, categories, past broadcasts by title | artists, tracks, playlists, albums | songs, albums, singles, artists, playlists |
-| Your Home | new videos of your favourites | who is live, the rest greyed | who is live, new past broadcasts, those to finish | new tracks of your artists, with their length | new releases of your artists |
-| Watch or listen | any quality to 4K, subtitles, speed, chapters, sound only, SponsorBlock | live without ads, low latency, from its start; past broadcasts, highlights, clips | live, past broadcasts (다시보기), highlights, Catch | the sound, with the track's picture | songs with their cover, music videos, lyrics |
-| A channel's page | Videos, Shorts, Live, Playlists, Podcasts, Posts; search in it | past broadcasts, highlights, uploads, clips | past broadcasts, highlights, Catch, all videos, posts and notices | tracks, popular, albums, playlists, reposts, likes | songs, albums, singles & EPs, videos, playlists |
-| Download | videos, sound, whole playlists and channels | past broadcasts, clips; record live | past broadcasts; record live | tracks, whole albums and artists | songs, whole albums and playlists |
-| Notifications | new videos; going live | going live | going live; new past broadcasts | new tracks | new releases |
-| Also | comments (top or newest), dislikes (Return YouTube Dislike), Google Takeout import | categories by language | categories | | |
+| | YouTube | Twitch | SOOP | SoundCloud | YouTube Music | Radio |
+| --- | --- | --- | --- | --- | --- | --- |
+| Search | videos, Shorts, channels, playlists, live; the website's filters; suggestions | channels, categories | channels, categories, past broadcasts by title | artists, tracks, playlists, albums | songs, albums, singles, artists, playlists | stations, countries, cities |
+| Your Home | new videos of your favourites | who is live, the rest greyed | who is live, new past broadcasts, those to finish | new tracks of your artists, with their length | new releases of your artists | what plays, favourite stations, those played lately |
+| Watch or listen | any quality to 4K, subtitles, speed, chapters, sound only, SponsorBlock | live without ads, low latency, from its start; past broadcasts, highlights, clips | live, past broadcasts (다시보기), highlights, Catch | the sound, with the track's picture | songs with their cover, music videos, lyrics | the quality you pick, what plays now, another quality if it fails |
+| Browse | a channel's Videos, Shorts, Live, Playlists, Podcasts, Posts; search in it | a channel's past broadcasts, highlights, uploads, clips | a channel's past broadcasts, highlights, Catch, all videos, posts and notices | an artist's tracks, popular, albums, playlists, reposts, likes | an artist's songs, albums, singles & EPs, videos, playlists | countries, their cities and regions, genres, SomaFM |
+| Download | videos, sound, whole playlists and channels | past broadcasts, clips; record live | past broadcasts; record live | tracks, whole albums and artists | songs, whole albums and playlists | record live, a file a song |
+| Notifications | new videos; going live | going live | going live; new past broadcasts | new tracks | new releases | |
+| Also | comments (top or newest), dislikes (Return YouTube Dislike), Google Takeout import | categories by language | categories | | | from Radio Browser, Radio Garden and SomaFM |
 
 Resumed where you stopped, everywhere. Every site's favourites export and
 import (OPML or CSV).
@@ -98,22 +105,22 @@ age-restricted and members-only videos.
 | ![Search suggestions as you type](doc/screenshots/suggestions.svg) | ![Settings: each one explained, changed in place](doc/screenshots/settings.svg) |
 | ![Twitch: your favourite channels, the live ones first](doc/screenshots/twitch.svg) | ![SOOP: a channel, live now, and its past broadcasts](doc/screenshots/soop.svg) |
 | ![SoundCloud: an artist, its tabs, its most played tracks](doc/screenshots/soundcloud.svg) | ![YouTube Music: an artist, its songs, albums and singles](doc/screenshots/ytmusic.svg) |
-| ![Live now: your favourites live on YouTube, Twitch and SOOP](doc/screenshots/live.svg) | |
+| ![Live now: your favourites live on YouTube, Twitch and SOOP](doc/screenshots/live.svg) | ![The Radio: what plays, the places to browse, your stations](doc/screenshots/radio.svg) |
 
 In the app, `?` shows the keys. The main ones:
 
 | Key                 | What                                              |
 | ------------------- | ------------------------------------------------- |
 | `1` `2` `3` `4`     | Home, Favourites, Library, Settings               |
-| `b`                 | the next site: YouTube, Twitch, SOOP, SoundCloud, YouTube Music |
-| Alt+`1` to `5`      | YouTube, Twitch, SOOP, SoundCloud, YouTube Music  |
+| `b`                 | the next site: YouTube, Twitch, SOOP, SoundCloud, YouTube Music, Radio |
+| Alt+`1` to `6`      | YouTube, Twitch, SOOP, SoundCloud, YouTube Music, Radio |
 | `L`                 | Live now: your favourites live on YouTube, Twitch and SOOP |
 | `/`                 | search (recent searches, suggestions as you type, `F` for filters; Esc cancels); a link or an @handle opens what it names, a handle without its @ is found too |
 | Enter, Backspace    | open, back                                        |
 | `p` `P` `a`         | play, play from here on, sound only               |
 | `Q`                 | play in a quality you choose (144p to 4K, or the sound only: high, medium or low) |
 | `u`                 | choose the subtitles (also while it plays)        |
-| `d`                 | download the video in a quality, or the sound (high, medium or low quality); on a Twitch or SOOP live stream, record it until you stop it |
+| `d`                 | download the video in a quality, or the sound (high, medium or low quality); on a Twitch or SOOP live stream or a radio station, record it until you stop it |
 | `R`                 | a Twitch live stream from its start |
 | `Y`                 | the lyrics of a YouTube Music song (or of the one playing) |
 | `w` `+` `A`         | Watch later, add to a playlist, add to what plays |
@@ -193,7 +200,7 @@ Nothing to do by hand: vts keeps itself and what it uses up to date.
   `vts check`) fetches the latest one from this repository, checks it,
   and keeps it only if it is complete and newer. The other sites'
   descriptions (`twitch.json`, `soop.json`, `soundcloud.json`,
-  `ytmusic.json`) are kept up to date the same way.
+  `ytmusic.json`, `radio.json`) are kept up to date the same way.
 - Once a day the app asks GitHub whether there is a newer vts. If there
   is, it is installed after you quit the app, in the background, and
   the next start says so ("vts was updated").
@@ -289,8 +296,8 @@ sends nothing anywhere: no account, no telemetry.
 | Library: favourites, history, Watch later, playlists, recent searches, the list of downloads (SQLite) | `%LOCALAPPDATA%\vts\vts.db` (with `vts.db-wal` and `vts.db-shm`) |
 | The site you were on, for `start_site = last` | `%LOCALAPPDATA%\vts\last-site` |
 | vts updating itself: the newer version to install when you quit (`vts-pending`), the one installed (`vts-commit`), what happened, said at the next start (`self-update.json`) | `%LOCALAPPDATA%\vts` |
-| Cache, safe to delete: thumbnails (`thumbs`), the latest rules (`rules.json`) and descriptions of Twitch, SOOP, SoundCloud and YouTube Music (`twitch.json`, `soop.json`, `soundcloud.json`, `ytmusic.json`), SoundCloud's key (`soundcloud-key`), YouTube's web client version (`client`), when updates last ran (`checked-*`), yt-dlp's version (`yt-dlp-version`), the app's log (`vts.log`), mpv's (`mpv.log`) and Streamlink's (`streamlink.log`) | `%LOCALAPPDATA%\vts\cache` |
-| Downloads and recordings of live streams | your Downloads folder, or the `downloads` setting |
+| Cache, safe to delete: thumbnails (`thumbs`), the latest rules (`rules.json`) and descriptions of Twitch, SOOP, SoundCloud, YouTube Music and the radio directories (`twitch.json`, `soop.json`, `soundcloud.json`, `ytmusic.json`, `radio.json`), Radio Garden's cities (`radio-places.json`), SoundCloud's key (`soundcloud-key`), YouTube's web client version (`client`), when updates last ran (`checked-*`), yt-dlp's version (`yt-dlp-version`), the app's log (`vts.log`), mpv's (`mpv.log`) and Streamlink's (`streamlink.log`) | `%LOCALAPPDATA%\vts\cache` |
+| Downloads, and recordings of live streams and radios | your Downloads folder, or the `downloads` setting |
 | What `D` downloaded, to skip it next time (`downloads_skip`) | `%LOCALAPPDATA%\vts\downloaded.txt` |
 | The program | `%USERPROFILE%\.local\bin\vts.exe`, and its Python environment in pipx's folder (`py -m pipx environment` says where), Streamlink (for Twitch's and SOOP's live streams) inside it |
 | Check of new videos, only after `vts check --install` | a task named `vts-check` in Task Scheduler |
@@ -311,7 +318,7 @@ Nothing else: no service, nothing at startup.
 | vts updating itself (the same files as on Windows) | `~/.local/share/vts` |
 | Cache, safe to delete (the same files as on Windows) | `~/.cache/vts` |
 | mpv's connection while a video plays, removed after | `$XDG_RUNTIME_DIR/vts` |
-| Downloads and recordings of live streams | `~/Downloads`, or the `downloads` setting |
+| Downloads, and recordings of live streams and radios | `~/Downloads`, or the `downloads` setting |
 | What `D` downloaded, to skip it next time | `~/.local/share/vts/downloaded.txt` |
 | The program | `~/.local/bin/vts`, and its Python environment in pipx's folder (`pipx environment` says where), Streamlink inside it |
 | Check of new videos, only after `vts check --install` | `~/.config/systemd/user/vts-check.service` and `vts-check.timer` |

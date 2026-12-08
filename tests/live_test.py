@@ -285,7 +285,7 @@ SOOP_QUERIES = ("스타", "롤", "발로란트")
 def site(key):
     sys.path.insert(0, ROOT)
     for name in ("VTS_TWITCH_URL", "VTS_SOOP_URL", "VTS_SOUNDCLOUD_URL",
-                 "VTS_YTMUSIC_URL"):
+                 "VTS_YTMUSIC_URL", "VTS_RADIO_URL"):
         os.environ.pop(name, None)
     from vts import sites
     return sites, sites.get(key)
@@ -448,11 +448,56 @@ def check_ytmusic(vts, env):
         raise AssertionError("no lyrics for One More Time")
 
 
+def check_radio(vts, env):
+    """the real radio directories: countries, a country's cities and
+    regions, genres, SomaFM, search, a station's qualities and the
+    address of its stream, and a few seconds recorded with its titles"""
+    sites, r = site("radio")
+    from vts import player
+    countries = r.countries()
+    at_least(countries, 150, "countries")
+    fr = next(c for c in countries if c["cc"] == "FR")
+    cities, regions, top = r.country("FR", fr["title"])
+    at_least(cities, 50, "French cities (Radio Garden)")
+    at_least(regions, 5, "French regions (Radio Browser)")
+    at_least(top, 50, "French stations")
+    has(top[0], "id", "title", "channel", "views")
+    paris = next(c for c in cities if c["title"] == "Paris")
+    at_least(r.city(paris["code"]).items, 100, "stations of Paris")
+    genres = [g["title"] for g in r.genres()]
+    at_least(genres, 100, "genres")
+    for where in ("usa", "germany", "radio"):
+        if where in genres:
+            raise AssertionError(f"genres: {where} is one")
+    at_least(r.genre("jazz").items, 50, "jazz stations")
+    soma = r.soma()
+    at_least(soma, 30, "SomaFM's channels")
+    gs = next(it for it in soma if it["id"] == "radio:soma.groovesalad")
+    at_least(gs["variants"], 3, "Groove Salad's qualities")
+    stations, places = r.find("fip")
+    at_least(stations, 5, "stations named fip")
+    if not any(it["id"].startswith("radio:rg.") for it in stations):
+        raise AssertionError("find fip: nothing from Radio Garden")
+    fip = r.station(stations[0]["id"])
+    at_least(r.streams(fip["variants"][0]), 1, "FIP's address")
+    # SomaFM's stream, recorded a few seconds, with its titles
+    urls = r.streams(gs["variants"][-1])
+    work = tempfile.mkdtemp(prefix="vts-radio-")
+    rec = player.RadioRecording(work, gs, urls, variant=gs["variants"][-1])
+    time.sleep(8)
+    rec.cancel()
+    rec.wait(20)
+    if not rec.ok() or not rec.now:
+        raise AssertionError(f"recording Groove Salad: {rec.progress.error}"
+                             f" ({rec.progress.done} bytes, title "
+                             f"{rec.now!r})")
+
+
 CHECKS = [check_search, check_filters, check_video, check_chapters,
           check_comments, check_channel, check_youtube_live,
           check_posts_podcasts, check_playlist,
           check_feed, check_suggest, check_doctor, check_twitch, check_soop,
-          check_soundcloud, check_ytmusic]
+          check_soundcloud, check_ytmusic, check_radio]
 
 
 def main():

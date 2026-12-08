@@ -20,13 +20,19 @@ their site, so that one library holds them all:
     ytmusic:UC...         a YouTube Music artist
     ytmusic:track:VIDEO   a song (or a music video): a YouTube video
     ytmusic:set:ID        an album (MPREb_...) or a playlist
+    radio:rb.UUID         a radio station of Radio Browser
+    radio:rg.ID           ... of Radio Garden
+    radio:soma.ID         ... of SomaFM
 """
+
+import re
 
 from vts import rules
 
-SITES = ("youtube", "twitch", "soop", "soundcloud", "ytmusic")
+SITES = ("youtube", "twitch", "soop", "soundcloud", "ytmusic", "radio")
 NAMES = {"youtube": "YouTube", "twitch": "Twitch", "soop": "SOOP",
-         "soundcloud": "SoundCloud", "ytmusic": "YouTube Music"}
+         "soundcloud": "SoundCloud", "ytmusic": "YouTube Music",
+         "radio": "Radio"}
 # the sites with live streams (SoundCloud has none)
 LIVE_SITES = ("twitch", "soop")
 # the sites of music: sound first, artists, albums, new tracks checked
@@ -54,9 +60,29 @@ def _number(s):
         1 <= len(s) <= 20
 
 
-# SoundCloud: an artist by the number SoundCloud gives (soundcloud:2976616)
+_UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-"
+                   r"[0-9a-f]{12}")
+
+
+def radio_station(s):
+    """a radio station, by where it is listed: rb.UUID (Radio Browser),
+    rg.ID (Radio Garden), soma.ID (SomaFM)"""
+    if not isinstance(s, str) or not s.isascii():
+        return False
+    where, _, code = s.partition(".")
+    if where == "rb":
+        return bool(_UUID.fullmatch(code))
+    if where == "rg":
+        return 4 <= len(code) <= 20 and rules.id_chars(code)
+    if where == "soma":
+        return 1 <= len(code) <= 40 and code.isalnum() and code.islower()
+    return False
+
+
+# SoundCloud: an artist by the number SoundCloud gives (soundcloud:2976616);
+# a radio station is a channel (a favourite) and what plays (the history)
 _CHANNEL = {"twitch": twitch_login, "soop": soop_id, "soundcloud": _number,
-            "ytmusic": rules.valid_channel_id}
+            "ytmusic": rules.valid_channel_id, "radio": radio_station}
 
 
 def _set(s):
@@ -116,6 +142,8 @@ def valid_video_id(s):
         return what == "track" and _number(name)
     if site == "ytmusic":
         return what == "track" and rules.valid_video_id(name)
+    if site == "radio":
+        return not what and radio_station(name)
     return False
 
 
@@ -231,6 +259,9 @@ def get(key):
         elif key == "ytmusic":
             from vts.sites.ytmusic import YTMusic
             _made[key] = YTMusic()
+        elif key == "radio":
+            from vts.sites.radio import Radio
+            _made[key] = Radio()
         else:
             raise KeyError(key)
     return _made[key]
@@ -261,6 +292,13 @@ def live_url(ident):
 def page_url(ident):
     """the web page of a Twitch or SOOP channel, stream or broadcast"""
     site, what, name = split(ident)
+    if site == "radio":
+        where, _, code = name.partition(".")
+        if where == "rg":
+            return f"https://radio.garden/listen/-/{code}"
+        if where == "soma":
+            return f"https://somafm.com/{code}/"
+        return f"https://www.radio-browser.info/history/{code}"
     if site == "ytmusic":
         if what == "track":
             return f"https://music.youtube.com/watch?v={name}"
@@ -296,6 +334,11 @@ def web_url(ident):
         return "https://w.soundcloud.com/player/?url=" + \
             urllib.parse.quote(page_url(ident), safe="")
     return page_url(ident)
+
+
+def is_radio(ident):
+    """whether @ident is a radio station"""
+    return site_of(ident) == "radio" and valid_channel_id(ident)
 
 
 def is_live(ident):

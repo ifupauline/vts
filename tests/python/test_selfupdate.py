@@ -38,7 +38,7 @@ def home(tmp_path, monkeypatch, youtube):
     os.makedirs(selfupdate.platform.data_dir(), exist_ok=True)
     yield tmp_path
     for name in ("/twitch.json", "/soop.json", "/soundcloud.json",
-                 "/ytmusic.json", "/latest-commit"):
+                 "/ytmusic.json", "/radio.json", "/latest-commit"):
         post(youtube.url + name, b"")
     sites.forget("twitch")
     sites.forget("soop")

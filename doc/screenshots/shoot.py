@@ -3,7 +3,8 @@
 """
 Make the screenshots of the README: runs vts on a pseudo terminal against
 the test server (the recorded answers of YouTube, Twitch, SOOP,
-SoundCloud and YouTube Music, made-up thumbnails), reads its screen with
+SoundCloud, YouTube Music and the radio directories, made-up thumbnails;
+tests/fake_mpv.py plays), reads its screen with
 pyte and writes each one as an SVG picture (and as PNG, for pages that
 don't show SVG, when rsvg-convert is there).
 
@@ -182,7 +183,15 @@ def main():
            "XDG_RUNTIME_DIR": os.path.join(work, "run"),
            "VTS_BASE_URL": url, "VTS_IMAGE_URL": url,
            "VTS_TWITCH_URL": url + "/gql", "VTS_SOOP_URL": url,
-           "VTS_SOUNDCLOUD_URL": url, "VTS_YTMUSIC_URL": url}
+           "VTS_SOUNDCLOUD_URL": url, "VTS_YTMUSIC_URL": url,
+           "VTS_RADIO_URL": url,
+           # the radio's player: what it says it plays, 12:34 in
+           "FAKE_PLAN": "[[754, 0]]", "FAKE_WAIT": "1",
+           "FAKE_METADATA": '{"icy-title": "Massive Attack - Teardrop"}'}
+    conf = os.path.join(work, ".config", "vts")
+    os.makedirs(conf)
+    with open(os.path.join(conf, "config"), "w") as f:
+        f.write(f"player = {os.path.join(TESTS, 'fake_mpv.py')}\n")
     # a favourite, so Home has something
     subprocess.run([vts, "fav", "add", "-g", "Science", "@kurzgesagt"],
                    env=env, check=True, capture_output=True)
@@ -267,8 +276,27 @@ def main():
         t.pump(None, 2)
         shots.append(("ytmusic", "vts: a YouTube Music artist",
                       svg(t.screen, "YouTube Music")))
+        # the Radio: a favourite station, one played (in Paris), its Home
+        t.keys("\x1b6", "Countries")
+        t.keys("/", "Find a radio station")
+        t.keys("fip\r", "(and 2 more)")
+        t.keys("f", "is a favourite")
+        t.keys("/", "Find a radio station")
+        t.keys("\x15franc\r", "3,056 stations")
+        t.keys("\r", "Most listened")
+        for _ in range(20):
+            os.write(t.fd, b"j")
+            t.pump(None, 0.05)
+        t.keys("\r", "The stations of Paris")
+        t.keys("\r", "Teardrop")
+        t.keys("x", "Stopped")
+        t.keys("j\r", "3615 Radio ♪")
+        t.keys("1", "Played lately")
+        t.pump(None, 2)
+        shots.append(("radio", "vts: the Radio",
+                      svg(t.screen, "Radio")))
+        t.keys("x", "Stopped")
         # Home quits
-        t.keys("1", "YouTube Music artists")
         os.write(t.fd, b"q")
         os.waitpid(t.pid, 0)
     finally:

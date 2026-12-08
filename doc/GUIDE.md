@@ -71,10 +71,11 @@ one question for each favourite channel).
 
 ![Live now: your favourites live on YouTube, Twitch and SOOP](screenshots/live.svg)
 
-The top bar names five sites: YouTube, Twitch, SOOP, SoundCloud and
-YouTube Music ("YT Music"). `b` goes to the next one, in its own colours
-(YouTube red, Twitch purple, SOOP blue, SoundCloud orange, YouTube Music
-light red), and Alt+1 to Alt+5 straight to one, back where you left it;
+The top bar names six sites: YouTube, Twitch, SOOP, SoundCloud,
+YouTube Music ("YT Music") and Radio. `b` goes to the next one, in its
+own colours (YouTube red, Twitch purple, SOOP blue, SoundCloud orange,
+YouTube Music light red, Radio green), and Alt+1 to Alt+6 straight to
+one, back where you left it;
 the `start_site` setting says which one vts opens on, and the `sites`
 setting leaves out of the bar (and of `b`) those you don't use.
 
@@ -164,6 +165,49 @@ album's cover, the track's artwork); `sound_window = no` plays the sound
 alone, without a window.
 
 ![A YouTube Music artist: its songs, albums and singles](screenshots/ytmusic.svg)
+
+**Radio** (the sixth site: `b` or Alt+6) plays radio stations of the
+whole world, from three free directories, with no account: Radio
+Browser (some 50,000 stations, by country, region, genre or name),
+Radio Garden (some 40,000, by city, as on its globe) and SomaFM (its own
+channels, from San Francisco). Its Home shows what plays, then
+**Browse**:
+
+- **Countries**: each country with its number of stations; Enter shows
+  its most listened stations, its cities (Radio Garden's) and its
+  regions (Radio Browser's).
+- **Genres**: jazz, rock, news, classical... the biggest first (the tags
+  that only say where a station is, or nothing, are left out).
+- **SomaFM**: its channels, each in several qualities.
+
+Then your **favourite stations** (`f` on one), and those **played
+lately** (`-` takes one away from either). `/` finds stations by name in
+the three directories, and countries and cities by their name; a
+radio.garden or somafm.com link opens its station.
+
+Enter or `p` plays a station in the quality of the `radio.quality`
+setting (the best one not above it); `Q` gives the station's qualities
+(codec and bitrate: SomaFM's channels have up to four, and the stations
+Radio Browser lists once for each quality are put together). If a stream
+doesn't play, the next address and the next quality are tried by
+themselves. What the station says it plays (the song and artist, the
+show) is in the top bar, in mpv's window title, and above the Radio's
+lists ("Now playing"), with the station's city, country and quality.
+
+vts keeps only a station's id, never the address of its stream: that is
+asked each time it plays (Radio Browser checks every station each day,
+and Radio Garden's address sends to wherever the station streams
+today), so a station that moves keeps playing.
+
+`d` records a station live into your downloads folder until you stop it
+(`-` on it in Library's Downloads): first which of its streams, then
+how, as broadcast (not re-encoded) or in MP3 or Opus at a bitrate below
+the stream's (never above it: that would only make a bigger file), and
+in one file or **a file a song**, cut where the station says a new
+title ("001 Artist - Title.mp3"..., in a folder named after the station
+and the time; `radio.split` makes it the default).
+
+![The Radio: what plays, the places to browse, your stations](screenshots/radio.svg)
 
 Live streams play through Streamlink,
 which comes with vts and leaves Twitch's ads out: `p` in the quality of
@@ -442,8 +486,8 @@ updates = yes
 | `live_sites` | some of youtube, twitch, soop: the sites `L` and `vts check` ask who is live | youtube,twitch,soop |
 | `live_notify` | some of youtube, twitch, soop, or nothing: a notification when a favourite goes live | nothing |
 | `new_replays` | some of twitch, soop, or nothing: `vts check` looks for the favourites' new past broadcasts | soop |
-| `sites` | the sites in the top bar, that `b` goes through | youtube,twitch,soop,soundcloud,ytmusic |
-| `start_site` | youtube, twitch, soop, soundcloud, ytmusic, last (the one you quit on) | youtube |
+| `sites` | the sites in the top bar, that `b` goes through | youtube,twitch,soop,soundcloud,ytmusic,radio |
+| `start_site` | youtube, twitch, soop, soundcloud, ytmusic, radio, last (the one you quit on) | youtube |
 | `twitch.quality` | best, 1080, 720, 480, 360, 160, audio | best |
 | `twitch.low_latency` | yes, no: a few seconds closer to live | no |
 | `twitch.categories` | the categories on Twitch's Home (`f` on one keeps it) | none |
@@ -453,6 +497,8 @@ updates = yes
 | `soundcloud.tabs` | an artist's tabs: tracks, popular, albums, playlists, reposts, likes | all six |
 | `ytmusic.tabs` | an artist's tabs: songs, albums, singles, videos, playlists | all five |
 | `ytmusic.video` | yes, no: music videos play with their picture | no |
+| `radio.quality` | best, 320, 256, 192, 128, 96, 64, 32: the highest bitrate (kbit/s) a station plays in | best |
+| `radio.split` | yes, no: `d` on a station records a file a song by default | no |
 | `twitch.languages` | languages of a category's streams: `en,ko`, or nothing for all | all |
 | `soop.categories` | the categories on SOOP's Home | none |
 | `soop.quality` | best, 1080, 720, 540, 360, audio: live streams | best |
@@ -466,7 +512,8 @@ follow. vts does it on its own, and keeps itself up to date too:
 - once a day, the app and `vts check` fetch the latest description of
   where things are in YouTube's answers from vts' repository. It is
   kept only if it is complete and newer than the one in use. The same
-  for Twitch's and SOOP's (`twitch.json`, `soop.json`);
+  for the other sites' (`twitch.json`, `soop.json`, `soundcloud.json`,
+  `ytmusic.json`, `radio.json`: where the radio directories are);
 - once a day, the app asks GitHub for the latest vts. A newer one is
   installed after you quit, in the background (Windows can't replace a
   running program), by pip in vts' own environment; the next start

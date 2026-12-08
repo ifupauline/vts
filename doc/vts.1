@@ -24,8 +24,8 @@ all without a Google account.
 It keeps a list of favourite channels on your computer and sends a
 desktop notification for each of their new videos.
 History, Watch later and your own playlists stay on your computer too.
-The app also shows Twitch, SOOP, SoundCloud and YouTube Music, without
-an account either.
+The app also shows Twitch, SOOP, SoundCloud and YouTube Music, and plays
+and records the world's radio stations, without an account either.
 .PP
 Without a command,
 .B vts
@@ -298,11 +298,12 @@ The main keys
 .RB ( ? " shows them all):"
 .TP 14
 .B b
-The next site (YouTube, Twitch, SOOP, SoundCloud, YouTube Music; the
+The next site (YouTube, Twitch, SOOP, SoundCloud, YouTube Music, Radio;
+the
 .B sites
 setting leaves some out), each with its screens and colours;
-.BR Alt+1 " to " Alt+5
-go straight to YouTube, Twitch, SOOP, SoundCloud, YouTube Music.
+.BR Alt+1 " to " Alt+6
+go straight to YouTube, Twitch, SOOP, SoundCloud, YouTube Music, Radio.
 Twitch's and SOOP's Home list their favourite channels, those live
 first; live streams play through Streamlink (comes with vts), and
 .B d
@@ -317,6 +318,17 @@ releases; an artist's page has its songs, albums, singles, videos and
 playlists; songs play as sound and download as sound or video;
 .B D
 downloads a whole album.
+The Radio's Home shows what plays, then where to browse (countries,
+with their cities and regions; genres; SomaFM's channels), your
+favourite stations and those played lately; its stations come from
+Radio Browser, Radio Garden and SomaFM, and the address of a station's
+stream is asked each time it plays.
+.B Q
+picks a station's quality, the top bar shows what it plays (the song,
+the show), and
+.B d
+records it live, as broadcast or in MP3 or Opus below the stream's
+bitrate, in one file or a file a song.
 .TP
 .B R
 A Twitch live stream from its start (the broadcast it records).
@@ -549,12 +561,12 @@ new past broadcasts
 .B "vts check"
 looks for (some of twitch, soop, or nothing).
 .TP
-.BR sites " = " youtube,twitch,soop,soundcloud,ytmusic
+.BR sites " = " youtube,twitch,soop,soundcloud,ytmusic,radio
 The sites of the top bar, that
 .B b
 goes through.
 .TP
-.BR start_site " = " youtube | twitch | soop | soundcloud | ytmusic | last
+.BR start_site " = " youtube | twitch | soop | soundcloud | ytmusic | radio | last
 The site vts opens on; last: the one it was on when it quit.
 .TP
 .BR twitch.quality " = " best | 1080 | 720 | 480 | 360 | 160 | audio
@@ -590,6 +602,15 @@ low\-latency mode); they may pause more on a slow connection.
 .TP
 .BR soop.quality ", " soop.vod_quality " = " best | 1080 | 720 | 540 | 360 | audio
 The quality of SOOP's live streams, and of its past broadcasts.
+.TP
+.BR radio.quality " = " best | 320 | 256 | 192 | 128 | 96 | 64 | 32
+The highest bitrate (kbit/s) a radio station plays in: its best quality
+not above it.
+.TP
+.BR radio.split " = " yes | no
+.B d
+on a radio station records a file a song by default, cut where the
+station says a new title.
 .SH UPDATES
 YouTube changes its pages often.
 Where things are in its answers is described by rules, data built into
@@ -601,7 +622,7 @@ fetch newer rules from vts' repository and keep them in
 if they are complete, newer and load without error; otherwise the
 built\-in rules stay in use.
 The other sites' descriptions
-.RI ( twitch.json ", " soop.json ", " soundcloud.json ", " ytmusic.json )
+.RI ( twitch.json ", " soop.json ", " soundcloud.json ", " ytmusic.json ", " radio.json )
 are kept up to date the same way.
 Once a day the app asks GitHub for the latest vts; a newer one is
 installed by pip, in vts' own environment, after the app quits, and the
