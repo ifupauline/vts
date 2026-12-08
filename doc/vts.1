@@ -222,12 +222,17 @@ Your playlists:
 .BI "list remove " "name video" ....
 .SS Notifications and upkeep
 .TP
-.BI "check " "\fR[\fP\-q\fR] [\fP\-n\fR] [\fP\-j\fR] [\fP\-\-no\-live\fR]\fP"
-Look for new videos of your favourite channels, print them and send a
-desktop notification for each (none with
-.BR \-n ,
-nothing printed with
-.BR \-q ).
+.BI "check " "\fR[\fP\-q\fR] [\fP\-n\fR] [\fP\-\-notify\fR] [\fP\-j\fR] [\fP\-\-no\-live\fR]\fP"
+Look for new videos of your favourite channels and print them, on a
+terminal by site, under headings (new videos, tracks, songs or past
+broadcasts, then those live now).
+With
+.B \-q
+(the timer), print nothing and send a desktop notification for each
+instead (none with
+.BR \-n );
+by hand, notifications only with
+.BR \-\-notify .
 A channel's first check only notes what is there.
 Favourite SoundCloud and YouTube Music artists are checked too: their
 new tracks (YouTube Music: the songs of their newest releases), and the

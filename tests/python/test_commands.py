@@ -269,6 +269,62 @@ def test_check_ytmusic(vts, env, monkeypatch):
         "channel/UCRr1xG_2WIDs18a6cIiCxeA,Daft Punk" in r.out, r
 
 
+@pytest.mark.skipif(os.name == "nt", reason="a pty")
+def test_check_by_hand(vts, env, monkeypatch, tmp_path):
+    # by hand: printed by site and kind, under headings, and never
+    # notified; the timer (-q) notifies
+    import pty
+    import select
+    import subprocess
+    import sys
+    for k, v in env.items():
+        monkeypatch.setenv(k, v)
+    from vts.library import Library
+    with Library() as lib:
+        lib.fav_add("soop:momo130", "effort김정우", "momo130")
+        lib.fav_add("twitch:comebacktv", "ComeBackTV", "comebacktv")
+    notifier = tmp_path / "notify-send"
+    log = tmp_path / "notes.log"
+    notifier.write_text(f"#!/bin/sh\necho \"$@\" >> {log}\n")
+    notifier.chmod(0o755)
+    assert vts("config", "set", "notifier", str(notifier)).code == 0
+    assert vts("check", "--no-live").code == 0  # noted, the first time
+    with Library() as lib:
+        newest = lib.seen_recent(0, "soop").items[0]
+        lib._run("DELETE FROM seen WHERE video_id = ?", (newest["id"],))
+    # on a terminal (a pty), with its width
+    main, sub = pty.openpty()
+    e = dict(os.environ, COLUMNS="90", LINES="40")
+    p = subprocess.Popen([sys.executable, "-m", "vts", "check"],
+                         stdin=sub, stdout=sub, stderr=subprocess.DEVNULL,
+                         env=e)
+    os.close(sub)
+    got = b""
+    while True:
+        r, _, _ = select.select([main], [], [], 30)
+        if not r:
+            break
+        try:
+            chunk = os.read(main, 65536)
+        except OSError:
+            break
+        if not chunk:
+            break
+        got += chunk
+    p.wait(30)
+    os.close(main)
+    text = got.decode().replace("\r\n", "\n")
+    lines = [ln.rstrip() for ln in text.split("\n")]
+    assert "\u2500\u2500 SOOP " in text and "\u2500\u2500 Twitch " in text, text
+    assert text.index("\u2500\u2500 Twitch ") < text.index("\u2500\u2500 SOOP ")
+    assert "  New past broadcasts (1)" in lines, text
+    assert "  Live now (1)" in lines, text
+    assert "    " + newest["title"][:20] in text
+    assert lines[-2] == "In all: 1 new, 2 live now.", lines[-3:]
+    # never notified by hand
+    assert not log.exists()
+
+
 def test_check_replays(vts, env, monkeypatch, tmp_path):
     # new_replays (soop by default): the past broadcasts of a favourite
     # noted the first time, then one not seen before is new, notified

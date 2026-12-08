@@ -83,9 +83,10 @@ def print_tsv(it):
                    length_of(it), count, when(it))))
 
 
-def details(it):
-    """the second line of a result: what it is, its length, its channel..."""
-    head = f"{it.kind} {it.get('id')}"
+def details(it, head=True):
+    """the second line of a result: what it is (not when @head is False),
+    its length, its channel..."""
+    head = f"{it.kind} {it.get('id')}" if head else None
     if it.kind == "channel":
         return parts(head, it["handle"], it["subscribers"])
     if it.kind == "playlist":

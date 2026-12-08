@@ -149,7 +149,7 @@ $ vts download -q 720 -d ~/Videos dQw4w9WgXcQ
 $ vts download --audio-format mp3 -d ~/Music dQw4w9WgXcQ
 $ vts download --audio-format mp3 --sound-quality medium dQw4w9WgXcQ
 $ vts subtitles dQw4w9WgXcQ           # then: vts play --subs de-DE ...
-$ vts check                           # new videos, and which favourites are live
+$ vts check                           # what's new and who is live, by site
 $ vts check --install                 # new videos notified every 30 minutes
 $ vts doctor                          # does everything work?
 ```

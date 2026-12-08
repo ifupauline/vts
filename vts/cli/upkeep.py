@@ -6,9 +6,9 @@ import subprocess
 import sys
 import time
 
-from vts import __version__, check, log, notify, platform, update, util
+from vts import __version__, check, log, notify, platform, text, update, util
 from vts.cli import EXIT_FAIL, EXIT_OK, EXIT_USAGE, Usage, out, print_items
-from vts.cli import print_json
+from vts.cli import details, print_json, print_tty
 from vts.library import LibError, Library
 from vts.rules import BadRules
 from vts.youtube import Client, YouTubeError
@@ -19,13 +19,15 @@ TASK = "vts-check"
 
 CHECK_USAGE = """\
 Usage: vts check [OPTION]...
-Look for new videos of your favourite channels, print them and
-send a desktop notification for each; then say which of your
-favourites are live now, on YouTube, Twitch and SOOP.
+Look for what your favourites have that's new (videos, tracks, past
+broadcasts) and print it, by site; then say which of them are live
+now. Run by its timer (-q), it prints nothing and sends a desktop
+notification for each new one instead.
 
-  -q, --quiet          print nothing (for a timer), and don't
-                       look for live streams
-  -n, --no-notify      no desktop notifications
+  -q, --quiet          print nothing but notify (for a timer), and
+                       don't look for live streams
+  -n, --no-notify      no desktop notifications, even with -q
+      --notify         desktop notifications, even run by hand
   -j, --json           print the new videos as JSON (no live)
       --no-live        don't look for live streams
       --install [MIN]  check every MIN minutes (30 by default)
@@ -193,19 +195,22 @@ def cmd_check(cfg, argv):
     import getopt
     try:
         opts, args = getopt.gnu_getopt(argv, "qnjh",
-                                       ["quiet", "no-notify", "json",
-                                        "no-live", "install", "uninstall",
-                                        "help"])
+                                       ["quiet", "no-notify", "notify",
+                                        "json", "no-live", "install",
+                                        "uninstall", "help"])
     except getopt.GetoptError:
         sys.stderr.write(check_usage())
         raise Usage() from None
     quiet = as_json = do_install = no_live = False
-    notify_on = cfg.notifications
+    # notified: by the timer only (run by hand, what's new is printed)
+    notify_on = None
     for o, _ in opts:
         if o in ("-q", "--quiet"):
             quiet = True
         elif o in ("-n", "--no-notify"):
             notify_on = False
+        elif o == "--notify":
+            notify_on = True
         elif o in ("-j", "--json"):
             as_json = True
         elif o == "--no-live":
@@ -232,6 +237,8 @@ def cmd_check(cfg, argv):
     if args:
         sys.stderr.write(check_usage())
         return EXIT_USAGE
+    if notify_on is None:
+        notify_on = quiet and cfg.notifications
     try:
         lib = Library()
     except (LibError, OSError) as e:
@@ -280,20 +287,78 @@ def cmd_check(cfg, argv):
                 lv.channels = lv.channels if shown else 0
     if as_json:
         print_json(c.fresh.to_json())
+    elif not quiet and platform.term_cols():
+        print_report(c, lv)
     elif not quiet:
+        # for scripts: a line each, as before
         print_items(c.fresh.items)
-    if not quiet and not as_json and platform.term_cols() and \
-            not c.fresh.items:
-        out(f"Nothing new from {c.channels} channel"
-            f"{'' if c.channels == 1 else 's'}.")
+        if lv and lv.channels:
+            print_live(lv)
     if not quiet and c.first:
         print(f"vts: {c.first} channel{'' if c.first == 1 else 's'} checked "
-              "for the first time: from now on, their new videos",
+              "for the first time: from now on, what's new",
               file=sys.stderr)
-    if lv and lv.channels:
-        print_live(lv)
     # a failure only when nothing at all could be read
     return EXIT_FAIL if c.channels and c.failed == c.channels else EXIT_OK
+
+
+# what's new, as each site calls it
+NEW_NAMES = {"youtube": "New videos", "twitch": "New past broadcasts",
+             "soop": "New past broadcasts", "soundcloud": "New tracks",
+             "ytmusic": "New songs"}
+
+
+def print_report(c, lv):
+    """on a terminal: by site, a heading each, then what's new and who is
+    live, under headings of their own; then a summary"""
+    from vts import sites
+    cols = platform.term_cols()
+    new = {}
+    for it in c.fresh.items:
+        new.setdefault(sites.site_of(it["id"]), []).append(it)
+    live = lv.found if lv else {}
+    n_new = n_live = 0
+    for key in sites.SITES:
+        parts = []
+        if new.get(key):
+            parts.append((NEW_NAMES.get(key, "New"), new[key]))
+            n_new += len(new[key])
+        if live.get(key):
+            parts.append(("Live now", live[key]))
+            n_live += len(live[key])
+        if not parts:
+            continue
+        name = sites.NAMES[key]
+        out()
+        out(f"\u2500\u2500 {name} " + "\u2500" *
+            max(3, min(cols, 72) - len(name) - 4))
+        for title, items in parts:
+            out()
+            out(f"  {title} ({len(items)})")
+            for it in items:
+                if it.kind == "post":
+                    print_tty(it, cols)
+                    continue
+                out("    " + text.fit(it.get("title"), cols - 4))
+                out("      " + text.fit(details(it, head=False),
+                                         cols - 6))
+            if title == "Live now":
+                for ident, n in (lv.more if lv else {}).items():
+                    found = [it for it in items
+                             if it["channel_id"] == ident]
+                    if found:
+                        out(f"    and {n} more live on "
+                            f"{found[0]['channel']}")
+    out()
+    if not n_new and not n_live:
+        live_part = ", and none of them is live" if lv and lv.channels \
+            else ""
+        out(f"Nothing new from your favourites{live_part}.")
+    else:
+        bits = [f"{n_new} new" if n_new else "nothing new"]
+        if lv and lv.channels:
+            bits.append(f"{n_live} live now")
+        out("In all: " + ", ".join(bits) + ".")
 
 
 def print_live(lv):

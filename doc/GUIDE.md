@@ -329,6 +329,12 @@ desktop has them: **Play** and **Watch later**. The first check of a
 new favourite only notes what is already there. `vts check --uninstall`
 stops it; Settings (`4`) turns it on and off too.
 
+Run by hand, `vts check` notifies nothing: it prints what's new, a
+heading for each site (YouTube, Twitch, SOOP, SoundCloud, YouTube
+Music), and under it "New videos" (or tracks, songs, past broadcasts)
+and "Live now", then a line with how many in all. `--notify` notifies
+all the same; `notifications = no` stops the timer's notifications too.
+
 Your favourite SoundCloud and YouTube Music artists are checked the same
 way: each new track (on YouTube Music, a song of one of the artist's two
 newest releases) is printed and notified like a new video (a track not

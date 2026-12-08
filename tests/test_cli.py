@@ -772,10 +772,11 @@ def test_check(vts, work):
         check(code == 0 and out == "" and "first time" in err and
               calls() == [], f"first check: {code} {out!r} {err!r}")
 
-        # two new uploads: printed, and notified
+        # two new uploads: printed, and notified (by hand, only when
+        # asked to: the timer's -q notifies)
         yt.get("/set-feed?id=UCsXVk37bltHxD1rDPwtNM8Q"
                "&file=feed-UCsXVk37bltHxD1rDPwtNM8Q-new.xml")
-        code, out, err = run(vts, "check", env=env)
+        code, out, err = run(vts, "check", "--notify", env=env)
         lines = out.splitlines()
         check(code == 0 and [l.split("\t")[:2] for l in lines] ==
               [["video", "NEWvideo001"], ["short", "NEWshort001"]],
