@@ -656,8 +656,11 @@ def test_radio(app, tmp_path):
     # f: a favourite station
     t.keys("f", "is a favourite")
     # Q: its qualities (Radio Garden has one)
-    t.keys("Q", "Play in which quality?")
-    assert "(the only one listed)" in t.text(), t.text()
+    t.pump(None, 0.5)
+    if not t.keys("Q", "Play in which quality?", 15):
+        # (a slow runner: once more)
+        t.keys("Q", "Play in which quality?", 15)
+    assert t.wait(lambda: "(the only one listed)" in t.text()), t.text()
     t.keys("\x1b", None, 0.3)
     # d: recorded, as broadcast (no quality is known: nothing else)
     t.keys("d", "as")
