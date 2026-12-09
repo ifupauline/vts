@@ -616,8 +616,16 @@ def test_radio(app, tmp_path):
                                                 "icy-name": "Test FM"}))
     # Alt+6: the Radio, its places to browse
     t.keys("\x1b6", "Countries")
-    assert t.wait(lambda: "Genres" in t.text() and "SomaFM" in t.text()), \
-        t.text()
+    # (SomaFM's channels are found with /)
+    assert t.wait(lambda: "Genres" in t.text()), t.text()
+    assert "SomaFM" not in t.text(), t.text()
+    # the genres, A to Z; o puts the biggest first
+    t.keys("j\r", "A to Z (o: the biggest first)")
+    assert t.wait(lambda: "▌70s" in t.text()), t.text()
+    t.keys("o", "the biggest first (o: A to Z)")
+    assert t.wait(lambda: "▌pop" in t.text() and "5,331 stations" in
+                  t.text()), t.text()
+    t.keys("\x1b", "Countries")
     # / finds stations, countries and cities
     t.keys("/", "Find a radio station")
     assert t.keys("franc\r", "Find: franc"), t.text()

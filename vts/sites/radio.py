@@ -446,9 +446,10 @@ class Radio(Site):
         return p
 
     def genres(self):
-        """the genres (Radio Browser's tags) with enough stations, the
-        biggest first; not the tags that only say where (a country, a
-        continent, a language) or nothing ("radio", "fm")"""
+        """the genres (Radio Browser's tags) with enough stations, A to Z
+        (their "count" to sort them by size); not the tags that only say
+        where (a country, a continent, a language) or nothing ("radio",
+        "fm")"""
         least = self.d["radio_browser"].get("min_tag_stations", 20)
         a = self._rb("/json/tags", order="stationcount", reverse="true",
                      hidebroken="true", limit=500)
@@ -472,8 +473,9 @@ class Radio(Site):
                 continue
             if name and n >= least and 2 < len(name) <= 40 and \
                     _plain(name) not in skip:
-                out.append(node("genre", name, code=name,
+                out.append(node("genre", name, code=name, count=n,
                                 views=f"{n:,} stations"))
+        out.sort(key=lambda it: (_plain(it["title"]), it["title"]))
         return out
 
     def genre(self, tag, offset=0):
@@ -606,10 +608,20 @@ class Radio(Site):
         except SiteError as e:
             failed.append(str(e))
         try:
-            low = q.lower()
-            stations += [it for it in self.soma()
-                         if low in it["title"].lower() or
-                         low in (it["genres"] or "").lower()]
+            # SomaFM's channels first: each word in its name, its genres,
+            # its description or "SomaFM" ("soma" finds them all)
+            words = _plain(q).split()
+            soma = self.soma()
+            # the other directories' copies of them: older addresses
+            stations = [it for it in stations
+                        if not _host(it["homepage"]).endswith("somafm.com")
+                        and not _plain(it["title"]).replace(" ", "")
+                        .startswith("somafm")]
+            stations[:0] = [it for it in soma if words and all(
+                w in _plain(" ".join(("somafm", it["title"],
+                                      it["genres"] or "",
+                                      it["description"] or "")))
+                for w in words)]
         except SiteError as e:
             failed.append(str(e))
         try:

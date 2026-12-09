@@ -60,8 +60,6 @@ class RadioHome(Screen):
             node("countries", "Countries", views="their cities (Radio "
                  "Garden) and regions (Radio Browser)"),
             node("genres", "Genres", views="jazz, rock, news, classical..."),
-            node("soma", "SomaFM", views="its channels, in several "
-                 "qualities"),
         ]
         self.labels = {0: "Browse"}
         try:
@@ -165,6 +163,40 @@ class RadioList(Screen):
         return y
 
 
+class GenreList(RadioList):
+    """Radio Browser's genres, A to Z; o: the biggest first, and back"""
+    hints = "Enter open  o A to Z / biggest first  / find  ? help"
+    by_size = False
+
+    def __init__(self, r):
+        super().__init__("Genres", lambda: [(None, self.ordered(r.genres()))])
+        self.set_intro()
+
+    def ordered(self, items):
+        if self.by_size:
+            return sorted(items, key=lambda it: -(it["count"] or 0))
+        return items
+
+    def set_intro(self):
+        self.intro = "Radio Browser's genres, " + (
+            "the biggest first (o: A to Z)." if self.by_size else
+            "A to Z (o: the biggest first).")
+
+    def key(self, app, key):
+        if key != "o":
+            return False
+        self.by_size = not self.by_size
+        self.set_intro()
+        if self.by_size:
+            self.items = self.ordered(self.items)
+        else:
+            from vts.sites.radio import _plain
+            self.items.sort(key=lambda it: (_plain(it["title"]),
+                                            it["title"]))
+        self.sel = self.top = 0
+        return True
+
+
 def open_node(app, it):
     """Enter on a country, a city, a region, a genre, or a place of Home"""
     r = site()
@@ -189,16 +221,11 @@ def open_node(app, it):
                       lambda: [(None, r.region(it["cc"], it["title"]).items)],
                       more=lambda n: r.region(it["cc"], it["title"], n))
     elif kind == "genres":
-        s = RadioList("Genres", lambda: [(None, r.genres())],
-                      intro="Radio Browser's genres, the biggest first.")
+        s = GenreList(r)
     elif kind == "genre":
         s = RadioList(it["title"],
                       lambda: [(None, r.genre(it["code"]).items)],
                       more=lambda n: r.genre(it["code"], n))
-    elif kind == "soma":
-        s = RadioList("SomaFM", lambda: [(None, r.soma())],
-                      intro="Listener-supported, commercial-free radio from "
-                      "San Francisco. Q chooses a quality.")
     else:
         return
     if s.reload(app):

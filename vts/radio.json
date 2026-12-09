@@ -1,5 +1,5 @@
 {
-  "revision": 2026120802,
+  "revision": 2026120901,
   "user_agent": "vts/1.0 (https://github.com/ifupauline/vts)",
   "radio_browser": {
     "servers": [
@@ -61,7 +61,18 @@
       "german",
       "spanish",
       "portuguese",
-      "italian"
+      "italian",
+      "aac",
+      "aac+",
+      "mp3",
+      "ogg",
+      "flac",
+      "hd",
+      "24/7",
+      "24h",
+      "stereo",
+      "webradio",
+      "web radio"
     ]
   },
   "radio_garden": {

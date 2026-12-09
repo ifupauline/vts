@@ -91,8 +91,14 @@ def test_places_kept_a_day(radio, youtube, tmp_path):
 def test_genres(radio):
     got = radio.genres()
     names = [g["title"] for g in got]
-    assert names[:4] == ["pop", "rock", "news", "talk"]
-    assert got[0]["code"] == "pop" and got[0]["views"] == "5,331 stations"
+    # A to Z, their number of stations to put the biggest first
+    assert names == sorted(names, key=R._plain) and len(names) > 20
+    pop = got[names.index("pop")]
+    assert pop["code"] == "pop" and pop["views"] == "5,331 stations" and \
+        pop["count"] == 5331
+    biggest = sorted(got, key=lambda g: -g["count"])
+    assert [g["title"] for g in biggest[:4]] == ["pop", "rock", "news",
+                                                 "talk"]
     # not the tags that only say where, or nothing
     for where in ("usa", "united states", "south-america", "western-europe",
                   "germany", "méxico", "mexico", "spain", "radio", "fm",
@@ -127,6 +133,17 @@ def test_find(radio):
     assert [(p["title"], p["code"], p["node"]) for p in places] == [
         ("Lyon", "KXcDeFyY", "city")]
     assert stations
+    # SomaFM's channels: by name, genre or description, first; all of
+    # them by "soma"
+    stations, _ = radio.find("groove salad")
+    assert stations[0]["id"] == "radio:soma.groovesalad"
+    stations, _ = radio.find("SomaFM")
+    assert len(stations) == 51 and all(it["where"] == "SomaFM"
+                                       for it in stations)
+    assert len(radio.find("soma")[0]) == 51
+    stations, _ = radio.find("ambient")
+    assert stations[0]["where"] == "SomaFM" and \
+        "radio:soma.groovesalad" in [it["id"] for it in stations]
     # a country by its name
     stations, places = radio.find("franc")
     assert places[0]["node"] == "country" and places[0]["title"] == \

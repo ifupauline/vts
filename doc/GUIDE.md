@@ -176,14 +176,15 @@ channels, from San Francisco). Its Home shows what plays, then
 - **Countries**: each country with its number of stations; Enter shows
   its most listened stations, its cities (Radio Garden's) and its
   regions (Radio Browser's).
-- **Genres**: jazz, rock, news, classical... the biggest first (the tags
-  that only say where a station is, or nothing, are left out).
-- **SomaFM**: its channels, each in several qualities.
+- **Genres**: jazz, rock, news, classical... from A to Z, with their
+  number of stations (`o` puts the biggest first, and back); the tags
+  that only say where a station is, or nothing, are left out.
 
 Then your **favourite stations** (`f` on one), and those **played
 lately** (`-` takes one away from either). `/` finds stations by name in
-the three directories, and countries and cities by their name; a
-radio.garden or somafm.com link opens its station.
+the three directories, SomaFM's channels first (by name, genre or
+description; "soma" lists them all), and countries and cities by their
+name; a radio.garden or somafm.com link opens its station.
 
 Enter or `p` plays a station in the quality of the `radio.quality`
 setting (the best one not above it); `Q` gives the station's qualities
