@@ -294,7 +294,7 @@ def streamlink_runs(log):
                 if "streamlink" in e]
 
 
-def test_twitch(app):
+def test_twitch(app, tmp_path):
     t = app()
     t.keys("b", "No Twitch favourites yet.")
     # finding a channel by its name: the one named so first, live
@@ -343,6 +343,26 @@ def test_twitch(app):
     assert t.wait(lambda: "--output" in streamlink_runs(app.log)[-1])
     assert streamlink_runs(app.log)[-1][-2] == \
         "https://www.twitch.tv/comebacktv"
+    # X stops it, from any screen, after asking; what it recorded stays
+    t.keys("3", "Library")
+    assert t.keys("X", "Stop the recording of [FR] Kung Fu Cup"), t.text()
+    assert t.keys("j\r", "✓ Recorded: [FR] Kung Fu Cup"), t.text()
+    assert t.wait(lambda: "● rec" not in t.line(0)), t.line(0)
+    rec = list(tmp_path.rglob("*ComeBackTV*.ts"))
+    assert rec and rec[0].stat().st_size > 0, rec
+    t.keys("X", "Nothing is downloading or recording")
+    # two: which one, or all of them; a click on the top bar too
+    t.keys("1", None, 0.3)
+    for _ in range(2):
+        t.keys("d", "Record in which quality?")
+        t.keys("\r", "Recording")
+    assert t.wait(lambda: "● rec" in t.line(0) and "+1" in t.line(0)), \
+        t.line(0)
+    os.write(t.fd, b"\x1b[<0;96;1M\x1b[<0;96;1m")
+    assert t.pump("Stop which one?"), t.text()
+    assert "All of them" in t.text(), t.text()
+    t.keys("G\r", None, 0.3)
+    assert t.wait(lambda: "● rec" not in t.line(0), 10), t.line(0)
     # - removes a favourite (after asking)
     t.keys("G-", "Remove ESL_SC2 from favourites?")
     assert t.keys("j\r", "Removed ESL_SC2"), t.text()

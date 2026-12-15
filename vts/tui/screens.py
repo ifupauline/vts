@@ -1470,6 +1470,9 @@ class Local(Screen):
         super().__init__(name)
         self.name = name
         self.history = history
+        if history:
+            self.hints = ("Enter open  p play  P play all from here  "
+                          "- remove  C clear it all  ? help")
 
     def reload(self, app):
         self.done = True
@@ -1503,7 +1506,7 @@ class Local(Screen):
             if self.sel and self.sel >= len(self.items):
                 self.sel -= 1
             return True
-        if key == "X" and self.history and app.confirm(
+        if key == "C" and self.history and app.confirm(
                 "Clear the whole history?"):
             app.lib.hist_clear()
             app.marks.clear()
@@ -1522,7 +1525,7 @@ def local(app, name, history=False):
 class Downloads(Screen):
     """what is downloading, and what was downloaded"""
     hints = ("Enter play the file  - stop or remove from the list  "
-             "o where  ? help")
+             "X stop one  o where  ? help")
 
     def __init__(self):
         super().__init__("Downloads")

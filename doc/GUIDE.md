@@ -201,7 +201,7 @@ and Radio Garden's address sends to wherever the station streams
 today), so a station that moves keeps playing.
 
 `d` records a station live into your downloads folder until you stop it
-(`-` on it in Library's Downloads): first which of its streams, then
+(`X`, from any screen): first which of its streams, then
 how, as broadcast (not re-encoded) or in MP3 or Opus at a bitrate below
 the stream's (never above it: that would only make a bigger file), and
 in one file or **a file a song**, cut where the station says a new
@@ -214,8 +214,8 @@ Live streams play through Streamlink,
 which comes with vts and leaves Twitch's ads out: `p` in the quality of
 the `twitch.quality` or `soop.quality` setting, `Q` in one you choose
 (or the sound only), `V` changes it while it plays, and `d` records it
-into your downloads folder until you stop it (`-` on it in Library's
-Downloads) or the stream ends.
+into your downloads folder until you stop it (`X`, from any screen) or
+the stream ends.
 
 `/` searches, from anywhere: your recent searches come first (Delete
 forgets one), then as you type, suggestions come as on the website
@@ -312,8 +312,11 @@ Downloads go into your Downloads folder (or the one set with
 `downloads = ~/Videos/YouTube` in the settings) and go on in the
 background:
 the top bar shows how far the first one is (with how many more), and a
-message says when it is done, or why it failed. Quitting while one goes
-on asks first, since it would stop it. **Downloads**, in the Library,
+message says when it is done, or why it failed. `X`, from any screen
+(or a click on the top bar's download), stops one: it asks first, or
+which one when there are several ("All of them" too); a recording keeps
+what it recorded, in its file. Quitting while one goes on asks first,
+since it would stop it. **Downloads**, in the Library,
 lists those under way (`-` stops one) and those done: Enter plays the
 file, `o` says where it is, `-` takes it off the list (the file stays).
 MP3, M4A, Opus and FLAC need ffmpeg (`sudo apt install ffmpeg`), as
@@ -408,7 +411,7 @@ Everything stays on your computer, in `~/.local/share/vts/vts.db` (on
 Windows, `%LOCALAPPDATA%\vts\vts.db`): nothing is sent anywhere. Watch later and your playlists are in the
 Library (`3`): `N` makes a new playlist, `R` renames it, `-` deletes it.
 In a playlist or the history, `-` (or Delete) removes the selected video
-and `X` clears the history.
+and `C` clears the history.
 
 From the command line: `vts later`, `vts list`, `vts history`.
 

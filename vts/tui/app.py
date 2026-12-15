@@ -184,6 +184,8 @@ HELP = (
     "  Y  the lyrics of a YouTube Music song (or of the one playing)",
     "While playing",
     "  Space  pause   < >  previous, next     x  stop",
+    "Downloads, recordings: X (or a click on them in the top bar) stops "
+    "one",
     "  , .  back, forward 10 s   9 0  volume   m  mute",
     "  T  go to a chapter   V  another quality   u  other subtitles",
     "On a video page: C comments  t chapters  D whole description",
@@ -209,6 +211,7 @@ class App:
         self.subs = ""  # with which subtitles ("" as the settings say)
         self.no_subs = False  # or none
         self.downloads = []  # DownloadJob
+        self.downloads_x = None  # where they are in the top bar
         self.message = ""
         self.message_error = False
         self.message_until = 0.0
@@ -366,6 +369,8 @@ class App:
                D.pair(D.C_BAR) | curses.A_BOLD)
         if w:
             D.text(0, D.cols() - w, right, w, D.pair(D.C_BAR))
+        # where a click stops a download
+        self.downloads_x = D.cols() - w if self.downloads and w else None
 
     def mark(self, it):
         """ "watched" or "stopped at 3:20" for a video in the history"""
@@ -1092,8 +1097,8 @@ class App:
             return
         self.downloads.append(DownloadJob(rec, it, folder,
                                           f"Recording, {live_label(q)}"))
-        self.say("Recording: the top bar follows it; - on it in Library's "
-                 "Downloads stops it")
+        self.say("Recording: the top bar follows it; X (or a click on it) "
+                 "stops it")
 
     def lyrics(self, it):
         """Y: the lyrics of a YouTube Music song (the one selected, else the
@@ -1361,8 +1366,8 @@ class App:
             return
         self.downloads.append(DownloadJob(rec, st, folder,
                                           f"Recording, {how[0]}"))
-        self.say("Recording: the top bar follows it; - on it in Library's "
-                 "Downloads stops it")
+        self.say("Recording: the top bar follows it; X (or a click on it) "
+                 "stops it")
 
     def play(self, items, quality=QUALITY_SETTING, sound=None):
         # a new video: the subtitles of the settings
@@ -1546,7 +1551,8 @@ class App:
             self.say(f"{self.cfg.downloader} didn't start", True)
             return
         self.downloads.append(DownloadJob(dl, it, folder, name))
-        self.say(f"Downloading ({name}): the top bar follows it")
+        self.say(f"Downloading ({name}): the top bar follows it; X stops "
+                 "it")
 
     def choose_download(self, title, site="youtube"):
         """(quality, sound format, sound quality, its name), from a menu;
@@ -1660,8 +1666,8 @@ class App:
             return
         self.downloads.append(DownloadJob(dl, job_it, folder, name))
         self.say(f"Downloading all of {what} ({name}): the top bar follows "
-                 "it" + (", what was downloaded before is skipped" if archive
-                         else ""))
+                 "it, X stops it" + (", what was downloaded before is "
+                                     "skipped" if archive else ""))
 
     def poll_downloads(self):
         for job in list(self.downloads):
@@ -1947,6 +1953,11 @@ class App:
         if not bstate & (curses.BUTTON1_CLICKED |
                          curses.BUTTON1_DOUBLE_CLICKED) or mx >= self.cols:
             return
+        if my == 0 and self.downloads_x is not None and \
+                mx >= self.downloads_x:
+            # the downloads in the top bar
+            self.stop_download()
+            return
         for i in range(len(self.entry_y), 0, -1):
             if my >= self.entry_y[i - 1]:
                 s.sel = self.entry_first + i - 1
@@ -2030,8 +2041,33 @@ class App:
         elif key == "u":
             # screens without a list of videos: what plays
             self.subtitles(None)
+        elif key == "X":
+            self.stop_download()
         else:
             self.player_key(key)
+
+    def stop_download(self):
+        """X, or a click on the top bar's downloads: one of those under way
+        stopped (a recording keeps what it recorded)"""
+        jobs = [j for j in self.downloads if j.dl.running()]
+        if not jobs:
+            self.say("Nothing is downloading or recording")
+            return
+        what = ["the recording" if getattr(j.dl, "recording", False)
+                else "the download" for j in jobs]
+        if len(jobs) == 1:
+            if not self.confirm(f"Stop {what[0]} of {jobs[0].title}?"):
+                return
+            stop = jobs
+        else:
+            names = [f"{j.title} · {j.state()}" for j in jobs]
+            pick = self.choose("Stop which one?", names + ["All of them"])
+            if pick < 0:
+                return
+            stop = jobs if pick == len(jobs) else [jobs[pick]]
+        for j in stop:
+            j.dl.cancel()
+        self.say("Stopping...")
 
     def more(self, s):
         """the end of the list: its next page"""
