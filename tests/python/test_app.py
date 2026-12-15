@@ -360,7 +360,7 @@ def test_twitch(app, tmp_path):
         t.line(0)
     os.write(t.fd, b"\x1b[<0;96;1M\x1b[<0;96;1m")
     assert t.pump("Stop which one?"), t.text()
-    assert "All of them" in t.text(), t.text()
+    assert t.wait(lambda: "All of them" in t.text()), t.text()
     t.keys("G\r", None, 0.3)
     assert t.wait(lambda: "● rec" not in t.line(0), 10), t.line(0)
     # - removes a favourite (after asking)
