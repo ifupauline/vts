@@ -90,10 +90,33 @@ def _set(s):
     return isinstance(s, str) and 2 <= len(s) <= 80 and rules.id_chars(s)
 
 
+# more sites, while an add-on that brings one is open: key -> its Site
+_EXTRA = {}
+
+
+def add_extra(key, site, name):
+    """@site (a Site with a valid(ident) of its own) among the sites, as
+    @key, until remove_extra"""
+    _EXTRA[key] = site
+    NAMES[key] = name
+    _made[key] = site
+
+
+def remove_extra(key):
+    _EXTRA.pop(key, None)
+    NAMES.pop(key, None)
+    _made.pop(key, None)
+
+
+def extra(key):
+    """the Site an add-on brought as @key, or None"""
+    return _EXTRA.get(key)
+
+
 def site_of(ident):
     """the site of an id: youtube, twitch or soop"""
     head = ident.split(":", 1)[0] if isinstance(ident, str) else ""
-    return head if head in _CHANNEL else "youtube"
+    return head if head in _CHANNEL or head in _EXTRA else "youtube"
 
 
 def split(ident):
@@ -116,6 +139,8 @@ def valid_channel_id(s):
     """a channel of any site"""
     if rules.valid_channel_id(s):
         return True
+    if site_of(s) in _EXTRA:
+        return _EXTRA[site_of(s)].valid(s, "channel")
     site, what, name = split(s) if isinstance(s, str) else ("", "x", "")
     return site in _CHANNEL and not what and _CHANNEL[site](name)
 
@@ -127,6 +152,8 @@ def valid_video_id(s):
     if not isinstance(s, str):
         return False
     site, what, name = split(s)
+    if site in _EXTRA:
+        return _EXTRA[site].valid(s, "video")
     if site == "twitch":
         if what == "vod":
             return name.isascii() and name.isdigit() and len(name) <= 20

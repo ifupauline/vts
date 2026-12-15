@@ -63,7 +63,27 @@ def site_picture(url):
     test = os.environ.get("VTS_IMAGE_URL", "")
     if test and url.startswith(test + "/"):
         return url
-    return url if host.endswith(_SITE_HOSTS) else None
+    return url if host.endswith(_SITE_HOSTS) or (
+        _extra_hosts and host.endswith(tuple(_extra_hosts))) else None
+
+
+# an add-on's pictures, while it is open: kept in memory only
+_extra_hosts = set()
+
+
+def allow_hosts(hosts):
+    """pictures from @hosts (and their subdomains) too, until forget_hosts"""
+    _extra_hosts.update(h.lower() for h in hosts if isinstance(h, str) and
+                        h.startswith("."))
+
+
+def forget_hosts():
+    _extra_hosts.clear()
+
+
+def _private(ident):
+    """an add-on's: never written to the disk"""
+    return sites.extra(sites.site_of(ident)) is not None
 
 
 # --- covers: the picture mpv shows while a song plays ----------------------
@@ -419,6 +439,7 @@ class Thumbs:
         self._rendered = {}  # (id, cols, rows, cell) -> Thumb
         self._urls = {}  # Twitch's and SOOP's: id -> their picture's address
         self._order = []
+        self._memory = {}  # an add-on's pictures: id -> their bytes
 
     def close(self):
         # the downloads under way: daemon threads, left to the exit (a
@@ -446,7 +467,10 @@ class Thumbs:
         elif (not r.body.startswith((b"\xff\xd8", b"\x89PNG")) or
               len(r.body) <= 4):
             why = "not a JPEG or PNG image"
-        if not why:
+        if not why and _private(ident):
+            with self._lock:
+                self._memory[ident] = r.body
+        elif not why:
             try:
                 platform.write_atomic(self._path(ident), r.body)
             except OSError as e:
@@ -461,7 +485,8 @@ class Thumbs:
         for ident, why in done:
             self._pending.pop(ident, None)
             if why:
-                log.dbg(f"thumbnail {ident}: {why}")
+                if not _private(ident):
+                    log.dbg(f"thumbnail {ident}: {why}")
                 self._failed.add(ident)
         return len(done)
 
@@ -493,9 +518,15 @@ class Thumbs:
             return False
         if ident in self._pending:
             return None
-        path = self._path(ident)
+        path = None if _private(ident) else self._path(ident)
         try:
-            data = platform.read_file(path, MAX_FILE, binary=True)
+            if path is None:
+                with self._lock:
+                    data = self._memory.get(ident)
+                if data is None:
+                    raise FileNotFoundError(ident)
+            else:
+                data = platform.read_file(path, MAX_FILE, binary=True)
         except FileNotFoundError:
             if len(self._pending) < MAX_DOWNLOADS:
                 t = threading.Thread(target=self._download, args=(ident,),
@@ -510,7 +541,8 @@ class Thumbs:
         if not t:
             # broken: try once more from YouTube the next time
             try:
-                os.unlink(path)
+                if path:
+                    os.unlink(path)
             except OSError:
                 pass
             self._failed.add(ident)
@@ -520,6 +552,17 @@ class Thumbs:
         if len(self._order) > MAX_RENDERED:
             self._rendered.pop(self._order.pop(0), None)
         return t
+
+    def forget_private(self):
+        """an add-on's pictures gone from memory (it was closed)"""
+        with self._lock:
+            self._memory.clear()
+        for key in [k for k in self._rendered if _private(k[0])]:
+            self._rendered.pop(key, None)
+        self._order = [k for k in self._order if k in self._rendered]
+        for ident in [i for i in self._urls if _private(i)]:
+            self._urls.pop(ident, None)
+        self._failed = {i for i in self._failed if not _private(i)}
 
     def _fresh(self, ident):
         """a live stream's preview older than LIVE_FRESH: fetched again"""
@@ -539,9 +582,12 @@ class Thumbs:
         from PIL import Image
         try:
             img = Image.open(io.BytesIO(data))
-            if img.format != "JPEG" or max(img.size) > MAX_SIDE:
+            if img.format not in ("JPEG", "PNG") or \
+                    max(img.size) > MAX_SIDE:
                 return None
             img.load()
+            if img.mode != "RGB":
+                img = img.convert("RGB")
         except (OSError, ValueError, Image.DecompressionBombError):
             return None
         c, r = fit(img.width, img.height, cols, rows, cw, ch)
@@ -553,7 +599,7 @@ class Thumbs:
             text = sixel(img, c, r, cw, ch)
         else:
             text = None
-            if self.chafa:
+            if self.chafa and path:
                 text = blocks_chafa(self.chafa, path, c, r, self.depth)
             if not text:
                 text = blocks_pillow(img, c, r, self.depth)

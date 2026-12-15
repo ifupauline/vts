@@ -77,6 +77,8 @@ def read_key(timeout):
     return _CHARS.get(k, k)
 
 
+# Esc twice within this (seconds), on an add-on's site: closed
+PANIC_TIME = 0.5
 # Alt+1 to Alt+6: the site
 ALT_SITES = {f"M-{i + 1}": s for i, s in enumerate(sites.SITES)}
 # in the top bar
@@ -123,6 +125,8 @@ class DownloadJob:
         self.title = item.get("title")
         self.folder = folder
         self.label = label
+        # an add-on's: seen only while it is open, kept in no list
+        self.private = bool(item.f.get("private"))
 
     def state(self):
         """ "45% 2.1 MB/s 0:32 left" for the top bar"""
@@ -230,6 +234,8 @@ class App:
         self.marks = {}  # video id -> (position, length, watched)
         self.chapters = {}  # video id -> chapters, for T
         self._updating = None
+        self.addon = None  # what an open add-on brought, until vts quits
+        self._esc_at = 0.0
 
     # --- screens -----------------------------------------------------------
 
@@ -238,6 +244,8 @@ class App:
     def home_of(self, site):
         """the Home of @site"""
         from vts.tui import screens as S
+        if self.addon and site == self.addon.key:
+            return self.addon.home(self)
         if site == "radio":
             from vts.tui import radio as R
             return R.home(self)
@@ -259,13 +267,104 @@ class App:
             # who is live now, not when it was left (r looks for new past
             # broadcasts too)
             self.stack[0].load(self)
-        save_last_site(site)
+        if site in sites.SITES:
+            save_last_site(site)
+
+    # --- add-ons -------------------------------------------------------------
+
+    def open_addon(self, text):
+        """the add-on @text is the key of opened, as one more site until
+        vts quits: whether it was one"""
+        from vts import addons, thumbs
+        got = addons.open_with(text)
+        if not got:
+            return False
+        if self.addon:
+            self.go_site(self.addon.key)
+            return True
+        opened, by_phrase = got
+        if not by_phrase and not self.choose_passphrase(opened):
+            return True
+        try:
+            a = opened.load()
+        except Exception as e:  # noqa: BLE001 an add-on's own trouble
+            self.say(f"It didn't open ({type(e).__name__})", True)
+            return True
+        self.addon = a
+        sites.add_extra(a.key, a.site, a.name)
+        SHORT_NAMES[a.key] = a.short
+        D.THEMES[a.key] = a.theme
+        thumbs.allow_hosts(a.picture_hosts)
+        self.go_site(a.key)
+        return True
+
+    def choose_passphrase(self, opened, again=False):
+        """a passphrase chosen for @opened, typed twice: whether it was"""
+        from vts import addons
+        while True:
+            one = self.prompt("A new passphrase" if not again else
+                              "The new passphrase", secret=True)
+            if not one or not one.strip():
+                return False
+            two = self.prompt("The same once more", secret=True)
+            if two is None:
+                return False
+            if one.strip() == two.strip():
+                break
+            self.say("They differ: once more", True)
+        try:
+            opened.set_passphrase(one.strip())
+        except addons.AddonError as e:
+            self.say(str(e), True)
+            return False
+        self.say("From now on, that passphrase")
+        return True
+
+    def lock(self):
+        """the add-on closed: what plays of it stops, its site goes, back
+        to YouTube's Home"""
+        from vts import thumbs
+        a = self.addon
+        if not a:
+            return
+        if self.player and self.player.private:
+            self.stop_player()
+        self.hide_thumb()
+        try:
+            a.lock(self)
+        except Exception:  # noqa: BLE001,S110 closed all the same
+            pass
+        if self.thumbs:
+            self.thumbs.forget_private()
+        thumbs.forget_hosts()
+        self.stacks.pop(a.key, None)
+        if self.site == a.key:
+            self.stack = []
+        self.site = None
+        self.go_site("youtube")
+        self.stack = self.stack[:1]
+        sites.remove_extra(a.key)
+        SHORT_NAMES.pop(a.key, None)
+        D.THEMES.pop(a.key, None)
+        self.addon = None
+        self.message = ""
+
+    def addon_settings(self):
+        """the open add-on's own settings, for the Settings screen: Items
+        whose data is what Enter does (with the app)"""
+        if not self.addon:
+            return []
+        try:
+            return list(self.addon.settings(self))
+        except Exception:  # noqa: BLE001 none, then
+            return []
 
     def shown_sites(self):
         """the sites of the top bar, that b goes through (the sites
         setting)"""
         want = self.cfg.sites.split(",")
-        return [s for s in sites.SITES if s in want] or ["youtube"]
+        shown = [s for s in sites.SITES if s in want] or ["youtube"]
+        return shown + [self.addon.key] if self.addon else shown
 
     def next_site(self):
         """b: the next of the sites shown"""
@@ -338,11 +437,12 @@ class App:
             x += len(name)
         left = "".join(f" › {s.title}" for s in self.stack)
         right = ""
-        if self.downloads:
+        shown = self.shown_downloads()
+        if shown:
             # the first one, and how many more
-            right = "⬇ " + self.downloads[0].state()
-            if len(self.downloads) > 1:
-                right += f" +{len(self.downloads) - 1}"
+            right = "⬇ " + shown[0].state()
+            if len(shown) > 1:
+                right += f" +{len(shown) - 1}"
             right += "  " if self.player else " "
         if self.player:
             _, pos, length = self.player.now()
@@ -370,7 +470,7 @@ class App:
         if w:
             D.text(0, D.cols() - w, right, w, D.pair(D.C_BAR))
         # where a click stops a download
-        self.downloads_x = D.cols() - w if self.downloads and w else None
+        self.downloads_x = D.cols() - w if shown and w else None
 
     def mark(self, it):
         """ "watched" or "stopped at 3:20" for a video in the history"""
@@ -654,11 +754,12 @@ class App:
 
     # --- input -------------------------------------------------------------
 
-    def prompt(self, label, initial="", suggest=False, recent=False):
+    def prompt(self, label, initial="", suggest=False, recent=False,
+               secret=False):
         """
         a line of text asked at the bottom of the screen; with @suggest,
-        YouTube's search suggestions; with @recent, the recent searches.
-        The text, or None when cancelled.
+        YouTube's search suggestions; with @recent, the recent searches;
+        @secret: shown as dots. The text, or None when cancelled.
         """
         buf = list(initial or "")
         cur = len(buf)
@@ -722,14 +823,15 @@ class App:
                 D.clear_line(y)
                 D.text(y, 0, label, D.cols(), curses.A_BOLD)
                 D.put(y, T.width(T.fit(label, D.cols())), ": ")
-                D.text(y, lw, text, D.cols() - lw - 1)
+                D.text(y, lw, "•" * len(text) if secret else text,
+                       D.cols() - lw - 1)
                 # how to get out, while there is room for it
                 if not text and D.cols() - lw > 40:
                     D.text(y, lw, "Enter to go, Esc or Backspace to cancel",
                            D.cols() - lw - 1, D.pair(D.C_DIM))
                 try:
-                    D.scr.move(y, min(D.cols() - 1,
-                                      lw + T.width("".join(buf[:cur]))))
+                    D.scr.move(y, min(D.cols() - 1, lw + (
+                        cur if secret else T.width("".join(buf[:cur])))))
                 except curses.error:
                     pass
                 D.refresh()
@@ -953,12 +1055,14 @@ class App:
         """whether mpv ended on its own without playing (said)"""
         if not self.player:
             return False
+        private = getattr(self.player, "private", False)
         _, problem = self.player.finish()
         self.player = None
         self.playing = None
         self.marks.clear()
         if problem:
-            log.warn(problem)
+            if not private:
+                log.warn(problem)
             self.say(problem, True)
             return True
         return False
@@ -1669,6 +1773,10 @@ class App:
                  "it, X stops it" + (", what was downloaded before is "
                                      "skipped" if archive else ""))
 
+    def shown_downloads(self):
+        """the downloads to show: an add-on's only while it is open"""
+        return [j for j in self.downloads if not j.private or self.addon]
+
     def poll_downloads(self):
         for job in list(self.downloads):
             if job.dl.running():
@@ -1677,6 +1785,16 @@ class App:
             job.dl.poll()
             self.downloads.remove(job)
             p = job.dl.progress
+            if job.private:
+                # in no list; said only while it is open
+                if self.addon and job.dl.cancelled:
+                    self.say("Download stopped")
+                elif self.addon and job.dl.status == 0:
+                    self.say(f"✓ Downloaded, in {job.folder}", False,
+                             DONE_MESSAGE_TIME)
+                elif self.addon:
+                    self.say("Download failed", True, DONE_MESSAGE_TIME)
+                continue
             if getattr(job.dl, "recording", False):
                 self.recorded(job)
             elif job.dl.cancelled:
@@ -1979,6 +2097,16 @@ class App:
             # curses paints the whole screen again
             self.hide_thumb()
             return
+        if key == "ESC" and self.addon and self.site == self.addon.key:
+            # twice quickly: closed, YouTube's Home
+            now = time.monotonic()
+            if now - self._esc_at < PANIC_TIME:
+                self.lock()
+                return
+            self._esc_at = now
+        if key == "M-7" and self.addon:
+            self.go_site(self.addon.key)
+            return
         if s.key(self, key) or self.list_key(s, key):
             self.more(self.top())
             return
@@ -2010,6 +2138,11 @@ class App:
         elif key == "L":
             if not isinstance(s, S.LiveNow):
                 self.push(S.live_now(self))
+        elif key in ("/", "s") and self.addon and \
+                self.site == self.addon.key:
+            q = self.prompt("Search")
+            if q and q.strip():
+                self.addon.search(self, q.strip())
         elif key in ("/", "s"):
             yt = self.site == "youtube"
             q = self.prompt(
@@ -2021,7 +2154,11 @@ class App:
                 if self.site == "radio" else
                 f"Find a {sites.NAMES[self.site]} channel (its name, or a "
                 "link)", suggest=yt, recent=yt)
-            if q:
+            if q and self.site == "radio" and self.open_addon(q):
+                # the radio's search: an add-on's key opens it, before
+                # anything is asked of anyone
+                pass
+            elif q:
                 if yt:
                     try:
                         self.lib.search_add(q)
@@ -2049,7 +2186,7 @@ class App:
     def stop_download(self):
         """X, or a click on the top bar's downloads: one of those under way
         stopped (a recording keeps what it recorded)"""
-        jobs = [j for j in self.downloads if j.dl.running()]
+        jobs = [j for j in self.shown_downloads() if j.dl.running()]
         if not jobs:
             self.say("Nothing is downloading or recording")
             return
@@ -2232,9 +2369,14 @@ class App:
                     self.failed(e)
                 except Exception as e:  # noqa: BLE001 the app goes on
                     import traceback
-                    log.err("".join(traceback.format_exception(e)))
-                    self.say(f"Something went wrong ({e!r}), in "
-                             "~/.cache/vts/vts.log", True)
+                    if self.addon and self.site == self.addon.key:
+                        # an add-on's: nothing of it in the log
+                        self.say(f"Something went wrong ({type(e).__name__})",
+                                 True)
+                    else:
+                        log.err("".join(traceback.format_exception(e)))
+                        self.say(f"Something went wrong ({e!r}), in "
+                                 "~/.cache/vts/vts.log", True)
             # quitting would stop them
             if self.quit:
                 self.poll_downloads()  # one may have just ended

@@ -7,7 +7,7 @@ pkgdesc="YouTube, Twitch, SOOP, SoundCloud and YouTube Music in the terminal: no
 arch=('any')
 url="https://github.com/ifupauline/vts"
 license=('Apache-2.0')
-depends=('python' 'python-pillow' 'streamlink' 'mpv' 'yt-dlp' 'ffmpeg'
+depends=('python' 'python-pillow' 'python-pycryptodome' 'streamlink' 'mpv' 'yt-dlp' 'ffmpeg'
          'deno')
 optdepends=('libnotify: desktop notifications'
             'chafa: finer thumbnails in coloured blocks')

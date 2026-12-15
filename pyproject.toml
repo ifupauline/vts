@@ -27,6 +27,8 @@ dependencies = [
     "windows-curses>=2.3; sys_platform == 'win32'",
     # Twitch's and SOOP's live streams, without their ads
     "streamlink>=7",
+    # AES, for what is kept sealed (Streamlink needs it too)
+    "pycryptodome>=3.10",
 ]
 
 [project.urls]
@@ -46,7 +48,7 @@ version = { attr = "vts.__version__" }
 
 [tool.setuptools.package-data]
 vts = ["youtube.json", "twitch.json", "soop.json", "soundcloud.json",
-       "ytmusic.json", "radio.json"]
+       "ytmusic.json", "radio.json", "addons.bin"]
 
 [tool.ruff]
 line-length = 79

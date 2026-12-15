@@ -1534,9 +1534,10 @@ class Downloads(Screen):
         self.done = True
         self.items = []
         self.labels = {}
-        if app.downloads:
+        jobs = app.shown_downloads()
+        if jobs:
             self.labels[0] = "Under way"
-        for job in app.downloads:
+        for job in jobs:
             self.items.append(Item("download", id=job.item["id"],
                                    title=job.title, details=(
                                        f"{job.label} · {job.state()}"),
@@ -1562,7 +1563,7 @@ class Downloads(Screen):
             if isinstance(it.data, DownloadJob):
                 it.f["details"] = f"{it.data.label} · {it.data.state()}"
         if any(isinstance(it.data, DownloadJob) and
-               it.data not in app.downloads for it in self.items):
+               it.data not in app.shown_downloads() for it in self.items):
             sel = self.sel
             self.reload(app)
             self.sel = min(sel, max(0, len(self.items) - 1))
@@ -1619,7 +1620,7 @@ class Library(Screen):
             self.items.append(Item("playlist", title=pl.name, videos=(
                 f"{pl.count} video{'' if pl.count == 1 else 's'}")))
         self.labels[len(self.items)] = ""
-        n = len(app.downloads)
+        n = len(app.shown_downloads())
         self.items.append(Item("playlist", title="Downloads", videos=(
             f"{n} under way" if n else "what you downloaded")))
         self.items.append(Item("playlist", title="History",
@@ -1959,6 +1960,10 @@ class Settings(Screen):
                                "description of YouTube's pages, and "
                                f"{app.cfg.downloader}'s latest version (done "
                                "on its own too, with updates = yes)"))
+        extra = app.addon_settings()
+        if extra:
+            self.labels[len(self.items)] = app.addon.name
+            self.items += extra
 
     def header(self, app, y):
         it = self.selected()
@@ -2052,6 +2057,8 @@ class Settings(Screen):
                 return True
             elif it["id"] == "update":
                 app.update_now()
+            elif callable(it.data):
+                it.data(app)
             sel = self.sel
             self.reload(app)
             self.sel = sel

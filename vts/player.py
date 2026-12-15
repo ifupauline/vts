@@ -99,6 +99,12 @@ def ytdl_sort(quality, sound, codec="vp9"):
 def video_url(it):
     """the page of @it on YouTube (or SOOP), built from its checked id"""
     ident = it["id"] if isinstance(it, Item) else it
+    if isinstance(it, Item) and it.f.get("private"):
+        # an add-on's: the address it gave
+        url = str(it["url"] or "")
+        if url.startswith("https://"):
+            return url
+        raise ValueError("not a video")
     if valid_video_id(ident):
         return f"https://www.youtube.com/watch?v={ident}"
     # a radio station: the address of its stream, asked just before
@@ -240,8 +246,19 @@ class Player:
             if "," in ytdl:
                 ytdl = None
         self.log_file = None
+        # an add-on's videos: nothing of them kept (mpv's log, for why
+        # nothing played, only for that while)
+        self.private = any(t.item.f.get("private") for t in self.tracks)
         d = platform.cache_dir()
-        if d:
+        if self.private:
+            import tempfile
+            try:
+                fd, self.log_file = tempfile.mkstemp(prefix="vts-",
+                                                     suffix=".log")
+                os.close(fd)
+            except OSError:
+                self.log_file = None
+        elif d:
             try:
                 platform.mkdirs(d)
                 self.log_file = os.path.join(d, "mpv.log")
@@ -250,7 +267,7 @@ class Player:
         live = sites.is_live(self.tracks[0].item["id"])
         # songs: their picture in mpv's window
         self.covers = {}
-        if not live and not o.terminal and (
+        if not live and not o.terminal and not self.private and (
                 o.sound_window or o.quality != QUALITY_AUDIO):
             from vts import thumbs
             self.covers = thumbs.covers([t.item for t in self.tracks])
@@ -359,13 +376,19 @@ class Player:
             a += ["--ytdl=no", "--title=${?metadata/by-key/icy-title:"
                   "${metadata/by-key/icy-title} — }" + clean(where)]
             ytdl = None
+        if self.private:
+            # its window and its controls say "vts", mpv keeps nothing
+            a += ["--title=vts", "--force-media-title=vts",
+                  "--no-resume-playback", "--save-position-on-quit=no"]
         # the yt-dlp vts knows about, not an older one mpv may find first
         if ytdl:
             a.append(f"--script-opts=ytdl_hook-ytdl_path={ytdl}")
-        a.append(f"--ytdl-format={ytdl_format(o.quality)}")
+        # an add-on's own choice of streams, else the quality's
+        own = first.f.get("format") if self.private else None
+        a.append(f"--ytdl-format={own or ytdl_format(o.quality)}")
         if o.from_start:
             a.append("--demuxer-lavf-o-append=live_start_index=0")
-        sort = ytdl_sort(o.quality, o.sound, o.codec)
+        sort = None if own else ytdl_sort(o.quality, o.sound, o.codec)
         if sort:
             a.append(f"--ytdl-raw-options-append=format-sort={sort}")
         if o.hwdec and o.quality != QUALITY_AUDIO:
@@ -610,7 +633,7 @@ class Player:
             except OSError:
                 pass
         for t in self.tracks if self.lib else ():
-            if not t.played or "file" in t.item.f:
+            if not t.played or "file" in t.item.f or t.item.f.get("private"):
                 continue
             ln = int(t.len)
             # a live stream has no length: nothing to resume
@@ -625,6 +648,12 @@ class Player:
         if ended and not played:
             problem = (self.feeder and why_no_stream(self.feeder_log)) or \
                 why_nothing(self.log_file)
+        if self.private and self.log_file:
+            try:
+                os.unlink(self.log_file)
+            except OSError:
+                pass
+            self.log_file = None
         return self.status or 0, problem
 
 
@@ -818,6 +847,7 @@ def download_args(ytdlp, folder, items, quality, audio_format=None,
         raise ValueError(audio_format)
     if sound not in SOUND_QUALITIES:
         raise ValueError(sound)
+    own = None  # an add-on's own choice of streams
     if whole:
         # all of it, on past the videos that can't be had (private ones)
         where = os.path.join(folder, whole.subfolder) if whole.subfolder \
@@ -828,9 +858,11 @@ def download_args(ytdlp, folder, items, quality, audio_format=None,
         if whole.archive:
             a += ["--download-archive", whole.archive]
     else:
-        a = [ytdlp, "--no-playlist", "-f", ytdl_format(quality), "-o",
+        if items[0].f.get("private"):
+            own = items[0].f.get("format")
+        a = [ytdlp, "--no-playlist", "-f", own or ytdl_format(quality), "-o",
              os.path.join(folder, "%(title)s [%(id)s].%(ext)s")]
-    sort = ytdl_sort(quality, sound, codec)
+    sort = None if own else ytdl_sort(quality, sound, codec)
     if sort:
         a += ["-S", sort]
     if quiet:
