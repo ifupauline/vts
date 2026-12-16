@@ -217,7 +217,7 @@ def main():
                       svg(t.screen, "A video page")))
         t.keys("4", "Saved in")
         # down to YouTube's quality
-        for _ in range(20):
+        for _ in range(60):
             if "The highest quality" in t.text():
                 break
             os.write(t.fd, b"j")

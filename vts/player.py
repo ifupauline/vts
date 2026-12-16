@@ -348,6 +348,9 @@ class Player:
             f"{it['channel'] or ''}: {it['title'] or ''}".strip(": ")))
         if o.low_latency and sites.site_of(it["id"]) == "twitch":
             a.append("--profile=low-latency")
+        if o.hwdec and o.live_quality != "audio":
+            # the graphics card decodes, as for the other videos
+            a.append("--hwdec=auto-safe")
         if o.steady_sound:
             a.append("--audio-stream-silence=yes")
         if o.audio_delay:

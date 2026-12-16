@@ -100,6 +100,20 @@ def test_low_latency(fakes, ident):
         p.finish()
 
 
+@pytest.mark.parametrize("quality, hwdec", [("720", True),
+                                            ("audio", False)])
+def test_live_hwdec(fakes, quality, hwdec):
+    # the graphics card decodes live streams too, not the sound only
+    o = player.PlayOptions()
+    o.live_quality = quality
+    p = player.Player(FAKE_MPV, None, [live("twitch:live:esl_sc2")], o)
+    try:
+        assert wait_for(lambda: entries(fakes, "argv")), fakes.read_text()
+        assert ("--hwdec=auto-safe" in entries(fakes, "argv")[0]) == hwdec
+    finally:
+        p.finish()
+
+
 def test_offline_says_so(fakes):
     o = player.PlayOptions()
     p = player.Player(FAKE_MPV, None, [live("twitch:live:offlinechan")], o)

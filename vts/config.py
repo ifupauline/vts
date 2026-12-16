@@ -387,10 +387,13 @@ SETTINGS = (
             "that kind of picture, when auto guesses wrong. no: none.",
             list(THUMBNAILS[1:]) + ["no"], "General"),
     Setting("notifications", check_bool, "yes or no", "yes",
-            "Desktop notifications of the new videos of your favourite "
-            "channels, when `vts check` finds them (yourself or every 30 "
-            "minutes with `vts check --install`). no: it only notes them, "
-            "for Home.", ["yes", "no"]),
+            "Desktop notifications of what the timer of `vts check` (`vts "
+            "check --install`, every 30 minutes) finds new: the videos of "
+            "your favourite channels, the tracks and songs of your "
+            "favourite artists, past broadcasts (new_replays) and who goes "
+            "live (live_notify). n on Favourites leaves one out. no: none, "
+            "it only notes them, for Home. By hand, `vts check --notify` "
+            "asks for them.", ["yes", "no"], "General"),
     Setting("notifier", check_program, "the name or path of a program",
             "notify-send" if not platform.WINDOWS else "(Windows' own)",
             "The program that shows notifications on Linux. On Windows, "
@@ -398,8 +401,10 @@ SETTINGS = (
     Setting("downloads", check_downloads, "a folder: ~/Videos/YouTube, "
             "/media/disk/videos" + (", D:\\Videos" if platform.WINDOWS
                                     else "") + ", or nothing",
-            "your Downloads folder", "Where d (and `vts download` without "
-            "-d) puts what it downloads. It is made if it doesn't exist.",
+            "your Downloads folder", "Where d puts what it downloads and "
+            "records, and `vts download` without -d. It is made if it "
+            "doesn't exist. nothing: your Downloads folder in the app, the "
+            "current folder for `vts download`.",
             section="General"),
     Setting("downloads_folders", check_bool, "yes or no", "yes",
             "D downloads a whole playlist or channel: into a folder of its "
@@ -451,9 +456,10 @@ SETTINGS = (
             "one you were on when you quit.", list(START_SITES), "General"),
     Setting("twitch.quality", _one_of(TWITCH_QUALITIES),
             "best, 1080, 720, 480, 360, 160 or audio", "best",
-            "The quality Twitch's live streams play in (p plays in it, Q "
-            "starts on it). When a stream has nothing that high, the best "
-            "it has plays. audio: the sound only.", list(TWITCH_QUALITIES),
+            "The quality Twitch's live streams, past broadcasts, "
+            "highlights and clips play in (p plays in it, Q starts on it). "
+            "When a stream has nothing that high, the best it has plays. "
+            "audio: the sound only.", list(TWITCH_QUALITIES),
             "Twitch"),
     Setting("twitch.low_latency", check_bool, "yes or no", "no",
             "Play Twitch's live streams a few seconds closer to live "
@@ -627,7 +633,7 @@ class Config:
         s = _BY_KEY.get(key)
         if not s:
             raise KeyError(key)
-        setattr(self, s.attr, s.check(value))
+        setattr(self, s.attr, s.check(_nothing(s, value)))
 
     def get(self, key):
         """the value of @key as written in the file"""
@@ -723,6 +729,26 @@ def default_path(cfg):
         return cfg.config_file
     d = platform.config_dir()
     return os.path.join(d, "config") if d else None
+
+
+def takes_nothing(s):
+    """whether Setting @s can be left empty (its explanation then says
+    "or nothing")"""
+    try:
+        s.check("")
+    except BadValue:
+        return False
+    return True
+
+
+def _nothing(s, value):
+    """ "nothing" or "none", as the explanations and defaults say it: the
+    empty value, for the settings that take one ("subtitles = nothing" is
+    no subtitles, not a language called "nothing")"""
+    if isinstance(value, str) and value.strip(" \t").lower() in (
+            "nothing", "none") and takes_nothing(s):
+        return ""
+    return value
 
 
 def edit_file(path, key, value):

@@ -72,6 +72,15 @@ def test_settings_screen(app):
                   "The program that plays videos" in t.text()), t.text()
     assert t.wait(lambda: any(t.line(y).strip() == "General"
                               for y in range(30))), t.text()
+    # a list emptied: "nothing", not back to its default
+    down_to(t, "looks for the new past broadcasts")
+    assert t.keys("\r", "nothing for none"), t.text()
+    for _ in range(4):
+        t.keys("\x7f", None, 0.2)
+    assert t.keys("nothing\r", "new_replays = nothing"), t.text()
+    assert "(soop)" not in t.text(), t.text()
+    with open(app.conf, encoding="utf-8") as f:
+        assert "new_replays =\n" in f.read()
     # quality: from a menu, written in the file
     down_to(t, "The highest quality videos play in")
     assert t.wait(lambda: any(t.line(y).strip() == "YouTube"
@@ -85,7 +94,7 @@ def test_settings_screen(app):
     with open(app.conf, encoding="utf-8") as f:
         assert "quality" not in f.read()
     # a Twitch setting, kept under its name
-    down_to(t, "The quality Twitch's live streams play in")
+    down_to(t, "The quality Twitch's live streams, past broadcasts")
     t.keys("\r", "1080")
     assert t.keys("jj\r", "twitch.quality = 720"), t.text()
     with open(app.conf, encoding="utf-8") as f:

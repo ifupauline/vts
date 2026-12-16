@@ -427,6 +427,24 @@ def test_bad_settings(key, value):
         c.set(key, value)
 
 
+@pytest.mark.parametrize("key", ["new_replays", "live_sites",
+                                 "live_notify", "subtitles", "region",
+                                 "twitch.languages", "soop.categories"])
+def test_settings_nothing(key):
+    # "nothing" (or "none"), as the explanations say it: empty
+    for word in ("nothing", "None"):
+        c = config.Config()
+        c.set(key, word)
+        assert c.get(key) == ""
+
+
+def test_settings_never_nothing():
+    # those that need a value don't take it
+    for key in ("channel_tabs", "sites", "quality"):
+        with pytest.raises(config.BadValue):
+            config.Config().set(key, "nothing")
+
+
 def test_settings_file(tmp_path):
     p = tmp_path / "config"
     p.write_text("# comment\n\nquality = 720\nlanguage=de\n"
@@ -435,6 +453,11 @@ def test_settings_file(tmp_path):
     msgs = c.load(str(p))
     assert c.quality == 720 and c.language == "de" and c.subtitles == "fr,en"
     assert msgs == [f"{p}:6: unknown setting 'shiny': ignored"]
+    p.write_text("new_replays = nothing\nlive_notify = none\n"
+                 "live_sites =\n")
+    c = config.Config()
+    assert c.load(str(p)) == []
+    assert c.new_replays == c.live_notify == c.live_sites == ""
     p.write_text("quality = 1000\nnonsense\n")
     with pytest.raises(config.BadSettings) as e:
         config.Config().load(str(p))

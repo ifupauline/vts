@@ -1931,6 +1931,7 @@ class Settings(Screen):
         self.items = []
         self.labels = {}
         self.path = config.default_path(app.cfg)
+        defaults = config.Config()
         # General first, then each site's
         for section in config.SECTIONS:
             self.labels[len(self.items)] = section
@@ -1938,8 +1939,11 @@ class Settings(Screen):
                 if s.section != section:
                     continue
                 v = app.cfg.get(s.key)
-                it = Item("setting", id=s.key, title=f"{s.key} = {v}"
-                          if v != "" else f"{s.key} =   ({s.default})",
+                if v == "":
+                    # empty: the default when that is empty, else emptied
+                    v = (f"  ({s.default})" if getattr(defaults, s.attr)
+                         in ("", None) else "nothing")
+                it = Item("setting", id=s.key, title=f"{s.key} = {v}",
                           details=f"{s.values}")
                 it.data = s
                 self.items.append(it)
@@ -1957,9 +1961,10 @@ class Settings(Screen):
                                "YouTube, the library"))
         self.items.append(Item("action", id="update", title="Update now",
                                details="what vts update does: the latest "
-                               "description of YouTube's pages, and "
-                               f"{app.cfg.downloader}'s latest version (done "
-                               "on its own too, with updates = yes)"))
+                               "description of the sites' pages, and "
+                               f"{app.cfg.downloader}'s latest version, a "
+                               "newer vts after you quit (done on its own "
+                               "too, with updates = yes)"))
         extra = app.addon_settings()
         if extra:
             self.labels[len(self.items)] = app.addon.name
@@ -1992,7 +1997,9 @@ class Settings(Screen):
                 return
             value = choices[i]
         else:
-            value = app.prompt(f"{s.key} (a space for the default)", cur)
+            value = app.prompt(f"{s.key} (a space for the default"
+                               + (", nothing for none)"
+                                  if config.takes_nothing(s) else ")"), cur)
             if value is None:
                 return
             value = value.strip()
@@ -2024,8 +2031,9 @@ class Settings(Screen):
             return
         self.apply(app, key)
         v = app.cfg.get(key)
-        app.say(f"{key} = {v}" + (" (the default)" if value is None else "")
-                if v != "" else f"{key}: the default")
+        if v == "":
+            v = "nothing"
+        app.say(f"{key} = {v}" + (" (the default)" if value is None else ""))
 
     def apply(self, app, key):
         """what a new value changes right away"""

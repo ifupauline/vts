@@ -444,7 +444,9 @@ In the app, Settings (`4`) shows them, explained, and changes them. On
 the command line, `vts config` shows them and where they come from,
 `vts config --help` says what each one does and the values it takes,
 and `vts config set quality 720` changes one. `vts config --init` writes
-a settings file with every setting explained, to edit by hand. The file
+a settings file with every setting explained, to edit by hand. A setting
+that can be left empty takes `nothing` (or `none`) for that, in the app
+too: `vts config set new_replays nothing`. The file
 is `~/.config/vts/config` (on Windows, `%APPDATA%\vts\config`):
 
 ```ini
@@ -470,7 +472,7 @@ updates = yes
 | `steady_sound` | yes, no: the sound device keeps playing (silence) through seeks and pauses, so Bluetooth headphones don't start again late | yes |
 | `audio_delay` | seconds, -2 to 2: the sound this much later (or earlier) than the picture; Ctrl and + or - in mpv's window try other values | 0 |
 | `precise_seeking` | yes, no: every seek to the exact point, picture and sound together (no: to the nearest keyframe, and YouTube's sound can run ahead) | yes |
-| `hardware_decoding` | yes, no: the graphics card decodes the videos (mpv's `hwdec=auto-safe`) | yes |
+| `hardware_decoding` | yes, no: the graphics card decodes the videos, live streams too (mpv's `hwdec=auto-safe`) | yes |
 | `video_codec` | vp9, h264, av1, any: the kind of YouTube video played and downloaded, when there's a choice (AV1 needs a recent graphics card: elsewhere big videos stutter, the picture behind the sound) | vp9 |
 | `sound_quality` | high, medium (about 128 kbit/s), low (about 64 kbit/s): the sound only, played or downloaded | high |
 | `subtitles` | languages for mpv, or empty | none |
@@ -478,7 +480,7 @@ updates = yes
 | `downloader` | the program that downloads | yt-dlp |
 | `notifier` | the program that notifies (Linux) | notify-send; on Windows, its own notifications |
 | `downloads` | the folder for downloads, `~/Videos/YouTube` or `/media/disk/videos` | your Downloads folder |
-| `notifications` | yes, no | yes |
+| `notifications` | yes, no: the timer's notifications of what `vts check` finds new (videos, tracks, songs, past broadcasts, who goes live) | yes |
 | `thumbnails` | auto, blocks, sixel, kitty, iterm2, no | auto |
 | `comments` | top, newest: the order comments come in | top |
 | `dislikes` | yes, no: dislikes on the video page (Return YouTube Dislike) | no |
@@ -493,7 +495,7 @@ updates = yes
 | `new_replays` | some of twitch, soop, or nothing: `vts check` looks for the favourites' new past broadcasts | soop |
 | `sites` | the sites in the top bar, that `b` goes through | youtube,twitch,soop,soundcloud,ytmusic,radio |
 | `start_site` | youtube, twitch, soop, soundcloud, ytmusic, radio, last (the one you quit on) | youtube |
-| `twitch.quality` | best, 1080, 720, 480, 360, 160, audio | best |
+| `twitch.quality` | best, 1080, 720, 480, 360, 160, audio: live streams, past broadcasts, highlights, clips | best |
 | `twitch.low_latency` | yes, no: a few seconds closer to live | no |
 | `twitch.categories` | the categories on Twitch's Home (`f` on one keeps it) | none |
 | `twitch.tabs` | a channel's tabs: past, highlights, uploads, clips | past,highlights,clips |
