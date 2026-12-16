@@ -411,9 +411,9 @@ SETTINGS = (
             "videos it didn't, even if the files were moved since.",
             ["yes", "no"], "General"),
     Setting("updates", check_bool, "yes or no", "yes",
-            "Once a day, fetch the latest description of YouTube's, "
-            "Twitch's and SOOP's pages (so that vts keeps working when "
-            "they change them) and install a newer vts after you quit; "
+            "Once a day, fetch the latest description of the sites' "
+            "pages and APIs (so that vts keeps working when they change "
+            "them) and install a newer vts after you quit; "
             "once a week, update Streamlink and have yt-dlp update itself. "
             "no: never (vts update still does it when you ask).",
             ["yes", "no"], "General"),

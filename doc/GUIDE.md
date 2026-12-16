@@ -56,9 +56,10 @@ keys; `q` goes back, and quits from one of the four sections:
 - `3` **Library**: Watch later, your own playlists, your downloads and
   the history.
 - `4` **Settings**: each setting with what it does and the values it
-  takes, in sections (General, then YouTube's, Twitch's and SOOP's); Enter changes the selected one (from a menu, or typed), `d`
-  puts it back to its default, and it is saved in the settings file at
-  once. At the bottom, the checks in the background (on or off),
+  takes, in sections (General, then one for each site: YouTube,
+  Twitch, SOOP, SoundCloud, YouTube Music, Radio); Enter changes the
+  selected one (from a menu, or typed), `d` puts it back to its default,
+  and it is saved in the settings file at once. At the bottom, the checks in the background (on or off),
   "Check now", which tries everything as `vts doctor` does, and "Update
   now", which does what `vts update` does. Nothing needs a file edited
   by hand.

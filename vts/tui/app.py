@@ -188,14 +188,15 @@ HELP = (
     "  Y  the lyrics of a YouTube Music song (or of the one playing)",
     "While playing",
     "  Space  pause   < >  previous, next     x  stop",
-    "Downloads, recordings: X (or a click on them in the top bar) stops "
-    "one",
     "  , .  back, forward 10 s   9 0  volume   m  mute",
     "  T  go to a chapter   V  another quality   u  other subtitles",
+    "Downloads, recordings: X (or a click on them in the top bar) stops "
+    "one",
     "On a video page: C comments  t chapters  D whole description",
     "On a channel: Tab next tab, / search in it, f favourite",
     "On a playlist, a channel: D downloads all of it (or of the tab)",
     "In your lists, History, Favourites, Downloads: - or Delete removes",
+    "In History: C clears it all",
     "In Favourites: N add a channel, i import, e export",
     "In Settings: Enter change, d the default, Update now, Check now",
     "q quit   ? this help",
@@ -2286,7 +2287,7 @@ class App:
             said.append(f"{prog}: {e.strerror}")
             bad = True
         update.done("yt-dlp")
-        self.busy("Updating the description of Twitch and SOOP...")
+        self.busy("Updating how vts reads the other sites...")
         for name, got in update.update_sites().items():
             if isinstance(got, str):
                 bad = True

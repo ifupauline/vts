@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """
-The sites vts reads: YouTube, Twitch and SOOP.
+The sites vts reads: YouTube, Twitch, SOOP, SoundCloud, YouTube Music
+and the Radio.
 
 YouTube's ids are YouTube's own ("dQw4w9WgXcQ", "UC..."). The others carry
 their site, so that one library holds them all:
@@ -209,10 +210,11 @@ def sql_filter(site, column):
 
 class Site:
     """
-    What vts asks of Twitch and SOOP (YouTube keeps its own, larger code:
-    youtube.py, search.py, channel.py, video.py, feed.py). Each answer is
-    made of rules.Item: channels ("channel") and what they broadcast
-    ("video", with "live" for a live stream), their ids as above.
+    What vts asks of the sites other than YouTube (YouTube keeps its own,
+    larger code: youtube.py, search.py, channel.py, video.py, feed.py).
+    Each answer is made of rules.Item: channels ("channel") and what they
+    broadcast ("video", with "live" for a live stream), their ids as
+    above.
     """
     key = ""  # in SITES
     name = ""  # for people

@@ -123,7 +123,7 @@ def update_rules(current):
     return take_rules(r.body, current)
 
 
-# --- Twitch's and SOOP's descriptions (twitch.json, soop.json) -------------
+# --- the other sites' descriptions (twitch.json, soop.json...) ---------------
 
 SITE_FILES = ("twitch", "soop", "soundcloud", "ytmusic", "radio")
 SITE_MAX = 64 * 1024
@@ -195,8 +195,8 @@ def update_site(name):
 
 
 def update_sites():
-    """the descriptions of Twitch and SOOP: {name: new revision or None, or
-    why it failed}"""
+    """the descriptions of the other sites (SITE_FILES): {name: new
+    revision or None, or why it failed}"""
     out = {}
     for name in SITE_FILES:
         try:

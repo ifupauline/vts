@@ -21,9 +21,10 @@ assumes everything coming from the network is hostile:
   send keys back. Thumbnails are drawn by vts itself from decoded
   pixels (or by chafa from the cached picture), never by passing data
   from the network through.
-- **Arguments to other programs.** mpv, yt-dlp, notify-send, systemctl
-  and schtasks are started directly (a list of arguments, never through
-  a shell).
+- **Arguments to other programs.** mpv, yt-dlp, Streamlink, ffmpeg,
+  chafa, notify-send, systemctl, and on Windows PowerShell (for
+  notifications) and schtasks are started directly (a list of arguments,
+  never through a shell).
   Video, channel and playlist identifiers are checked against their
   exact format before use, and the addresses given to mpv and yt-dlp are
   built by vts from them, so an answer can't slip in an option or
@@ -67,8 +68,10 @@ rules. yt-dlp is only told to update itself (`yt-dlp --update`, its own
 update mechanism) when it is a file you can replace, not one installed
 by the system.
 
-Twitch's and SOOP's descriptions (`twitch.json`, `soop.json`: their API
-addresses and queries) are data too, fetched and checked the same way.
+The other sites' descriptions (`twitch.json`, `soop.json`,
+`soundcloud.json`, `ytmusic.json`, `radio.json`: their API addresses,
+queries and where things sit in the answers) are data too, fetched and
+checked the same way.
 
 vts updates itself: once a day it asks GitHub's API for the latest commit
 of this repository's `main` branch, and after the app quits a helper has
@@ -81,10 +84,12 @@ it off.
 
 ## What vts doesn't protect against
 
-- mpv and yt-dlp process the video streams; their own security matters
-  as much as vts'. Keep them up to date.
+- mpv, yt-dlp, Streamlink and ffmpeg process the streams; their own
+  security matters as much as vts'. Keep them up to date (vts updates
+  yt-dlp and Streamlink on its own, see above).
 - Someone who can write to your files (the settings, the library, the
   cache) can change what vts does, like for any program.
-- YouTube sees your IP address and what you watch, as it would in a
-  browser without an account. vts sends no cookie but YouTube's consent
-  answer, and no telemetry.
+- Each site (YouTube, Twitch, SOOP, SoundCloud, the radio directories
+  and stations) sees your IP address and what you watch or listen to,
+  as it would in a browser without an account. vts sends no cookie but
+  YouTube's consent answer, and no telemetry.
