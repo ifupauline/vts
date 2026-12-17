@@ -360,6 +360,8 @@ def _pictures(tmp_path, monkeypatch, answers):
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
     monkeypatch.delenv("VTS_IMAGE_URL", raising=False)
     monkeypatch.setattr(thumbs, "cell_size", lambda: (10, 20))
+    # CI's Windows console: no terminal to draw in, but drawn all the same
+    monkeypatch.setattr(thumbs, "_windows_vt", lambda: True)
     asked = []
 
     def fetch(req):
