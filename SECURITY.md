@@ -50,8 +50,9 @@ assumes everything coming from the network is hostile:
 - **Parsing.** JSON and XML (expat, with document types refused, so no
   entity expansion) are read with size limits, and results are not
   looked for deeper than a limit; identifiers and links in them are
-  validated before they are kept. JPEG thumbnails are decoded by Pillow
-  with their size limited.
+  validated before they are kept. Thumbnails (JPEG, PNG, WebP, GIF,
+  AVIF, recognised by their first bytes) are decoded by Pillow with
+  their file size (4 MB), sides (8192 pixels) and pixel count limited.
 - **Files.** The library and what vts keeps in its cache are created
   readable by you only (0600, folders 0700, on Linux), and written
   atomically.

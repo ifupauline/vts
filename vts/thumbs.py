@@ -23,8 +23,15 @@ from vts import http, log, platform, sites
 from vts.rules import valid_video_id
 
 DEFAULT_IMAGE_BASE = "https://i.ytimg.com"
-MAX_FILE = 512 * 1024  # a thumbnail is about 20 kB
-MAX_SIDE = 2048  # pixels
+# YouTube's thumbnails are about 20 kB; other sites can send full-size
+# pictures, made smaller before they are drawn
+MAX_FILE = 4 * 1024 * 1024
+MAX_SIDE = 8192  # pixels
+MAX_PIXELS = 40_000_000
+FORMATS = ("JPEG", "PNG", "WEBP", "GIF", "AVIF")
+RETRIES = 2  # more attempts at once, for an answer that may pass
+TRY_AGAIN = 30  # seconds: a picture that failed that way, asked again
+MAX_TRIES = 3  # times, while vts runs
 MAX_DOWNLOADS = 6  # at once
 MAX_RENDERED = 24  # kept ready to draw
 KEEP_DAYS = 30
@@ -110,6 +117,14 @@ def cover_url(it):
         # the video's own (a song's: its album's)
         return f"{DEFAULT_IMAGE_BASE}/vi/{name}/hqdefault.jpg"
     return None
+
+
+def _image(data):
+    """whether @data starts like a picture vts can draw"""
+    return (data[:3] == b"\xff\xd8\xff" or data[:8] == b"\x89PNG\r\n\x1a\n"
+            or (data[:4] == b"RIFF" and data[8:12] == b"WEBP")
+            or data[:6] in (b"GIF87a", b"GIF89a")
+            or (data[4:8] == b"ftyp" and data[8:12] in (b"avif", b"avis")))
 
 
 def _picture_kind(data):
@@ -435,7 +450,8 @@ class Thumbs:
         self._lock = threading.Lock()
         self._pending = {}
         self._done = []
-        self._failed = set()
+        self._failed = {}  # id -> when to try again, None: never
+        self._tries = {}  # id -> failed downloads that may pass
         self._rendered = {}  # (id, cols, rows, cell) -> Thumb
         self._urls = {}  # Twitch's and SOOP's: id -> their picture's address
         self._order = []
@@ -458,15 +474,18 @@ class Thumbs:
         if self.base != DEFAULT_IMAGE_BASE and not url.startswith(self.base):
             # the tests' pictures: the other sites' from there too
             url = f"{self.base}/vi/sitepicture/mqdefault.jpg"
-        r = http.fetch(http.Request(url, max_size=MAX_FILE))
+        r = http.fetch(http.Request(url, max_size=MAX_FILE, retries=RETRIES))
         why = None
+        again = False  # a failure that may pass: asked again later
         if r.error:
             why = r.message
+            again = r.error in (http.TIMEOUT_ERR, http.NOT_FOUND,
+                                http.REFUSED, http.RESET, http.OTHER)
         elif r.status != 200:
-            why = "not found"
-        elif (not r.body.startswith((b"\xff\xd8", b"\x89PNG")) or
-              len(r.body) <= 4):
-            why = "not a JPEG or PNG image"
+            why = f"HTTP {r.status}"
+            again = r.status in (408, 429) or r.status >= 500
+        elif not _image(r.body):
+            why = "not a picture vts can show"
         if not why and _private(ident):
             with self._lock:
                 self._memory[ident] = r.body
@@ -476,18 +495,23 @@ class Thumbs:
             except OSError as e:
                 why = e.strerror
         with self._lock:
-            self._done.append((ident, why))
+            self._done.append((ident, why, again))
 
     def poll(self):
         """take in the downloads that ended: how many"""
         with self._lock:
             done, self._done = self._done, []
-        for ident, why in done:
+        for ident, why, again in done:
             self._pending.pop(ident, None)
-            if why:
-                if not _private(ident):
-                    log.dbg(f"thumbnail {ident}: {why}")
-                self._failed.add(ident)
+            if not why:
+                self._tries.pop(ident, None)
+                continue
+            if not _private(ident):
+                log.dbg(f"thumbnail {ident}: {why}")
+            tries = self._tries.get(ident, 0) + 1
+            self._tries[ident] = tries
+            self._failed[ident] = time.monotonic() + TRY_AGAIN * tries \
+                if again and tries < MAX_TRIES else None
         return len(done)
 
     def get(self, ident, cols, rows, url=None):
@@ -515,7 +539,10 @@ class Thumbs:
         if t:
             return t
         if ident in self._failed:
-            return False
+            when = self._failed[ident]
+            if when is None or time.monotonic() < when:
+                return False
+            del self._failed[ident]  # its time to try again
         if ident in self._pending:
             return None
         path = None if _private(ident) else self._path(ident)
@@ -535,7 +562,7 @@ class Thumbs:
                 t.start()
             return None
         except (OSError, ValueError):
-            self._failed.add(ident)
+            self._failed[ident] = None
             return False
         t = self._render(data, path, cols, rows, cw, ch)
         if not t:
@@ -545,7 +572,7 @@ class Thumbs:
                     os.unlink(path)
             except OSError:
                 pass
-            self._failed.add(ident)
+            self._failed[ident] = None
             return False
         self._rendered[key] = t
         self._order.append(key)
@@ -562,7 +589,10 @@ class Thumbs:
         self._order = [k for k in self._order if k in self._rendered]
         for ident in [i for i in self._urls if _private(i)]:
             self._urls.pop(ident, None)
-        self._failed = {i for i in self._failed if not _private(i)}
+        self._failed = {i: w for i, w in self._failed.items()
+                        if not _private(i)}
+        self._tries = {i: n for i, n in self._tries.items()
+                       if not _private(i)}
 
     def _fresh(self, ident):
         """a live stream's preview older than LIVE_FRESH: fetched again"""
@@ -576,24 +606,37 @@ class Thumbs:
                 os.unlink(self._path(ident))
             except OSError:
                 pass
-            self._failed.discard(ident)
+            self._failed.pop(ident, None)
 
     def _render(self, data, path, cols, rows, cw, ch):
         from PIL import Image
         try:
             img = Image.open(io.BytesIO(data))
-            if img.format not in ("JPEG", "PNG") or \
-                    max(img.size) > MAX_SIDE:
+            fmt = img.format
+            w, h = img.size
+            if fmt not in FORMATS or max(w, h) > MAX_SIDE or \
+                    w * h > MAX_PIXELS:
                 return None
-            img.load()
+            c, r = fit(w, h, cols, rows, cw, ch)
+            if fmt == "JPEG":
+                # a big one decoded smaller at once
+                img.draft("RGB", (c * cw, r * ch))
+            img.load()  # a GIF: its first picture
             if img.mode != "RGB":
                 img = img.convert("RGB")
-        except (OSError, ValueError, Image.DecompressionBombError):
+            # no bigger than what is drawn
+            img.thumbnail((max(1, c * cw), max(1, r * ch)))
+        except (OSError, ValueError, EOFError, SyntaxError,
+                Image.DecompressionBombError):
             return None
-        c, r = fit(img.width, img.height, cols, rows, cw, ch)
         if self.mode == "kitty":
             text = kitty(img, c, r, cw, ch)
         elif self.mode == "iterm2":
+            if fmt not in ("JPEG", "PNG") or len(data) > 512 * 1024:
+                # what any iTerm2 shows, and not megabytes of it
+                out = io.BytesIO()
+                img.save(out, "JPEG", quality=88)
+                data = out.getvalue()
             text = iterm2(data, c, r)
         elif self.mode == "sixel":
             text = sixel(img, c, r, cw, ch)

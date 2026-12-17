@@ -6,7 +6,7 @@ import sqlite3
 
 import pytest
 
-from vts import player, thumbs
+from vts import http, player, thumbs
 from vts.library import EXISTS, NOT_FOUND, REFUSED, WATCH_LATER, LibError
 from vts.library import Library
 from vts.rules import Item
@@ -350,6 +350,111 @@ def test_render():
     six = thumbs.sixel(img, 2, 1, 10, 20)
     assert six.startswith("\x1bPq") and six.endswith("\x1b\\")
     assert thumbs.iterm2(b"\xff\xd8xx", 4, 2).startswith("\x1b]1337;File=")
+
+
+def _pictures(tmp_path, monkeypatch, answers):
+    """a Thumbs whose downloads get @answers: url -> list of (status,
+    body), the last one repeated; the urls asked, in order"""
+    pytest.importorskip("PIL")
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path))
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    monkeypatch.delenv("VTS_IMAGE_URL", raising=False)
+    monkeypatch.setattr(thumbs, "cell_size", lambda: (10, 20))
+    asked = []
+
+    def fetch(req):
+        # as http.fetch: its retries of what may pass, at once
+        for _ in range(req.retries + 1):
+            asked.append(req.url)
+            left = answers[req.url]
+            status, body = left.pop(0) if len(left) > 1 else left[0]
+            if status not in (429, 500, 502, 503, 504):
+                break
+        r = http.Response()
+        r.status, r.body = status, body
+        return r
+    monkeypatch.setattr(http, "fetch", fetch)
+    return thumbs.Thumbs("blocks"), asked
+
+
+class _Clock:
+    """thumbs' clock, moved by the test"""
+    def __init__(self):
+        import time
+        self.now = 1000.0
+        self.time = time.time
+
+    def monotonic(self):
+        return self.now
+
+
+def _picture(t, ident, url):
+    """what get gives once the download is over"""
+    import time
+    got = t.get(ident, 8, 4, url)
+    end = time.monotonic() + 10
+    while got is None and time.monotonic() < end:
+        time.sleep(0.02)
+        t.poll()
+        got = t.get(ident, 8, 4, url)
+    return got
+
+
+def _encoded(fmt, size, noise=False):
+    import io
+    from PIL import Image
+    img = Image.effect_noise(size, 100).convert("RGB") if noise \
+        else Image.new("RGB", size, (10, 200, 10))
+    out = io.BytesIO()
+    img.save(out, fmt)
+    return out.getvalue()
+
+
+def test_thumbs_other_pictures(tmp_path, monkeypatch):
+    """WebP, GIF, big and heavy pictures are drawn, not refused"""
+    pytest.importorskip("PIL")
+    pics = {"webp": _encoded("WEBP", (3000, 1688)),
+            "gif": _encoded("GIF", (320, 180)),
+            "png": _encoded("PNG", (1200, 700), noise=True)}
+    assert len(pics["png"]) > 512 * 1024
+    url = "https://static-cdn.jtvnw.net/{}"
+    t, _ = _pictures(tmp_path, monkeypatch, {
+        url.format(k): [(200, v)] for k, v in pics.items()})
+    for k in pics:
+        got = _picture(t, f"twitch:{k}", url.format(k))
+        assert got and "\u2580" in got.text, k
+    # what isn't a picture still isn't drawn
+    t, _ = _pictures(tmp_path, monkeypatch, {
+        url.format("x"): [(200, b"<html>nope</html>")]})
+    assert _picture(t, "twitch:x", url.format("x")) is False
+
+
+def test_thumbs_try_again(tmp_path, monkeypatch):
+    """a picture that failed in a way that may pass is asked again later;
+    one that isn't there, never"""
+    url = "https://static-cdn.jtvnw.net/{}"
+    ok = _encoded("JPEG", (320, 180))
+    busy = [(503, b"")] * (thumbs.RETRIES + 1)
+    t, asked = _pictures(tmp_path, monkeypatch, {
+        url.format("busy"): busy + [(200, ok)],
+        url.format("gone"): [(404, b"")],
+        url.format("down"): [(503, b"")]})
+    clock = _Clock()
+    monkeypatch.setattr(thumbs, "time", clock)
+    assert _picture(t, "twitch:busy", url.format("busy")) is False
+    # not before its time
+    assert _picture(t, "twitch:busy", url.format("busy")) is False
+    clock.now += thumbs.TRY_AGAIN
+    assert _picture(t, "twitch:busy", url.format("busy"))
+    assert _picture(t, "twitch:gone", url.format("gone")) is False
+    assert _picture(t, "twitch:gone", url.format("gone")) is False
+    assert asked.count(url.format("gone")) == 1
+    # down for good: given up after MAX_TRIES
+    for _ in range(thumbs.MAX_TRIES + 2):
+        assert _picture(t, "twitch:down", url.format("down")) is False
+        clock.now += thumbs.TRY_AGAIN * thumbs.MAX_TRIES
+    assert asked.count(url.format("down")) == \
+        thumbs.MAX_TRIES * (thumbs.RETRIES + 1)
 
 
 def test_windows_places(tmp_path, monkeypatch):
