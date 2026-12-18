@@ -1286,6 +1286,8 @@ class Channel(Screen):
 
     def entry_rows(self, app, i):
         it = self.items[i]
+        if not self.draws_entries or it.kind != "post":
+            return 2  # a video, a playlist...: no blank lines between them
         return 2 + D.wrapped_lines(it.get("text"), app.cols - 6,
                                    POST_LINES) + (1 if self.attached(it)
                                                   else 0)

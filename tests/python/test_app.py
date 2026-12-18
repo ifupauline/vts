@@ -799,6 +799,11 @@ def test_channel_posts(app, env):
     assert t.keys("@kurzgesagt\r", "Kurzgesagt", 10), t.text()
     assert t.wait(lambda: "Videos  Shorts  Live  Playlists  Podcasts  Posts"
                   in t.text()), t.text()
+    # videos: title and details, the next video right under them
+    lines = t.text().splitlines()
+    first = next(n for n, line in enumerate(lines) if line.startswith("▌"))
+    assert lines[first + 1].strip() and lines[first + 2].strip() and \
+        lines[first + 3].strip(), t.text()
     t.keys("[", None, 0.3)
     # posts: their text in full, likes and comments over it
     assert t.wait(lambda: "likes · " in t.text() and " comments" in
