@@ -238,6 +238,7 @@ class App:
         self.chapters = {}  # video id -> chapters, for T
         self._updating = None
         self.addon = None  # what an open add-on brought, until vts quits
+        self.kept_here = []  # its temporary playlist: in memory only
         self._esc_at = 0.0
 
     # --- screens -----------------------------------------------------------
@@ -323,6 +324,37 @@ class App:
         self.say("From now on, that passphrase")
         return True
 
+    def addon_key(self, s, key):
+        """keys of an open add-on's pages, before the pages: + keeps a video
+        in its temporary playlist (in memory, gone when it closes), 3 shows
+        it, D downloads it, or all the videos of the page"""
+        from vts.tui import screens as S
+        it = s.selected() if s.items else None
+        mine = it is not None and it.f.get("private") and \
+            it.kind in ("video", "short")
+        if key == "+" and mine:
+            if any(k["id"] == it["id"] for k in self.kept_here):
+                self.say("Already in the temporary playlist")
+            else:
+                self.kept_here.append(it)
+                self.say(f"In the temporary playlist "
+                         f"({len(self.kept_here)}): 3 shows it, gone when "
+                         "this closes")
+            return True
+        if key == "3":
+            self.root(S.KeptHere(self.kept_here))
+            return True
+        if key == "D":
+            videos = [v for v in s.items if v.f.get("private") and
+                      v.kind in ("video", "short")]
+            if not videos:
+                self.say("Nothing here to download", True)
+            else:
+                self.download_batch(s.title or "Videos", videos,
+                                    self.addon.key, private=True)
+            return True
+        return False
+
     def lock(self):
         """the add-on closed: what plays of it stops, its site goes, back
         to YouTube's Home"""
@@ -332,6 +364,7 @@ class App:
             return
         if self.player and self.player.private:
             self.stop_player()
+        self.kept_here.clear()
         self.hide_thumb()
         try:
             a.lock(self)
@@ -590,7 +623,8 @@ class App:
         self.entry_first = s.top
         self.entry_y = []
         if not s.items:
-            D.text(y0 + 1, 2, "Nothing here." if s.done else "",
+            D.text(y0 + 1, 2, getattr(s, "empty", "Nothing here.")
+                   if s.done else "",
                    self.cols - 4, D.pair(D.C_DIM))
             return
         self.scroll_to(s, rows)
@@ -2155,6 +2189,9 @@ class App:
             self._esc_at = now
         if key == "M-7" and self.addon:
             self.go_site(self.addon.key)
+            return
+        if self.addon and self.site == self.addon.key and \
+                self.addon_key(s, key):
             return
         if s.key(self, key) or self.list_key(s, key):
             self.more(self.top())

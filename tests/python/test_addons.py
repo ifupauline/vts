@@ -179,6 +179,53 @@ def test_in_the_app(app, tmp_path):  # noqa: F811
     assert (data / "addon-key.json").exists()
 
 
+def test_kept_here_and_downloads(app, tmp_path):  # noqa: F811
+    # + keeps a video in a temporary playlist (in memory), 3 shows it, D
+    # downloads it, or all of a page; nothing of it noted anywhere
+    path = tmp_path / "addons.bin"
+    path.write_bytes(addons.pack(addons._folder_payload(
+        os.path.join(FIXTURES, "addon")), MASTER, n=1 << 10))
+    t = app(VTS_ADDONS=str(path))
+    t.keys("\x1b6", "Countries")
+    t.keys("/", "Find a radio station")
+    t.keys(MASTER + "\r", "A new passphrase")
+    t.keys(PHRASE + "\r", "The same once more")
+    t.keys(PHRASE + "\r", "Example video 1")
+    t.keys("+", "In the temporary playlist (1)")
+    t.keys("+", "Already in the temporary playlist")
+    t.keys("j+", "In the temporary playlist (2)")
+    t.keys("3", "Temporary playlist")
+    assert t.wait(lambda: "Example video 2" in t.text()), t.text()
+    t.keys("D", "Download all of Temporary playlist (2)")
+    t.keys("\r", "Downloading all of Temporary playlist (2")
+    assert t.pump("Downloaded, in", 20), t.text()
+    runs = [r for r in mpv_runs(app.log) if "--progress-template" in r]
+    assert [r[-1] for r in runs] == ["https://example.invalid/watch/1",
+                                     "https://example.invalid/watch/2"]
+    for r in runs:
+        assert r[r.index("-f") + 1] == "b" and \
+            "--download-archive" not in r, r
+    # a page: all its videos
+    t.keys("1", "Example video 1")
+    t.keys("D", "Download all of Home (2)")
+    t.keys("\r", "Downloading all of Home (2")
+    assert t.pump("Downloaded, in", 20), t.text()
+    # closed: the temporary playlist is gone
+    t.keys("\x1b\x1b", None, 0.5)
+    assert t.wait(lambda: "Example" not in t.line(0)), t.text()
+    t.keys("\x1b6", "Countries")
+    t.keys("/", "Find a radio station")
+    t.keys(PHRASE + "\r", "Example video 1")
+    t.keys("3", "Nothing yet: + on a video")
+    t.keys("q", None, 0.5)
+    t.pump(None, 2)
+    data = tmp_path / "home" / ".local" / "share" / "vts"
+    for f in data.rglob("*") if data.exists() else ():
+        if f.is_file():
+            assert b"example.invalid" not in f.read_bytes(), f
+    assert not (data / "downloaded.txt").exists()
+
+
 def test_bundled_file(monkeypatch):
     # the one that comes with vts: sealed, as the code reads it
     monkeypatch.delenv("VTS_ADDONS", raising=False)

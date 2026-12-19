@@ -1548,6 +1548,41 @@ class Local(Screen):
         return key == "w" and not self.history and self.name == WATCH_LATER
 
 
+class KeptHere(Screen):
+    """an add-on's temporary playlist: kept in memory only, gone when it
+    closes"""
+    hints = ("Enter play  P play all from here  D download all  - remove  "
+             "Esc Esc close")
+
+    def __init__(self, items):
+        super().__init__("Temporary playlist")
+        self.kept = items
+        self.items = list(items)
+        self.done = True
+
+    def reload(self, app):
+        self.items = list(self.kept)
+        self.done = True
+
+    def key(self, app, key):
+        it = self.selected()
+        if key in ("-", "DELETE") and it is not None:
+            self.kept.remove(it)
+            self.reload(app)
+            if self.sel and self.sel >= len(self.items):
+                self.sel -= 1
+            return True
+        if key in ("ENTER", "p") and it is not None:
+            app.play([it], config.QUALITY_BEST)
+            return True
+        if key == "P" and it is not None:
+            app.play(self.items[self.sel:], config.QUALITY_BEST)
+            return True
+        return False
+
+    empty = "Nothing yet: + on a video keeps it here until this closes."
+
+
 def local(app, name, history=False):
     s = Local(name, history)
     s.reload(app)
