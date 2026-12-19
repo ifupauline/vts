@@ -456,6 +456,21 @@ def test_octants():
     assert "\U0001cea8" in text and "38;2;255;255;255;48;2;0;0;0" in text
 
 
+@pytest.mark.parametrize("env, shown", [
+    ({"VTE_VERSION": "8200"}, True), ({"VTE_VERSION": "7600"}, False),
+    ({"WT_SESSION": "x"}, True), ({"TERM": "xterm-ghostty"}, True),
+    ({"KONSOLE_VERSION": "250400"}, False), ({}, False)])
+def test_octants_shown(monkeypatch, env, shown):
+    """where blocks are octants: Windows Terminal, VTE 0.80 on..."""
+    for k in ("VTE_VERSION", "WT_SESSION", "TERM", "TERM_PROGRAM",
+              "KONSOLE_VERSION"):
+        monkeypatch.delenv(k, raising=False)
+    for k, v in env.items():
+        monkeypatch.setenv(k, v)
+    monkeypatch.setattr(thumbs.platform, "WINDOWS", False)
+    assert thumbs.octants_shown() == shown
+
+
 def test_thumbs_other_pictures(tmp_path, monkeypatch):
     """WebP, GIF, big and heavy pictures are drawn, not refused"""
     pytest.importorskip("PIL")

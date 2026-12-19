@@ -329,9 +329,10 @@ history and the next time starts there.
 In a terminal 100 columns wide or more, the selected result is shown on
 the right with its thumbnail. kitty, Ghostty, WezTerm, foot, Konsole,
 iTerm2 and Windows Terminal show real pictures; other terminals get
-coloured blocks: eight pixels a character in Windows Terminal, four
-elsewhere (drawn by [chafa](https://hpjansson.org/chafa/) when it is
-installed). If the pictures don't show right (inside tmux, for
+coloured blocks: eight pixels a character in Windows Terminal, GNOME
+Terminal and the other terminals built on VTE (Xfce Terminal, Tilix,
+Terminator; VTE 0.80 or later), four elsewhere (drawn by
+[chafa](https://hpjansson.org/chafa/) when it is installed). If the pictures don't show right (inside tmux, for
 example), set the kind in the settings: `thumbnails = blocks`, or `no`
 for none. `octants` (8 pixels a character) needs a font of 2024 or
 later, such as Cascadia; if the blocks show as boxes or gaps, choose

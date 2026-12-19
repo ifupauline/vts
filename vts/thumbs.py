@@ -7,9 +7,10 @@ show: kitty or iTerm2 images, sixels, or coloured block characters
 anywhere else. Only video identifiers leave vts: the addresses are built
 here, never taken from YouTube's answers.
 
-Pictures are decoded with Pillow; the blocks are vts' own octants in
-Windows Terminal (8 pixels a character, 2 colours), elsewhere chafa's
-when it is installed, else vts' own quarter blocks (4 pixels a
+Pictures are decoded with Pillow; the blocks are vts' own octants (8
+pixels a character, 2 colours) in the terminals that show them
+(octants_shown: Windows Terminal, VTE's, Ghostty, kitty), elsewhere
+chafa's when it is installed, else vts' own quarter blocks (4 pixels a
 character); half blocks (2) for fonts without the quarters.
 """
 
@@ -420,10 +421,25 @@ def blocks_octants(img, cols, rows, depth):
     return blocks_mosaic(img, cols, rows, depth, 4)
 
 
+VTE_OCTANTS = 8000  # VTE 0.80 (2025) on: it draws octants itself
+
+
 def octants_shown():
-    """whether the terminal's font has octants, as far as one can tell:
-    Windows Terminal's has"""
-    return platform.WINDOWS or bool(os.environ.get("WT_SESSION"))
+    """whether the terminal shows octants, as far as one can tell: Windows
+    Terminal (its font, Cascadia, has them), and the terminals that draw
+    them themselves whatever the font: VTE's (GNOME Terminal, Xfce
+    Terminal, Tilix, Terminator...), Ghostty, kitty. Not Konsole: it
+    draws them badly"""
+    env = os.environ
+    if platform.WINDOWS or env.get("WT_SESSION"):
+        return True
+    try:
+        if int(env.get("VTE_VERSION", "0")) >= VTE_OCTANTS:
+            return True
+    except ValueError:
+        pass
+    return env.get("TERM") in ("xterm-ghostty", "xterm-kitty") or \
+        env.get("TERM_PROGRAM") == "ghostty"
 
 
 def kitty(img, cols, rows, cw, ch):
