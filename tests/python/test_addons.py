@@ -149,7 +149,7 @@ def test_in_the_app(app, tmp_path):  # noqa: F811
     t.keys("\x1b\x1b", None, 0.5)
     assert t.wait(lambda: "Example" not in t.line(0) and "› Home" in
                   t.line(0)), t.text()
-    assert "YouTube" in t.line(0) and "▶" not in t.line(0)
+    assert "YouTube" in t.line(0) and "▶" not in t.text()
     t.keys("4", "Settings")
     down_to(t, "Update now")
     t.pump(None, 0.5)

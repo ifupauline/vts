@@ -37,8 +37,9 @@ look at it) or `XX` (doesn't work), and what to do about it.
 
 ## The app
 
-Run `vts` alone. The screen has a top bar (where you are, and what is
-playing), the list, and a line of keys at the bottom. `?` shows all the
+Run `vts` alone. The screen has a top bar (the sites, where you are,
+what downloads), the list, a line of what plays while something does,
+and a line of keys at the bottom. `?` shows all the
 keys; `q` goes back, and quits from one of the four sections:
 
 - `1` **Home**: the videos you were watching and stopped in the middle
@@ -193,7 +194,7 @@ setting (the best one not above it); `Q` gives the station's qualities
 Radio Browser lists once for each quality are put together). If a stream
 doesn't play, the next address and the next quality are tried by
 themselves. What the station says it plays (the song and artist, the
-show) is in the top bar, in mpv's window title, and above the Radio's
+show) is in the line of what plays, in mpv's window title, and above the Radio's
 lists ("Now playing"), with the station's city, country and quality.
 
 vts keeps only a station's id, never the address of its stream: that is
@@ -309,8 +310,9 @@ first; on a YouTube Music artist, all the songs or videos of the tab
 (an album or a playlist chosen there: all of it). More than 50 videos:
 vts asks first.
 
-While a video plays, mpv has its own window and you keep browsing: the
-top bar shows the position. Space pauses, `,` and `.` go back and
+While a video plays, mpv has its own window and you keep browsing: a
+line above the keys shows what plays, paused or not, a bar of how far it
+is, the time, the volume (or "muted") and how many play beside it. Space pauses, `,` and `.` go back and
 forward 10 seconds, `9` and `0` turn the volume down and up, `m` mutes,
 `<` and `>` go to the previous and next video of the queue, `T` goes to
 one of its chapters, `x` stops, and `V` goes on in another quality from
@@ -319,7 +321,7 @@ where it is (a live stream from now).
 Several can play at once: `O` on a video (a live stream, a song, a
 station) plays it in a player of its own beside what already plays, up
 to four. The keys above act on one of them, the last one started; the
-top bar shows it, with how many play beside it (`(+1)`). `W` lists them
+line of what plays shows it, with how many play beside it (`(+1)`). `W` lists them
 all: Enter makes the keys act on the selected one, Space pauses it, `x`
 stops it. When the one the keys act on ends or is stopped, they go to
 another. The quality of the

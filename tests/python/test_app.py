@@ -337,7 +337,9 @@ def test_twitch(app, tmp_path):
     assert t.wait(lambda: streamlink_runs(app.log)), t.text()
     run = streamlink_runs(app.log)[-1]
     assert run[-2:] == ["https://www.twitch.tv/comebacktv", "best"], run
-    assert t.wait(lambda: "/live " in t.line(0)), t.line(0)
+    # what plays: its line at the bottom
+    assert t.wait(lambda: "LIVE 0:" in t.screen.display[-2]), \
+        t.screen.display[-2]
     t.keys("x", "Stopped")
     # Q: another quality
     t.keys("Q", "Play in which quality?")
@@ -694,7 +696,8 @@ def test_radio(app, tmp_path):
     assert any(a.startswith("--title=") and "Paris, France" in a
                for a in run), run
     # what it plays, in the top bar and above the list
-    assert t.wait(lambda: "♪ Band - Song" in t.line(0), 10), t.line(0)
+    assert t.wait(lambda: "♪ Band - Song" in t.screen.display[-2], 10), \
+        t.screen.display[-2]
     assert t.wait(lambda: "Now playing" in t.text()), t.text()
     # f: a favourite station
     t.keys("f", "is a favourite")
@@ -814,12 +817,12 @@ def test_channel_posts(app, env):
     assert t.wait(lambda: "Videos  Shorts  Live  Playlists  Podcasts  Posts"
                   in t.text()), t.text()
     # videos: title and details, the next video right under them
-    assert t.wait(lambda: any(ln.startswith("\u258c") for ln in
-                              t.text().splitlines())), t.text()
-    lines = t.text().splitlines()
-    first = next(n for n, line in enumerate(lines) if line.startswith("▌"))
-    assert lines[first + 1].strip() and lines[first + 2].strip() and \
-        lines[first + 3].strip(), t.text()
+    def packed():
+        lines = t.text().splitlines()
+        first = [n for n, ln in enumerate(lines) if ln.startswith("▌")]
+        return first and all(ln.strip() for ln in
+                              lines[first[0] + 1:first[0] + 4])
+    assert t.wait(packed), t.text()
     t.keys("[", None, 0.3)
     # posts: their text in full, likes and comments over it
     assert t.wait(lambda: "likes · " in t.text() and " comments" in
@@ -915,7 +918,7 @@ def test_playback_keys(app):
     t = app()
     t.keys("/")
     t.keys("linus torvalds\r", "Building the PERFECT")
-    assert t.keys("p", "0:30/10:00", 10), t.line(0)
+    assert t.keys("p", "0:30 / 10:00", 10), t.line(0)
     for k in ".,90m ":
         t.keys(k, timeout=0.3)
     t.keys("j", timeout=0.3)
@@ -1123,7 +1126,8 @@ def test_several_players(app):
     assert t.wait(lambda: len(mpv_runs(app.log)) == 1), t.text()
     t.keys("jO", "Playing beside")
     assert t.wait(lambda: len(mpv_runs(app.log)) == 2), t.text()
-    assert t.wait(lambda: "(+1)" in t.line(0)), t.line(0)
+    assert t.wait(lambda: "(+1)" in t.screen.display[-2]), \
+        t.screen.display[-2]
     t.keys("W", "What plays")
     assert t.wait(lambda: t.text().count("playing ") == 2), t.text()
     first = t.line(1)
@@ -1134,16 +1138,19 @@ def test_several_players(app):
     # x on the screen stops the selected one
     t.keys("x", "Stopped:")
     assert t.wait(lambda: t.text().count("playing ") == 1), t.text()
-    assert t.wait(lambda: "(+" not in t.line(0)), t.line(0)
+    assert t.wait(lambda: "(+" not in t.screen.display[-2]), \
+        t.screen.display[-2]
     # up to 4
     t.keys("\x1b", None, 0.3)
     for k in ("O", "jO", "jO"):
         t.keys(k, None, 0.5)
-    assert t.wait(lambda: "(+3)" in t.line(0)), t.line(0)
+    assert t.wait(lambda: "(+3)" in t.screen.display[-2]), \
+        t.screen.display[-2]
     t.keys("jO", "4 play at once already")
     # x: the chosen one stops, the keys go to another
     t.keys("x", "Stopped: the keys act on")
-    assert t.wait(lambda: "(+2)" in t.line(0)), t.line(0)
+    assert t.wait(lambda: "(+2)" in t.screen.display[-2]), \
+        t.screen.display[-2]
     t.keys("q", None, 0.3)
 
 

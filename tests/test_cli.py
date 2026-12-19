@@ -991,7 +991,7 @@ def test_tui(vts, work):
 
         # play: mpv starts, the top bar follows it, x stops it
         check(t.keys("p", "\u25b6", 8), f"playing: {t.line(0)!r}")
-        check(t.pump("0:30/10:00", 8), f"position: {t.line(0)!r}")
+        check(t.pump("0:30 / 10:00", 8), f"position: {t.line(0)!r}")
         check(t.keys("x", "Stopped"), f"stop: {t.text()!r}")
         check(t.pump("Building the PERFECT"), "stop: still listed")
         t.keys("3", "Library")
@@ -1003,10 +1003,10 @@ def test_tui(vts, work):
         # (the menu starts on the quality of the settings: 1080p)
         t.keys("Q", "Play in which quality?")
         check(t.keys("jj\r", "Playing, 480p"), f"Q: {t.text()!r}")
-        check(t.pump("0:30/10:00", 8), f"Q: {t.line(0)!r}")
+        check(t.pump("0:30 / 10:00", 8), f"Q: {t.line(0)!r}")
         t.keys("V", "Go on in which quality?")
         check(t.keys("k\r", "Playing in 720p (HD)"), f"V: {t.text()!r}")
-        check(t.pump("0:30/10:00", 8), f"V: {t.line(0)!r}")
+        check(t.pump("0:30 / 10:00", 8), f"V: {t.line(0)!r}")
         t.keys("x", "Stopped")
         with open(logf) as f:
             runs = [e["argv"] for e in map(json.loads, f) if "argv" in e]
@@ -1074,16 +1074,16 @@ def test_tui(vts, work):
 
         # u: the subtitles of what plays, from those the video has
         t.keys("p", "Playing")
-        check(t.pump("0:30/10:00", 8), f"u: playing {t.line(0)!r}")
+        check(t.pump("0:30 / 10:00", 8), f"u: playing {t.line(0)!r}")
         check(t.keys("u", "German (Germany)"), f"u: menu {t.text()!r}")
         check(t.wait(lambda: "English (auto-generated)" in t.text()) and
               "x;rm" not in t.text() and "Live chat" not in t.text() and
               "\x1b" not in t.text(), f"u: the choices {t.text()!r}")
         t.keys("jj\r", "Subtitles: German (Germany)")
-        check(t.pump("0:30/10:00", 8), f"u: goes on {t.line(0)!r}")
+        check(t.pump("0:30 / 10:00", 8), f"u: goes on {t.line(0)!r}")
         t.keys("u", "No subtitles")
         check(t.keys("g\r", "Subtitles: No subtitles"), f"u off {t.text()!r}")
-        t.pump("0:30/10:00", 8)
+        t.pump("0:30 / 10:00", 8)
         t.keys("x", "Stopped")
         with open(logf) as f:
             runs = [e["argv"] for e in map(json.loads, f) if "argv" in e]

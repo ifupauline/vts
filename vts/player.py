@@ -221,6 +221,7 @@ class Player:
             self.tracks.append(_Track(Item(it.kind, **it.f), start))
         self.cur = 0
         self.paused = False
+        self.muted = False
         self.volume = None
         self.status = None
         # SponsorBlock's parts of each video, asked while it starts
@@ -489,7 +490,7 @@ class Player:
             return
         for n, name in enumerate(("playlist-pos", "time-pos", "duration",
                                   "media-title", "pause", "volume",
-                                  "metadata"), 1):
+                                  "metadata", "mute"), 1):
             if not self._send({"command": ["observe_property", n, name]}):
                 log.dbg("player: can't follow mpv")
 
@@ -509,6 +510,9 @@ class Player:
             return
         if name == "pause":
             self.paused = data is True
+            return
+        if name == "mute":
+            self.muted = data is True
             return
         if name == "volume":
             if number:

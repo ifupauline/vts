@@ -486,29 +486,9 @@ class App:
             right = "⬇ " + shown[0].state()
             if len(shown) > 1:
                 right += f" +{len(shown) - 1}"
-            right += "  " if self.player else " "
-        if self.player:
-            _, pos, length = self.player.now()
-            mark = "❚❚" if self.player.paused else "▶"
-            if self.others:
-                # how many play beside it, before the title can be cut
-                right += f"(+{len(self.others)}) "
-            cur = self.player.current()
-            if cur is not None and sites.is_radio(cur["id"]):
-                # a radio: how long it played, and what it plays now
-                right += (f"{mark} {util.format_time(max(0, pos))} "
-                          f"{self.playing or ''}"
-                          + (f" ♪ {cur['now']}" if cur["now"] else "") + " ")
-            else:
-                if cur is not None and sites.is_live(cur["id"]):
-                    # a live stream has no length: how long it was watched
-                    length_s = "live"
-                else:
-                    length_s = util.format_time(length) if length else "--"
-                right += (f"{mark} {util.format_time(max(0, pos))}/"
-                          f"{length_s} {self.playing or ''} ")
-        # what plays and downloads first; where it is in what is left (at
-        # least its start)
+            right += " "
+        # downloads first; where it is in what is left (at least its
+        # start); what plays has a line of its own at the bottom
         room = max(0, D.cols() - x)
         w = min(T.width(right), max(room // 2, room - 18))
         D.text(0, x, left, D.cols() - x - w - 1,
@@ -517,6 +497,51 @@ class App:
             D.text(0, D.cols() - w, right, w, D.pair(D.C_BAR))
         # where a click stops a download
         self.downloads_x = D.cols() - w if shown and w else None
+
+    def draw_playing(self, y):
+        """the line of what plays, at @y: play or pause, its title, how far
+        (a bar), the time, the volume, how many play beside it"""
+        p = self.player
+        if not p:
+            return
+        cols = D.cols()
+        bar = D.selected()
+        D.hline(y, 0, cols, bar)
+        _, pos, length = p.now()
+        cur = p.current()
+        title = self.playing or (cur.get("title") if cur is not None
+                                 else "")
+        radio = cur is not None and sites.is_radio(cur["id"])
+        live = cur is not None and sites.is_live(cur["id"])
+        if radio or live:
+            # no length: how long it played (and the radio's song)
+            when = ("LIVE " if live else "") + \
+                util.format_time(max(0, pos))
+            if radio and cur["now"]:
+                title = f"{title} \u266a {cur['now']}"
+        else:
+            when = f"{util.format_time(max(0, pos))} / " + (
+                util.format_time(length) if length else "--")
+        extra = []
+        if p.muted:
+            extra.append("muted")
+        elif p.volume is not None:
+            extra.append(f"vol {int(p.volume)}")
+        if self.others:
+            extra.append(f"(+{len(self.others)})")
+        right = "  ".join([when] + extra) + " "
+        rw = T.width(right)
+        mark = " \u275a\u275a " if p.paused else " \u25b6 "
+        D.text(y, 0, mark, 4, D.selected(accent=True) | curses.A_BOLD)
+        room = cols - 4 - rw - 1
+        has_bar = not (radio or live) and length and room > 30
+        tw = min(T.width(title), room - 22 if has_bar else room)
+        D.text(y, 4, title, max(0, tw), bar | curses.A_BOLD)
+        if has_bar:
+            bw = room - tw - 2
+            D.text(y, 4 + tw + 2, util.progress_bar(pos, length, bw), bw,
+                   D.selected(accent=True))
+        D.text(y, cols - rw, right, rw, D.selected(dim=True))
 
     def mark(self, it):
         """ "watched" or "stopped at 3:20" for a video in the history"""
@@ -672,13 +697,15 @@ class App:
             D.text(y, width - 1 - rw, right, rw, dim)
         if short:
             # where you stopped, in the place of when it came out
-            D.text(y, width - 1 - 16, short, 16, sel or D.pair(D.C_ACCENT))
+            D.text(y, width - 1 - 16, short, 16, D.selected(accent=True)
+                   if selected else D.pair(D.C_ACCENT))
         if rows > 1:
             mw = T.width(mark)
             D.text(y + 1, 3, under, width - 4 - (mw + 2 if mw else 0), dim)
             if mw:
                 D.text(y + 1, width - 1 - mw, mark, mw,
-                       sel or D.pair(D.C_ACCENT))
+                       D.selected(accent=True) if selected
+                       else D.pair(D.C_ACCENT))
 
     def label_rows(self, s, i):
         """the lines of the label above entry @i: none, it, or a blank line
@@ -797,7 +824,8 @@ class App:
         it = s.items[s.sel] if s.items else None
         x = D.cols() - w + 1
         cols = w - 2
-        for y in range(1, D.lines() - 1):
+        bottom = D.lines() - 1 - (1 if self.player else 0)
+        for y in range(1, bottom):
             D.text(y, D.cols() - w - 1, "│", 1, D.pair(D.C_DIM))
         y = 2
         if not it:
@@ -820,9 +848,9 @@ class App:
         y += D.wrapped(y, x, it.get("title"), cols, 4, curses.A_BOLD)
         y += D.wrapped(y, x, self.details(it, bool(self.badge(it))), cols,
                        3, D.pair(D.C_DIM))
-        if it["description"] and y + 1 < D.lines() - 1:
+        if it["description"] and y + 1 < bottom:
             D.wrapped(y + 1, x, it["description"], cols,
-                      D.lines() - 2 - (y + 1))
+                      bottom - 1 - (y + 1))
         return want
 
     def _load_marks(self, s):
@@ -857,12 +885,14 @@ class App:
         y = 1
         if s:
             y = s.header(self, 1)
-        rows = D.lines() - 1 - y
+        rows = D.lines() - 1 - y - (1 if self.player else 0)
         if s and rows > 0:
             self.draw_list(s, y, rows)
         want = Shown()
         if w:
             want = self.draw_pane(s, w)
+        if self.player:
+            self.draw_playing(D.lines() - 2)
         if time.monotonic() < self.message_until:
             self.draw_bottom(self.message, self.message_error)
         else:
