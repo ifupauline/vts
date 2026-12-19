@@ -964,9 +964,11 @@ def test_tui(vts, work):
               "suggestions: cleaned")
         t.keys("\x15linus torvalds\r",
                "Building the PERFECT Linux PC with Linus Torvalds")
-        check(t.wait(lambda: t.line(1) == "\u258cBuilding the PERFECT "
-                     "Linux PC with Linus Torvalds" and t.line(2).startswith(
-                         "   53:44 \u00b7 Linus Tech Tips")),
+        # the title, its length on the right; who, views, when under it
+        check(t.wait(lambda: t.line(1).startswith(
+            "\u258cBuilding the PERFECT Linux PC with Linus Torvalds") and
+            t.line(1).rstrip().endswith("53:44") and t.line(2).startswith(
+                "   Linus Tech Tips \u00b7 9,590,258 views")),
               f"results: {t.line(1)!r} {t.line(2)!r}")
 
         # the video page, its comments, back

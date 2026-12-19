@@ -426,7 +426,8 @@ def test_soop_new_replays(app, env, monkeypatch):
     t = app()
     t.keys("\x1b3", None, 0.3)
     assert t.wait(lambda: "New past broadcasts" in t.text() and
-                  "7:26:55 · effort김정우" in t.text(), 10), t.text()
+                  any("7:26:55" in ln and "프로리그" in ln
+                      for ln in t.text().splitlines()), 10), t.text()
     text = t.text()
     assert text.index("Live now") < text.index("New past broadcasts")
 
@@ -583,7 +584,9 @@ def test_soundcloud(app):
     t.keys("1", None, 0.5)
     assert t.wait(lambda: "New from your artists" in t.text(), 10), t.text()
     import re
-    assert re.search(r"\b\d+:\d\d · Flume", t.text()), t.text()
+    # (one artist's: its name not said each time; the length on the right)
+    assert any(re.search(r"\S\s+\d+:\d\d$", ln.rstrip())
+               for ln in t.text().splitlines()[2:]), t.text()
 
 
 def test_ytmusic(app):
@@ -925,9 +928,10 @@ def test_playback_keys(app):
         assert cmd in got, got
     assert any(c[0] == "loadfile" and c[2] == "append" for c in got), got
     t.keys("x", "Stopped")
-    # what was watched: marked in the lists
+    # what was watched: marked in the lists, a bar of how far
     t.keys("g", None, 0.3)
-    assert t.wait(lambda: "stopped at 0:30" in t.line(2)), t.line(2)
+    assert t.wait(lambda: "\u2501" in t.line(2) and
+                  t.line(2).rstrip().endswith(" 0:30")), t.line(2)
 
 
 def formats(log):

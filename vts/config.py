@@ -379,6 +379,10 @@ SETTINGS = (
             "The tabs of a channel Tab goes through: its videos, Shorts, "
             "live streams, playlists, podcasts and posts (what it writes "
             "for its viewers).", None),
+    Setting("compact", check_bool, "yes or no", "no",
+            "Lists of videos one line each (the title, its length, when, "
+            "how far you got) instead of two: twice as many on the screen.",
+            ["yes", "no"], "General"),
     Setting("thumbnails", check_thumbnails, "auto, blocks, octants, "
             "quarters, half-blocks, sixel, kitty, iterm2 or no", "auto",
             "The pictures of videos in the app (when the terminal is 100 "
@@ -569,6 +573,7 @@ class Config:
         self.downloader = "yt-dlp"
         self.subtitles = ""
         self.thumbnails = "auto"
+        self.compact = False
         self.comments = "top"
         self.dislikes = False
         self.sponsorblock = False

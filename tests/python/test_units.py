@@ -85,6 +85,21 @@ def test_numbers():
     assert util.parse_bool("yess") is None
 
 
+def test_tidy_texts():
+    # one way everywhere: YouTube's short "3y ago" and bare "6.1M" too
+    assert util.tidy_ago("3y ago") == "3 years ago"
+    assert util.tidy_ago("1mo ago") == "1 month ago"
+    assert util.tidy_ago("Streamed 2d ago") == "Streamed 2 days ago"
+    assert util.tidy_ago("3 weeks ago") == "3 weeks ago"
+    assert util.tidy_ago("Nov 30, 2025") == "Nov 30, 2025"
+    assert util.tidy_ago(None) is None
+    assert util.tidy_views("6.1M") == "6.1M views"
+    assert util.tidy_views("619 watching") == "619 watching"
+    assert util.progress_bar(300, 600, 10) == "\u2501" * 5 + "\u2500" * 5
+    assert util.progress_bar(1, 600, 10).startswith("\u2501")  # begun
+    assert util.progress_bar(5, 0) == ""
+
+
 def test_ago():
     t = util.iso_time("2026-11-12T16:00:37+00:00")
     assert util.days_from_civil(1970, 1, 1) == 0

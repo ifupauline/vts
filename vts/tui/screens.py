@@ -60,7 +60,9 @@ class Screen:
         pass
 
     def entry_rows(self, app, i):
-        return 2
+        # compact: videos on one line each
+        it = self.items[i]
+        return 1 if app.cfg.compact and app.videoish(it) else 2
 
     def selected(self):
         return self.items[self.sel] if self.items else None
@@ -613,7 +615,7 @@ class SiteChannel(Screen):
     def entry_rows(self, app, i):
         it = self.items[i]
         if it.kind != "post":
-            return 2
+            return super().entry_rows(app, i)
         return 2 + D.wrapped_lines(it.get("text"), app.cols - 6, POST_LINES)
 
     def entry_draw(self, app, i, y, rows, selected):
@@ -1364,7 +1366,8 @@ class Channel(Screen):
     def entry_rows(self, app, i):
         it = self.items[i]
         if not self.draws_entries or it.kind != "post":
-            return 2  # a video, a playlist...: no blank lines between them
+            # a video, a playlist...: no blank lines between them
+            return super().entry_rows(app, i)
         return 2 + D.wrapped_lines(it.get("text"), app.cols - 6,
                                    POST_LINES) + (1 if self.attached(it)
                                                   else 0)

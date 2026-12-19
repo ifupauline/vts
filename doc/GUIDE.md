@@ -238,8 +238,13 @@ before its title, and one still to come a SOON.
 
 Move with the arrows or `j`/`k` (`g`/`G` for the top and bottom), open
 with Enter, go back with Backspace. Lists load more as you reach their
-end. The mouse works too. What you watched is marked in every list:
-"watched", or where you stopped.
+end. The mouse works too. Each video takes two lines: its title, with
+its length on the right; then who, how many views and when (the channel
+left out when the whole list is one channel's), with how far you got on
+the right: "✓ watched", or a bar and the time you stopped at.
+`compact = yes` puts each video on one line instead: the title, then its
+length and when, in columns (where you stopped in the place of when),
+twice as many on the screen.
 
 On any video in a list:
 
@@ -504,6 +509,7 @@ updates = yes
 | `notifier` | the program that notifies (Linux) | notify-send; on Windows, its own notifications |
 | `downloads` | the folder for downloads, `~/Videos/YouTube` or `/media/disk/videos` | your Downloads folder |
 | `notifications` | yes, no: the timer's notifications of what `vts check` finds new (videos, tracks, songs, past broadcasts, who goes live) | yes |
+| `compact` | yes, no: lists of videos one line each | no |
 | `thumbnails` | auto, blocks, octants, quarters, half-blocks, sixel, kitty, iterm2, no | auto |
 | `comments` | top, newest: the order comments come in | top |
 | `dislikes` | yes, no: dislikes on the video page (Return YouTube Dislike) | no |

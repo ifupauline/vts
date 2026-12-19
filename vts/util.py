@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Small helpers: numbers, yes/no, dates."""
 
+import re
 import time
 
 
@@ -89,6 +90,38 @@ def ago(iso, now=None):
         if n >= 1:
             return f"{n} {unit}{'s' if n > 1 else ''} ago"
     return None
+
+
+_SHORT_UNITS = {"y": "year", "yr": "year", "mo": "month", "w": "week",
+                "wk": "week", "d": "day", "h": "hour", "hr": "hour",
+                "m": "minute", "min": "minute", "s": "second"}
+
+
+def tidy_ago(text):
+    """ "3 years ago" for YouTube's short "3y ago" (its other lists say it
+    in full): one way everywhere"""
+    m = re.fullmatch(r"((?:Streamed|Premiered) )?(\d+)\s?([a-z]+) ago",
+                     text or "")
+    if not m or m.group(3) not in _SHORT_UNITS:
+        return text
+    n = int(m.group(2))
+    unit = _SHORT_UNITS[m.group(3)]
+    return f"{m.group(1) or ''}{n} {unit}{'s' if n != 1 else ''} ago"
+
+
+def tidy_views(text):
+    """ "6.1M views" for a bare "6.1M": one way everywhere"""
+    if text and re.fullmatch(r"[\d.,]+\s?[KMB]?", text.strip()):
+        return f"{text.strip()} views"
+    return text
+
+
+def progress_bar(pos, length, width=10):
+    """ "━━━━━━────" for @pos of @length seconds"""
+    if not length or length <= 0:
+        return ""
+    done = max(1 if pos > 0 else 0, min(width, round(width * pos / length)))
+    return "\u2501" * done + "\u2500" * (width - done)
 
 
 def format_time(s):

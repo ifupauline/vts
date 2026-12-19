@@ -549,7 +549,7 @@ class App:
         else:
             attr = D.pair(D.C_ACCENT) | curses.A_REVERSE
         D.put(y, x, b, attr)
-        D.put(y, x + len(b), " ", curses.A_REVERSE if selected else 0)
+        D.put(y, x + len(b), " ", D.selected() if selected else 0)
         return len(b) + 1
 
     def details(self, it, badge=False):
@@ -597,17 +597,88 @@ class App:
                      it["locked"], it["channel"], it["game"], it["views"],
                      when, self.mark(it))
 
+    @staticmethod
+    def videoish(it):
+        """a video, a short, a past broadcast, a song: shown in columns"""
+        return it.kind in ("video", "short") and \
+            not sites.is_radio(it["id"])
+
+    def columns(self, s, it, badge=False):
+        """(right of the title, the line under it, right of that line) of a
+        video: its length; who, how seen, when; how far you got"""
+        def parts(*ss):
+            return " · ".join(x for x in ss if x)
+        when = it["published"]
+        if not when and it["date"]:
+            when = util.ago(it["date"]) or it["date"]
+        length = it["duration"]
+        if not badge:
+            length = ("LIVE" if "live" in it.f else "upcoming"
+                      if "upcoming" in it.f else length)
+        channel = None if getattr(s, "one_channel", False) else \
+            it["channel"]
+        under = parts("Short" if it.kind == "short" else None, it["locked"],
+                      channel, it["game"], util.tidy_views(it["views"]),
+                      util.tidy_ago(when))
+        return length or "", under, self.progress(it)
+
+    def progress(self, it, bar=10):
+        """ "━━━━────── 3:20" (stopped there), "✓ watched", or "" """
+        m = self.marks.get(it["id"])
+        if not m or (it["published"] or "").startswith(("stopped at",
+                                                        "watched")):
+            return ""
+        pos, length, watched = m
+        if watched:
+            return "✓ watched"
+        if pos > 0:
+            drawn = util.progress_bar(pos, length, bar)
+            return f"{drawn} {util.format_time(pos)}" if drawn else \
+                f"stopped at {util.format_time(pos)}"
+        return ""
+
     def entry_draw(self, s, i, y, rows, selected):
         it = s.items[i]
-        attr = curses.A_REVERSE | curses.A_BOLD if selected else curses.A_BOLD
+        width = self.cols
+        sel = D.selected() if selected else 0
+        dim = D.selected(True) if selected else D.pair(D.C_DIM)
+        attr = curses.A_BOLD | sel
         if "offline" in it.f:
-            attr = curses.A_REVERSE if selected else curses.A_DIM
-        D.put(y, 0, "▌" if selected else " ")
-        b = self.draw_badge(y, 1, it, self.cols - 2, selected)
-        D.text(y, 1 + b, it.get("title"), self.cols - 2 - b, attr)
+            attr = curses.A_DIM | sel
+        D.put(y, 0, "▌" if selected else " ",
+              D.pair(D.C_ACCENT) | curses.A_BOLD)
+        if selected:
+            # a bar across the whole entry
+            for r in range(rows):
+                D.hline(y + r, 1, width - 1, sel)
+        b = self.draw_badge(y, 1, it, width - 2, selected)
+        if self.videoish(it):
+            right, under, mark = self.columns(s, it, bool(b))
+        else:
+            right, under, mark = "", self.details(it, bool(b)), ""
+        if rows == 1 and self.videoish(it):
+            # one line: the title, then in columns its length, when, how
+            # far you got
+            when = util.tidy_ago(it["published"] or (
+                util.ago(it["date"]) if it["date"] else None)) or ""
+            short = self.progress(it, 6)
+            right = f"{right:>8}  {T.pad('' if short else when, 16)}"
+        else:
+            short = ""
+        rw = T.width(right)
+        D.text(y, 1 + b, it.get("title"),
+               width - 2 - b - (rw + 2 if rw else 0), attr)
+        if rw:
+            D.text(y, width - 1 - rw, right, rw, dim)
+        if short:
+            # where you stopped, in the place of when it came out
+            D.text(y, width - 1 - 16, short, 16, sel or D.pair(D.C_ACCENT))
         if rows > 1:
-            D.text(y + 1, 3, self.details(it, bool(b)), self.cols - 4,
-                   D.pair(D.C_DIM))
+            mw = T.width(mark)
+            D.text(y + 1, 3, under, width - 4 - (mw + 2 if mw else 0), dim)
+            if mw:
+                D.text(y + 1, width - 1 - mw, mark, mw,
+                       sel or D.pair(D.C_ACCENT))
 
     def label_rows(self, s, i):
         """the lines of the label above entry @i: none, it, or a blank line
@@ -638,6 +709,10 @@ class App:
                    self.cols - 4, D.pair(D.C_DIM))
             return
         self.scroll_to(s, rows)
+        # a list of one channel's videos: its name not said each time
+        vids = [it for it in s.items[:200] if self.videoish(it)]
+        s.one_channel = len(vids) > 1 and bool(vids[0]["channel"]) and \
+            all(it["channel"] == vids[0]["channel"] for it in vids)
         y = y0
         for i in range(s.top, len(s.items)):
             label = s.labels.get(i)

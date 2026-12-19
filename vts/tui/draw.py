@@ -15,7 +15,9 @@ import curses
 from vts import platform
 from vts import text as T
 
-C_ACCENT, C_DIM, C_BAR, C_ERROR, C_SELECT, C_LIVE = range(1, 7)
+C_ACCENT, C_DIM, C_BAR, C_ERROR, C_SELECT, C_LIVE, C_SELECT_DIM = \
+    range(1, 8)
+SELECT_BG = 237  # the selected entry's bar: dark grey (256 colours)
 
 # each site's colours: headings (accent), second lines (dim), the top bar's
 # background; in a terminal of 256 colours, then of 8 or 16
@@ -54,7 +56,6 @@ def colours():
     global _bg
     _bg = bg
     curses.init_pair(C_ERROR, curses.COLOR_RED, bg)
-    curses.init_pair(C_SELECT, -1, bg)
     # a stream on now: red on every site, as on the websites
     curses.init_pair(C_LIVE, curses.COLOR_WHITE, curses.COLOR_RED)
     theme(_theme)
@@ -80,6 +81,17 @@ def theme(site):
     curses.init_pair(C_ACCENT, accent, _bg)
     curses.init_pair(C_DIM, dim if curses.COLORS >= 8 else -1, _bg)
     curses.init_pair(C_BAR, curses.COLOR_WHITE, bar)
+    if curses.COLORS >= 256:
+        curses.init_pair(C_SELECT, -1, SELECT_BG)
+        curses.init_pair(C_SELECT_DIM, dim, SELECT_BG)
+
+
+def selected(dim=False):
+    """the attribute of the selected entry's bar: dark grey under it with
+    256 colours, reversed with fewer"""
+    if curses.has_colors() and curses.COLORS >= 256:
+        return pair(C_SELECT_DIM if dim else C_SELECT)
+    return curses.A_REVERSE
 
 
 def pair(n):
