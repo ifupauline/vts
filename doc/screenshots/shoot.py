@@ -233,7 +233,12 @@ def main():
         t.keys("/", "Find a Twitch channel")
         t.keys("comebacktv\r", "followers")
         t.keys("f", "is a favourite")
-        t.keys("1", "Offline")
+        # a category kept: its most watched streams under them
+        t.keys("/", "Find a Twitch channel")
+        t.keys("starcraft\r", "Categories")
+        t.keys("j", None)
+        t.keys("f", "on Twitch's Home")
+        t.keys("1", "Top in")
         t.pump(None, 2)
         shots.append(("twitch", "vts: Twitch's Home",
                       svg(t.screen, "Twitch")))
