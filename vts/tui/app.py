@@ -1239,7 +1239,7 @@ class App:
         if site not in ("youtube", "ytmusic"):
             q = self.choose_live("Play in which quality?", f"{site}:live:x",
                                  self.cfg.soop_vod_quality if site == "soop"
-                                 else self.cfg.twitch_quality)
+                                 else self.cfg.twitch_vod_quality)
             if q:
                 self.play([it], height(q))
             return
@@ -1509,7 +1509,7 @@ class App:
         if quality is QUALITY_SETTING and \
                 sites.site_of(videos[0]["id"]) not in ("youtube", "ytmusic"):
             quality = height(self.cfg.soop_vod_quality if sites.site_of(
-                videos[0]["id"]) == "soop" else self.cfg.twitch_quality)
+                videos[0]["id"]) == "soop" else self.cfg.twitch_vod_quality)
         self.stop_player()
         o = self.play_opts(quality if quality is not None
                            else self.cfg.quality,

@@ -94,7 +94,7 @@ def test_settings_screen(app):
     with open(app.conf, encoding="utf-8") as f:
         assert "quality" not in f.read()
     # a Twitch setting, kept under its name
-    down_to(t, "The quality Twitch's live streams, past broadcasts")
+    down_to(t, "The quality Twitch's live streams play in")
     t.keys("\r", "1080")
     assert t.keys("jj\r", "twitch.quality = 720"), t.text()
     with open(app.conf, encoding="utf-8") as f:
@@ -467,6 +467,8 @@ def test_soop(app):
 
 
 def test_site_channel_tabs(app):
+    with open(app.conf, "a") as f:
+        f.write("twitch.vod_quality = 480\n")
     t = app()
     t.keys("b", "No Twitch favourites yet.")
     t.keys("/", "Find a Twitch channel")
@@ -492,6 +494,15 @@ def test_site_channel_tabs(app):
     run = mpv_runs(app.log)[-1]
     assert "--demuxer-lavf-o-append=live_start_index=0" in run, run
     assert run[-1] == "https://www.twitch.tv/videos/2941041005", run
+    t.keys("x", "Stopped")
+    # a past broadcast: in twitch.vod_quality, not the live streams'
+    t.keys("j\r", "Playing")
+    assert t.wait(lambda: len(mpv_runs(app.log)) == 2), t.text()
+    run = mpv_runs(app.log)[-1]
+    assert any(a.startswith("https://www.twitch.tv/videos/")
+               for a in run), run
+    assert "--ytdl-format=bestvideo[height<=?480]+bestaudio/" \
+        "best[height<=?480]/best" in run, run
     t.keys("x", "Stopped")
     # SOOP: past broadcasts, highlights, Catch, all, posts
     t.keys("\x1b3", "No SOOP favourites yet.")

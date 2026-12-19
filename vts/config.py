@@ -461,11 +461,16 @@ SETTINGS = (
             "one you were on when you quit.", list(START_SITES), "General"),
     Setting("twitch.quality", _one_of(TWITCH_QUALITIES),
             "best, 1080, 720, 480, 360, 160 or audio", "best",
-            "The quality Twitch's live streams, past broadcasts, "
-            "highlights and clips play in (p plays in it, Q starts on it). "
-            "When a stream has nothing that high, the best it has plays. "
-            "audio: the sound only.", list(TWITCH_QUALITIES),
-            "Twitch"),
+            "The quality Twitch's live streams play in, from their start "
+            "too (R) (p plays in it, Q starts on it). When a stream has "
+            "nothing that high, the best it has plays. audio: the sound "
+            "only.", list(TWITCH_QUALITIES), "Twitch"),
+    Setting("twitch.vod_quality", _one_of(TWITCH_QUALITIES),
+            "best, 1080, 720, 480, 360, 160 or audio", "best",
+            "The quality Twitch's past broadcasts, highlights, uploads "
+            "and clips play in (p plays in it, Q starts on it). When one "
+            "has nothing that high, the best it has plays. audio: the "
+            "sound only.", list(TWITCH_QUALITIES), "Twitch"),
     Setting("twitch.low_latency", check_bool, "yes or no", "no",
             "Play Twitch's live streams a few seconds closer to live "
             "(Streamlink's low-latency mode, mpv's low-latency profile). "
@@ -578,6 +583,7 @@ class Config:
         self.live_notify = ""
         self.new_replays = "soop"
         self.twitch_quality = "best"
+        self.twitch_vod_quality = "best"
         self.twitch_low_latency = False
         self.twitch_categories = ""
         self.twitch_tabs = "past,highlights,clips"

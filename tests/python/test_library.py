@@ -545,9 +545,12 @@ def test_favourites_per_site(lib):
 def test_site_settings():
     from vts import config
     c = config.Config()
-    assert (c.start_site, c.twitch_quality, c.soop_quality,
-            c.soop_vod_quality) == ("youtube", "best", "best", "best")
+    assert (c.start_site, c.twitch_quality, c.twitch_vod_quality,
+            c.soop_quality, c.soop_vod_quality) == ("youtube", "best",
+                                                    "best", "best", "best")
     c.set("twitch.quality", "720")
+    c.set("twitch.vod_quality", "audio")
+    assert c.twitch_vod_quality == "audio" and c.twitch_quality == "720"
     c.set("soop.vod_quality", "audio")
     c.set("start_site", "last")
     assert c.get("twitch.quality") == "720" and c.twitch_quality == "720"
@@ -557,5 +560,5 @@ def test_site_settings():
         with pytest.raises(config.BadValue):
             c.set(key, bad)
     assert [s.section for s in config.SETTINGS if s.key.startswith(
-        ("twitch.", "soop."))] == ["Twitch"] * 6 + ["SOOP"] * 4
+        ("twitch.", "soop."))] == ["Twitch"] * 7 + ["SOOP"] * 4
     assert {s.section for s in config.SETTINGS} == set(config.SECTIONS)

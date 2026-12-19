@@ -90,8 +90,8 @@ shows a channel, `f` keeps it, `-` (or `f` again) lets it go.
 A Twitch channel's page has its live stream, then **tabs** (Tab or
 `[`/`]`): its past broadcasts, highlights and clips (the most watched
 first), the 100 newest of each (`twitch.tabs` chooses the tabs, uploads
-included). They play and download like YouTube's videos, resumed where
-you stopped; `/` keeps the ones whose title has these words. **`R` on a
+included). They play and download like YouTube's videos, in the
+quality of `twitch.vod_quality`, resumed where you stopped; `/` keeps the ones whose title has these words. **`R` on a
 live stream plays it from its start**, through the broadcast Twitch
 records while it goes on (when the channel keeps its broadcasts);
 `twitch.rewind = yes` makes `p` do that.
@@ -496,7 +496,8 @@ updates = yes
 | `new_replays` | some of twitch, soop, or nothing: `vts check` looks for the favourites' new past broadcasts | soop |
 | `sites` | the sites in the top bar, that `b` goes through | youtube,twitch,soop,soundcloud,ytmusic,radio |
 | `start_site` | youtube, twitch, soop, soundcloud, ytmusic, radio, last (the one you quit on) | youtube |
-| `twitch.quality` | best, 1080, 720, 480, 360, 160, audio: live streams, past broadcasts, highlights, clips | best |
+| `twitch.quality` | best, 1080, 720, 480, 360, 160, audio: live streams (from their start too, `R`) | best |
+| `twitch.vod_quality` | the same: past broadcasts, highlights, uploads, clips | best |
 | `twitch.low_latency` | yes, no: a few seconds closer to live | no |
 | `twitch.categories` | the categories on Twitch's Home (`f` on one keeps it) | none |
 | `twitch.tabs` | a channel's tabs: past, highlights, uploads, clips | past,highlights,clips |
