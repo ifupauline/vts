@@ -7,10 +7,10 @@ show: kitty or iTerm2 images, sixels, or coloured block characters
 anywhere else. Only video identifiers leave vts: the addresses are built
 here, never taken from YouTube's answers.
 
-Pictures are decoded with Pillow; the blocks come from chafa when it is
-installed, else from vts' own quarter blocks (4 pixels a character, 2
-colours), or half blocks (2 pixels a character) for fonts without the
-quarters.
+Pictures are decoded with Pillow; the blocks are vts' own octants in
+Windows Terminal (8 pixels a character, 2 colours), elsewhere chafa's
+when it is installed, else vts' own quarter blocks (4 pixels a
+character); half blocks (2) for fonts without the quarters.
 """
 
 import base64
@@ -37,7 +37,8 @@ MAX_TRIES = 3  # times, while vts runs
 MAX_DOWNLOADS = 6  # at once
 MAX_RENDERED = 24  # kept ready to draw
 KEEP_DAYS = 30
-MODES = ("blocks", "half-blocks", "sixel", "kitty", "iterm2")
+MODES = ("blocks", "octants", "quarters", "half-blocks", "sixel", "kitty",
+         "iterm2")
 
 KITTY_DELETE = "\x1b_Ga=d\x1b\\"
 
@@ -329,12 +330,36 @@ def blocks_pillow(img, cols, rows, depth):
     return "\n".join(out)
 
 
-# the character of each quarter block: bit 0 top left, 1 top right, 2
-# bottom left, 3 bottom right, set for the quarters in front
-QUARTERS = {1: "\u2598", 2: "\u259d", 3: "\u2580", 4: "\u2596",
-            5: "\u258c", 6: "\u259e", 7: "\u259b", 8: "\u2597",
-            9: "\u259a", 10: "\u2590", 11: "\u259c", 12: "\u2584",
-            13: "\u2599", 14: "\u259f"}
+# mosaics: a character for each pattern of pixels in front, bit i set
+# for the i-th pixel of the character, row by row, 2 a row:
+#   0 1
+#   2 3      (quarters: 2 rows)
+#   4 5
+#   6 7      (octants: 4 rows)
+QUARTERS = (" \u2598\u259d\u2580\u2596\u258c\u259e\u259b"
+            "\u2597\u259a\u2590\u259c\u2584\u2599\u259f\u2588")
+# octants (Unicode 16): 230 at U+1CD00.., in the order of their patterns;
+# the 26 others were there before: these
+_OCTANTS_ELSEWHERE = {
+    0: 0x20, 1: 0x1CEA8, 2: 0x1CEAB, 3: 0x1FB82, 5: 0x2598, 10: 0x259D,
+    15: 0x2580, 20: 0x1FBE6, 40: 0x1FBE7, 63: 0x1FB85, 64: 0x1CEA3,
+    80: 0x2596, 85: 0x258C, 90: 0x259E, 95: 0x259B, 128: 0x1CEA0,
+    160: 0x2597, 165: 0x259A, 170: 0x2590, 175: 0x259C, 192: 0x2582,
+    240: 0x2584, 245: 0x2599, 250: 0x259F, 252: 0x2586, 255: 0x2588}
+
+
+def _octants():
+    out, nxt = [], 0x1CD00
+    for m in range(256):
+        if m in _OCTANTS_ELSEWHERE:
+            out.append(chr(_OCTANTS_ELSEWHERE[m]))
+        else:
+            out.append(chr(nxt))
+            nxt += 1
+    return "".join(out)
+
+
+OCTANTS = _octants()
 
 
 def _mean(pixels):
@@ -343,30 +368,37 @@ def _mean(pixels):
             sum(p[2] for p in pixels) // n)
 
 
-def blocks_quarters(img, cols, rows, depth):
-    """quarter blocks: 2 x 2 pixels a character, the lighter ones in front,
-    the darker behind, each side in its mean colour"""
+def blocks_mosaic(img, cols, rows, depth, tall=2):
+    """2 x @tall pixels a character (quarters: 2, octants: 4), the lighter
+    ones in front, the darker behind, each side in its mean colour"""
     from PIL import Image
-    img = img.convert("RGB").resize((cols * 2, rows * 2),
+    chars = OCTANTS if tall == 4 else QUARTERS
+    full = (1 << 2 * tall) - 1
+    img = img.convert("RGB").resize((cols * 2, rows * tall),
                                     Image.Resampling.LANCZOS)
     px = img.load()
     out = []
     for y in range(rows):
         line = []
         last = None
+        top = y * tall
         for x in range(cols):
-            p = (px[2 * x, 2 * y], px[2 * x + 1, 2 * y],
-                 px[2 * x, 2 * y + 1], px[2 * x + 1, 2 * y + 1])
+            left = 2 * x
+            p = [px[left + i % 2, top + i // 2] for i in range(2 * tall)]
             lum = [3 * r + 6 * g + b for r, g, b in p]
-            mid = sum(lum) / 4
-            mask = sum(1 << i for i in range(4) if lum[i] > mid)
-            if mask in (0, 15):  # all alike
+            mid = sum(lum) / len(lum)
+            mask = 0
+            for i, v in enumerate(lum):
+                if v > mid:
+                    mask |= 1 << i
+            if mask in (0, full):  # all alike
                 fg = bg = _mean(p)
                 ch = "\u2580"
             else:
-                fg = _mean([p[i] for i in range(4) if mask >> i & 1])
-                bg = _mean([p[i] for i in range(4) if not mask >> i & 1])
-                ch = QUARTERS[mask]
+                fg = _mean([p[i] for i in range(2 * tall) if mask >> i & 1])
+                bg = _mean([p[i] for i in range(2 * tall)
+                            if not mask >> i & 1])
+                ch = chars[mask]
             s = _sgr(fg, bg, depth)
             if s != last:
                 line.append(s)
@@ -375,6 +407,23 @@ def blocks_quarters(img, cols, rows, depth):
         line.append("\x1b[0m")
         out.append("".join(line))
     return "\n".join(out)
+
+
+def blocks_quarters(img, cols, rows, depth):
+    """quarter blocks: 2 x 2 pixels a character"""
+    return blocks_mosaic(img, cols, rows, depth, 2)
+
+
+def blocks_octants(img, cols, rows, depth):
+    """octants: 2 x 4 pixels a character (fonts of 2024 on: Cascadia,
+    Windows Terminal's)"""
+    return blocks_mosaic(img, cols, rows, depth, 4)
+
+
+def octants_shown():
+    """whether the terminal's font has octants, as far as one can tell:
+    Windows Terminal's has"""
+    return platform.WINDOWS or bool(os.environ.get("WT_SESSION"))
 
 
 def kitty(img, cols, rows, cw, ch):
@@ -692,6 +741,10 @@ class Thumbs:
             text = sixel(img, c, r, cw, ch)
         elif self.mode == "half-blocks":
             return Thumb(blocks_pillow(img, c, r, self.depth), c, r, True)
+        elif self.mode == "quarters":
+            return Thumb(blocks_quarters(img, c, r, self.depth), c, r, True)
+        elif self.mode == "octants" or octants_shown():
+            return Thumb(blocks_octants(img, c, r, self.depth), c, r, True)
         else:
             text = None
             if self.chafa and path:

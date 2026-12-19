@@ -329,11 +329,13 @@ history and the next time starts there.
 In a terminal 100 columns wide or more, the selected result is shown on
 the right with its thumbnail. kitty, Ghostty, WezTerm, foot, Konsole,
 iTerm2 and Windows Terminal show real pictures; other terminals get
-coloured blocks, four pixels a character (drawn by
-[chafa](https://hpjansson.org/chafa/) when it is installed). If the
-pictures don't show right (inside tmux, for example), set the kind in
-the settings: `thumbnails = blocks`, or `no` for none; if the blocks
-show as boxes or gaps (a font without quarter blocks), `half-blocks`.
+coloured blocks: eight pixels a character in Windows Terminal, four
+elsewhere (drawn by [chafa](https://hpjansson.org/chafa/) when it is
+installed). If the pictures don't show right (inside tmux, for
+example), set the kind in the settings: `thumbnails = blocks`, or `no`
+for none. `octants` (8 pixels a character) needs a font of 2024 or
+later, such as Cascadia; if the blocks show as boxes or gaps, choose
+`quarters` (4) or `half-blocks` (2).
 
 ## Favourite channels and new videos
 
@@ -482,7 +484,7 @@ updates = yes
 | `notifier` | the program that notifies (Linux) | notify-send; on Windows, its own notifications |
 | `downloads` | the folder for downloads, `~/Videos/YouTube` or `/media/disk/videos` | your Downloads folder |
 | `notifications` | yes, no: the timer's notifications of what `vts check` finds new (videos, tracks, songs, past broadcasts, who goes live) | yes |
-| `thumbnails` | auto, blocks, half-blocks, sixel, kitty, iterm2, no | auto |
+| `thumbnails` | auto, blocks, octants, quarters, half-blocks, sixel, kitty, iterm2, no | auto |
 | `comments` | top, newest: the order comments come in | top |
 | `dislikes` | yes, no: dislikes on the video page (Return YouTube Dislike) | no |
 | `sponsorblock` | yes, no: skip what SponsorBlock marked, cut it out of downloads | no |

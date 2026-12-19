@@ -436,6 +436,26 @@ def test_quarter_blocks():
     assert "\u258c" not in half and "\u2580" in half
 
 
+def test_octants():
+    """8 pixels a character: each of the 256 patterns its own character,
+    the octants of Unicode 16 and the blocks that were there before"""
+    pytest.importorskip("PIL")
+    from PIL import Image
+    o = thumbs.OCTANTS
+    assert len(o) == 256 and len(set(o)) == 256
+    assert o[0b100] == "\U0001cd00"  # BLOCK OCTANT-3, the first
+    assert o[0b11111110] == "\U0001cde5"  # BLOCK OCTANT-2345678, the last
+    assert o[0b1] == "\U0001cea8"  # LEFT HALF UPPER ONE QUARTER BLOCK
+    assert o[0b10100000] == "\u2597"  # QUADRANT LOWER RIGHT
+    assert o[0b01010101] == "\u258c"  # LEFT HALF BLOCK
+    assert o[0b00010100] == "\U0001fbe6"  # MIDDLE LEFT ONE QUARTER BLOCK
+    # one light pixel at the top left of a dark character
+    img = Image.new("RGB", (2, 4), (0, 0, 0))
+    img.putpixel((0, 0), (255, 255, 255))
+    text = thumbs.blocks_octants(img, 1, 1, "full")
+    assert "\U0001cea8" in text and "38;2;255;255;255;48;2;0;0;0" in text
+
+
 def test_thumbs_other_pictures(tmp_path, monkeypatch):
     """WebP, GIF, big and heavy pictures are drawn, not refused"""
     pytest.importorskip("PIL")
