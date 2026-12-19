@@ -23,6 +23,7 @@ TICK = 0.25
 MESSAGE_TIME = 4.0
 STARTUP_MESSAGE_TIME = 20.0
 DONE_MESSAGE_TIME = 10.0
+BATCH_ASK = 50  # more videos than this: asked first
 SUGGEST_IDLE = 0.3
 THUMB_TICK = 0.05  # while thumbnails are on their way
 PANE_MIN_COLS = 100  # the preview needs a terminal this wide
@@ -194,7 +195,8 @@ HELP = (
     "one",
     "On a video page: C comments  t chapters  D whole description",
     "On a channel: Tab next tab, / search in it, f favourite",
-    "On a playlist, a channel: D downloads all of it (or of the tab)",
+    "On a playlist (yours too), a channel: D downloads all of it (or of "
+    "the tab)",
     "In your lists, History, Favourites, Downloads: - or Delete removes",
     "In History: C clears it all",
     "In Favourites: N add a channel, i import, e export",
@@ -1773,6 +1775,52 @@ class App:
         self.say(f"Downloading all of {what} ({name}): the top bar follows "
                  "it, X stops it" + (", what was downloaded before is "
                                      "skipped" if archive else ""))
+
+    def download_batch(self, what, items, site="youtube", private=False):
+        """D on a list vts has (a playlist of yours, a channel's tab): its
+        videos that can be downloaded, one after the other, into a folder
+        named @what (downloads_folders)"""
+        items = [it for it in items if player.downloadable(it)]
+        if not items:
+            self.say(f"Nothing in {what} can be downloaded (live streams "
+                     "and radio stations can be recorded, with d)", True)
+            return
+        n = len(items)
+        if n > BATCH_ASK and not self.confirm(
+                f"Download all {n} videos of {what}?"):
+            return
+        how = self.choose_download(f"Download all of {what} ({n})", site)
+        if how is None:
+            return
+        quality, fmt, sound, name = how
+        folder = self.downloads_folder()
+        if not folder:
+            return
+        archive = None
+        if self.cfg.downloads_skip and not private:
+            d = platform.data_dir()
+            if d:
+                platform.mkdirs(d)
+                archive = os.path.join(d, "downloaded.txt")
+        whole = player.Whole(None, player.file_name(what) if
+                             self.cfg.downloads_folders else None, archive)
+        job_it = Item("playlist", id=items[0]["id"], title=what)
+        if private:
+            job_it.f["private"] = True
+        try:
+            dl = player.Batch(self.cfg.downloader, folder, job_it, items,
+                              quality, fmt, sound, whole,
+                              () if private else
+                              sponsorblock.categories(self.cfg),
+                              self.cfg.video_codec)
+        except FileNotFoundError:
+            self.say(f"{self.cfg.downloader} is not installed", True)
+            return
+        self.downloads.append(DownloadJob(dl, job_it, folder, name))
+        self.say(f"Downloading all of {what} ({n}, {name}): the top bar "
+                 "follows it, X stops it" + (", what was downloaded "
+                                             "before is skipped"
+                                             if archive else ""))
 
     def shown_downloads(self):
         """the downloads to show: an add-on's only while it is open"""

@@ -1,8 +1,10 @@
 # SPDX-License-Identifier: Apache-2.0
 """The library, playback's bits and the thumbnails' geometry."""
 
+import json
 import os
 import sqlite3
+import time
 
 import pytest
 
@@ -516,6 +518,68 @@ def test_thumbs_try_again(tmp_path, monkeypatch):
         clock.now += thumbs.TRY_AGAIN * thumbs.MAX_TRIES
     assert asked.count(url.format("down")) == \
         thumbs.MAX_TRIES * (thumbs.RETRIES + 1)
+
+
+@pytest.mark.skipif(os.name == "nt", reason="runs the fake "
+                    "yt-dlp, a script")
+def test_batch(tmp_path, monkeypatch):
+    """videos of several sites, one yt-dlp each into the list's folder,
+    what was downloaded before skipped; live streams aren't files"""
+    from conftest import FAKE_MPV
+    log = tmp_path / "log"
+    monkeypatch.setenv("FAKE_LOG", str(log))
+    monkeypatch.setenv("FAKE_DL_STEPS", "1")
+    items = [Item("video", id="dQw4w9WgXcQ", title="one"),
+             Item("video", id="twitch:vod:2941041005", title="two"),
+             Item("video", id="soop:vod:150123456", title="three"),
+             Item("video", id="twitch:live:esl_sc2", title="on now")]
+    assert [player.downloadable(it) for it in items] == \
+        [True, True, True, False]
+    whole = player.Whole(None, "My list", str(tmp_path / "done.txt"))
+    b = player.Batch(FAKE_MPV, str(tmp_path), items[0], items[:3], 720,
+                     whole=whole)
+    seen = set()
+    while b.running():
+        seen.add(b.progress.item)
+        time.sleep(0.05)
+    assert b.ok() and b.progress.items == 3 and b.progress.failed == 0
+    assert {1, 2, 3} & seen and b.file() == str(tmp_path / "My list")
+    runs = [json.loads(ln)["argv"] for ln in log.read_text().splitlines()
+            if '"argv"' in ln]
+    assert [r[-1] for r in runs] == [
+        "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+        "https://www.twitch.tv/videos/2941041005",
+        "https://vod.sooplive.com/player/150123456"], runs
+    for r in runs:
+        assert r[r.index("--download-archive") + 1].endswith("done.txt")
+        assert r[r.index("-o") + 1].startswith(str(tmp_path / "My list"))
+        assert "--no-playlist" in r
+
+
+@pytest.mark.skipif(os.name == "nt", reason="runs the fake "
+                    "yt-dlp, a script")
+def test_batch_failures(tmp_path, monkeypatch):
+    """one that fails doesn't stop the others; all failed: a failure; X
+    stops what goes on and the rest"""
+    from conftest import FAKE_MPV
+    fail = tmp_path / "fail"
+    fail.write_text("")
+    monkeypatch.setenv("FAKE_LOG", str(tmp_path / "log"))
+    monkeypatch.setenv("FAKE_DL_FAIL_FILE", str(fail))
+    items = [Item("video", id=i, title=i) for i in
+             ("dQw4w9WgXcQ", "mfv0V1SxbNA")]
+    b = player.Batch(FAKE_MPV, str(tmp_path), items[0], items, 720)
+    assert b.wait(20)
+    assert not b.ok() and b.progress.failed == 2 and b.status == 1
+    fail.unlink()
+    monkeypatch.setenv("FAKE_DL_STEPS", "20")
+    b = player.Batch(FAKE_MPV, str(tmp_path), items[0], items, 720)
+    time.sleep(0.5)
+    b.cancel()
+    assert b.wait(10) and b.cancelled and not b.ok()
+    runs = [ln for ln in (tmp_path / "log").read_text().splitlines()
+            if '"argv"' in ln]
+    assert len(runs) == 3  # 2 failed, then 1 begun and stopped
 
 
 def test_windows_places(tmp_path, monkeypatch):

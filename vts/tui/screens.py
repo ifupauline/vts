@@ -507,6 +507,7 @@ def site_search(app, site, query):
     return s
 
 
+BATCH_MAX = 2000  # videos of a tab D downloads, at most
 SITE_TAB_NAMES = {"past": "Past broadcasts", "highlights": "Highlights",
                   "uploads": "Uploads", "clips": "Clips", "catch": "Catch",
                   "all": "All videos", "posts": "Posts",
@@ -544,7 +545,7 @@ class SiteChannel(Screen):
         if self.site in sites.MUSIC_SITES:
             return ("Enter open  P play all  d download  D download all  "
                     "Tab next tab  / search  f favourite  ? help")
-        h = "Enter play  Q quality  d download or record"
+        h = "Enter play  Q quality  d download or record  D download all"
         if self.site == "twitch":
             h += "  R from its start"
         if self.tabs:
@@ -668,8 +669,10 @@ class SiteChannel(Screen):
             if it is not None and it.kind == "playlist":
                 app.download_all(it)
             else:
-                app.say("D on an album or a playlist downloads all of it",
-                        True)
+                self.download_tab(app)
+            return True
+        if key == "D" and self.site in ("twitch", "soop"):
+            self.download_tab(app)
             return True
         if key == "D" and self.site == "soundcloud":
             if self.tab in ("albums", "playlists", "likes", "reposts"):
@@ -694,6 +697,26 @@ class SiteChannel(Screen):
                 self.load_tab(app)
             return True
         return False
+
+    def download_tab(self, app):
+        """D: all the videos of this tab, its pages read to the end"""
+        if self.tab in (None, "posts"):
+            app.say("D downloads the videos of a tab", True)
+            return
+        app.busy("Listing all of the tab...")
+        while self.next and len(self.items) < BATCH_MAX:
+            before = len(self.items)
+            self.more(app)
+            if len(self.items) == before:
+                break  # it failed, or nothing came: what there is
+        self.done = not self.next
+        name = self.channel["title"] if self.channel else self.title
+        tab = SITE_TAB_NAMES.get(self.tab, self.tab or "")
+        what = f"{name} - {tab}" if tab and self.tab != "search" else \
+            f"{name} - {self.query or ''}".rstrip(" -")
+        app.download_batch(what, [it for it in self.items
+                                  if it.kind in ("video", "short")],
+                           self.site)
 
     def header(self, app, y):
         c = self.channel
@@ -1466,7 +1489,8 @@ def playlist(app, ident):
 
 class Local(Screen):
     """one of your playlists, or the history"""
-    hints = "Enter open  p play  P play all from here  - remove  ? help"
+    hints = ("Enter open  p play  P play all from here  D download all  "
+             "- remove  ? help")
 
     def __init__(self, name, history=False):
         super().__init__(name)
@@ -1514,6 +1538,12 @@ class Local(Screen):
             app.marks.clear()
             self.reload(app)
             self.sel = 0
+            return True
+        if key == "D" and not self.history:
+            music = {sites.site_of(it["id"]) for it in self.items}
+            app.download_batch(self.name, self.items,
+                               music.pop() if len(music) == 1 else
+                               "youtube")
             return True
         return key == "w" and not self.history and self.name == WATCH_LATER
 

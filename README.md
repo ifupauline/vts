@@ -22,7 +22,8 @@ keep browsing.
   or a past broadcast, then pick: the video in the quality you want, or
   only the sound as MP3, M4A, Opus or FLAC. `D` takes a whole YouTube
   playlist or channel, a SoundCloud artist or album, a YouTube Music
-  album, in one go (skipping what you already have). Twitch and SOOP
+  album, a Twitch or SOOP channel's tab, or one of your own playlists, in
+  one go (skipping what you already have). Twitch and SOOP
   past broadcasts and clips download too, and `d` on a live stream
   records it to a file while it runs. The same keys on all the sites.
 - **No algorithm.** No recommendations, no trending, no autoplay into
@@ -126,7 +127,7 @@ In the app, `?` shows the keys. The main ones:
 | `w` `+` `A`         | Watch later, add to a playlist, add to what plays |
 | `c` `f` `y`         | the channel, favourite it, copy the link          |
 | `C` `t` `D`         | on a video: comments, chapters, whole description |
-| `D`                 | on a playlist or a channel: download all of it (the channel's tab) |
+| `D`                 | on a playlist (yours too) or a channel: download all of it (the channel's tab, on every site) |
 | Space `<` `>` `x`   | while playing: pause, previous, next, stop        |
 | `,` `.` `9` `0` `m` | while playing: back, forward 10 s, volume, mute   |
 | `T` `V`             | while playing: a chapter, go on in another quality |

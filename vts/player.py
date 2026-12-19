@@ -999,6 +999,165 @@ def file_name(s, limit=80):
     return s or "stream"
 
 
+class Batch:
+    """videos of any sites downloaded one after the other in the
+    background (a playlist of yours, the videos of a channel's tab that
+    yt-dlp can't list): one yt-dlp each, with what its site needs; read
+    like a Download"""
+
+    def __init__(self, ytdlp, folder, item, items, quality,
+                 audio_format=None, sound="high", whole=None, sponsor=(),
+                 codec="vp9"):
+        path = platform.find_program(ytdlp)
+        if not path:
+            raise FileNotFoundError(ytdlp)
+        if not items:
+            raise ValueError("nothing to download")
+        self.path = path
+        self.item = item
+        self.items = list(items)
+        self.folder = folder
+        self.where = os.path.join(folder, whole.subfolder) \
+            if whole and whole.subfolder else folder
+        self.quality = quality
+        self.audio_format = audio_format
+        self.sound = sound
+        self.whole = whole or Whole(None)
+        self.sponsor = sponsor
+        self.codec = codec
+        self.progress = Progress()
+        self.progress.items = len(self.items)
+        self.status = None
+        self.cancelled = False
+        self.started = time.time()
+        self._failed = 0
+        self._next = 0
+        self.proc = None
+        self._lines = None
+        self._start_next()
+
+    def _args(self, it):
+        a = download_args(self.path, self.where, [it], self.quality,
+                          self.audio_format, True, self.sound, None,
+                          self.sponsor, self.codec)
+        if self.whole.archive:
+            # what was downloaded before, skipped
+            i = a.index("--")
+            a[i:i] = ["--download-archive", self.whole.archive]
+        return a
+
+    def _start_next(self):
+        """the next video that can be started: whether there was one"""
+        while self._next < len(self.items):
+            it = self.items[self._next]
+            self._next += 1
+            p = self.progress
+            p.item = self._next
+            p.files = 0
+            p.done = p.total = p.speed = 0
+            p.eta = -1
+            p.finishing = False
+            try:
+                args = self._args(it)
+                os.makedirs(self.where, exist_ok=True)
+                self.proc = subprocess.Popen(
+                    args, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                    stderr=subprocess.STDOUT, **platform._popen_flags(True))
+            except (OSError, ValueError) as e:
+                self._failed += 1
+                p.error = str(e)[:159]
+                continue
+            self._lines = queue.Queue()
+            threading.Thread(target=self._read,
+                             args=(self.proc, self._lines),
+                             daemon=True).start()
+            return True
+        return False
+
+    @staticmethod
+    def _read(proc, lines):
+        for raw in proc.stdout:
+            lines.put(raw.decode("utf-8", "replace").rstrip("\n"))
+        lines.put(None)
+
+    def poll(self):
+        """take in what yt-dlp said: whether something changed"""
+        changed = False
+        while self.status is None and self._lines is not None:
+            try:
+                line = self._lines.get_nowait()
+            except queue.Empty:
+                break
+            if line is not None:
+                changed |= self.progress.line(line)
+                self.progress.failed = self._failed
+                continue
+            # this one is over
+            changed = True
+            if self.proc.wait() != 0:
+                self._failed += 1
+            self.progress.failed = self._failed
+            self._lines = None
+            if self.cancelled or not self._start_next():
+                self._end()
+        if self.status is None and self._lines is None and \
+                not self.cancelled:
+            # none could be started at all
+            self._end()
+        return changed
+
+    def _end(self):
+        self.progress.failed = self._failed
+        self.progress.item = len(self.items)
+        got = len(self.items) - self._failed
+        self.status = 0 if got > 0 and not self.cancelled else 1
+
+    def running(self):
+        if self.status is None:
+            self.poll()
+        return self.status is None
+
+    def cancel(self):
+        self.cancelled = True
+        if self.status is None and self.proc is not None:
+            try:
+                self.proc.terminate()
+            except OSError:
+                pass
+        if self._lines is None and self.status is None:
+            self._end()
+
+    def wait(self, timeout=None):
+        end = None if timeout is None else time.monotonic() + timeout
+        while self.status is None:
+            self.poll()
+            if end is not None and time.monotonic() > end:
+                return False
+            time.sleep(0.05)
+        return True
+
+    def ok(self):
+        return self.status == 0 and not self.cancelled
+
+    def file(self):
+        """where they went: their folder"""
+        return self.where
+
+
+def downloadable(it):
+    """whether @it can be downloaded as a file: not a live stream on now,
+    a coming one or a radio station"""
+    if it is None or it.kind not in ("video", "short") or \
+            "live" in it.f or "upcoming" in it.f or \
+            sites.is_radio(it["id"]) or ":live:" in str(it["id"]):
+        return False
+    try:
+        video_url(it)
+    except ValueError:
+        return False
+    return True
+
+
 class Recording:
     """
     a live stream written to a file by Streamlink until it ends or is

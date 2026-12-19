@@ -1058,6 +1058,55 @@ def test_download_all(app):
     assert os.path.basename(os.path.dirname(out)) != "Downloads", out
 
 
+def test_download_my_playlist(app, env, monkeypatch):
+    # D on a playlist of yours: all its videos, whatever their site, in a
+    # folder named after it; live streams left out
+    for k, v in env.items():
+        monkeypatch.setenv(k, v)
+    from vts.library import Library
+    from vts.rules import Item
+    with Library() as lib:
+        lib.list_create("Road trip")
+        for ident, title in (("dQw4w9WgXcQ", "Never Gonna"),
+                             ("twitch:vod:2941041005", "A rerun"),
+                             ("soop:live:momo130", "Live now")):
+            lib.list_add("Road trip", Item("video", id=ident, title=title))
+    t = app()
+    t.keys("3", "Library")
+    for _ in range(20):
+        if "\u258cRoad trip" in t.text():
+            break
+        t.keys("j", None, 0.1)
+    t.keys("\r", "Never Gonna")
+    t.keys("D", "Download all of Road trip (2)")
+    t.keys("\r", "Downloading all of Road trip (2")
+    assert t.pump("\u2713 Downloaded Road trip", 20), t.text()
+    runs = [r for r in mpv_runs(app.log) if "--progress-template" in r]
+    assert [r[-1] for r in runs] == [
+        "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+        "https://www.twitch.tv/videos/2941041005"], runs
+    out = runs[0][runs[0].index("-o") + 1]
+    assert os.path.basename(os.path.dirname(out)) == "Road trip", out
+
+
+def test_download_channel_tab(app):
+    # D on a SOOP channel: all the past broadcasts of the tab, its pages
+    # read to the end first
+    t = app()
+    t.keys("bb", "No SOOP favourites yet.")
+    t.keys("/", "Find a SOOP channel")
+    assert t.keys("\uae40\uc815\uc6b0\r", "Find: "), t.text()
+    assert t.wait(lambda: "effort" in t.line(1)), t.text()
+    t.keys("\r", None, 0.3)
+    assert t.wait(lambda: "Past broadcasts (824)" in t.text(), 10), t.text()
+    t.keys("D", "Download all of effort")
+    assert "Past broadcasts (6)" in t.text(), t.text()
+    t.keys("\r", "Downloading all of")
+    assert t.wait(lambda: "6 " in t.line(0) or "/6" in t.line(0), 10), \
+        t.line(0)
+    t.keys("X", None, 0.3)
+
+
 def test_notification_buttons(tmp_path, vts, env):
     """the Watch later button of a notification: the video kept"""
     notifier = tmp_path / "notify-send"

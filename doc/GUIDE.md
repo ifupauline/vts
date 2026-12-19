@@ -293,6 +293,16 @@ same playlist only gets the new videos (`downloads_skip = no` to get
 them all again). Videos that can't be had (private ones) are skipped
 and counted in the message at the end.
 
+`D` works the same way on **your own playlists** and Watch later (in
+the Library, `3`): all their videos, whatever their site, one after the
+other, in a folder named after the playlist; live streams on now and
+radio stations are left out (`d` records those). And on a **Twitch or
+SOOP channel**, `D` downloads all the videos of the tab you are on
+(past broadcasts, highlights, clips...), its pages read to the end
+first; on a YouTube Music artist, all the songs or videos of the tab
+(an album or a playlist chosen there: all of it). More than 50 videos:
+vts asks first.
+
 While a video plays, mpv has its own window and you keep browsing: the
 top bar shows the position. Space pauses, `,` and `.` go back and
 forward 10 seconds, `9` and `0` turn the volume down and up, `m` mutes,
