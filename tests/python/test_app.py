@@ -245,6 +245,14 @@ def test_categories(app):
     t.keys("1", None, 0.3)
     assert t.wait(lambda: "Categories" in t.text() and "StarCraft" in
                   t.text()), t.text()
+    # its most watched streams under the favourites (category_streams)
+    assert t.wait(lambda: "Top in StarCraft" in t.text(), 10), t.text()
+    text = t.text()
+    assert text.index("Top in StarCraft") < text.index("Categories")
+    for _ in range(12):
+        if "▌StarCraft" in t.text():
+            break
+        t.keys("j", None, 0.1)
     # Enter: its live streams, more as the list goes down
     t.keys("\r", None, 0.3)
     assert t.wait(lambda: "live now, the most watched first · on Home" in
@@ -257,13 +265,21 @@ def test_categories(app):
         f.write("twitch.languages = en\n")
     t = app()
     t.keys("b", None, 0.3)
-    assert t.wait(lambda: "StarCraft" in t.text()), t.text()
+    assert t.wait(lambda: "Categories" in t.text()), t.text()
+    for _ in range(12):
+        if "▌StarCraft" in t.text():
+            break
+        t.keys("j", None, 0.1)
     t.keys("\r", None, 0.3)
     assert t.wait(lambda: "· in en ·" in t.text() and "Jumperer" in
                   t.text() and "dewalttv" not in t.text()), t.text()
     # - on Home takes it off (after asking)
     t.keys("1", None, 0.3)
     assert t.wait(lambda: "› Home" in t.line(0)), t.text()
+    for _ in range(12):
+        if "▌StarCraft" in t.text():
+            break
+        t.keys("j", None, 0.1)
     t.keys("-", "Take StarCraft off")
     t.keys("j\r", None, 0.5)
     assert t.wait(lambda: "StarCraft" not in t.text()), t.text()
@@ -324,11 +340,13 @@ def test_twitch(app, tmp_path):
     # Home: live ones first, the others greyed
     t.keys("1", "Live now")
     assert t.wait(lambda: "Offline" in t.text() and "619 watching" in
-                  t.text() and "· offline" in t.text()), t.text()
+                  t.text() and "· offline, last live " in t.text()), \
+        t.text()
     lines = t.text().split("\n")
     live = next(i for i, ln in enumerate(lines) if "Live now" in ln)
     off = next(i for i, ln in enumerate(lines) if ln.strip() == "Offline")
-    assert "LIVE" in lines[live + 1] and "619 watching" in lines[live + 2]
+    # how many watch: on the right of its title
+    assert "LIVE" in lines[live + 1] and "619 watching" in lines[live + 1]
     assert "ESL_SC2" in lines[off + 1] and "offline" in lines[off + 2]
     assert t.screen.buffer[off + 1][3].fg != t.screen.buffer[live + 1][9].fg \
         or not t.screen.buffer[off + 1][3].bold
@@ -832,7 +850,7 @@ def test_channel_posts(app, env):
         t.text()
     # the tabs Tab goes through: a setting
     t.keys("4", "Saved in")
-    for _ in range(30):
+    for _ in range(60):
         if "channel_tabs = " in t.text() and "▌channel_tabs" in t.text():
             break
         os.write(t.fd, b"j")

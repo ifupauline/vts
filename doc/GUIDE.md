@@ -82,8 +82,9 @@ the `start_site` setting says which one vts opens on, and the `sites`
 setting leaves out of the bar (and of `b`) those you don't use.
 
 **Twitch** is for its live streams. Its Home is your Twitch favourites:
-those live now first (with their title, game, viewers and how long they
-have been on), the others below, greyed; it asks again each time you
+those live now first (with their title, game, viewers on the right and
+how long they have been on), the others below, greyed, with when they
+were last live; it asks again each time you
 come back to it, and with `r`. `/` finds a channel by its name (or opens
 a link to it, `https://www.twitch.tv/...`, typed on any site); Enter
 shows a channel, `f` keeps it, `-` (or `f` again) lets it go.
@@ -101,7 +102,9 @@ records while it goes on (when the channel keeps its broadcasts);
 channels, the most watched first. Enter on one lists everyone live in
 it, the most watched first, more as you go down; `f` on a category (or
 `F` on its list) keeps it at the bottom of the site's Home, `-` there
-lets it go. They are kept in the `twitch.categories` setting, and
+lets it go; its three most watched streams show under your favourites
+("Top in StarCraft"; `category_streams` says how many, 0 for none).
+They are kept in the `twitch.categories` setting, and
 `twitch.languages = en,ko` keeps a category's list to streams in these
 languages. SOOP's categories work the same way (`/ 스타`, kept in
 `soop.categories`).
@@ -353,7 +356,10 @@ history and the next time starts there.
 ### Thumbnails
 
 In a terminal 100 columns wide or more, the selected result is shown on
-the right with its thumbnail. kitty, Ghostty, WezTerm, foot, Konsole,
+the right with its thumbnail, its channel, length, views and age, how
+far you got (a bar), the start of its description, and the keys that
+work on it, drawn like the line of keys at the bottom (each key in a
+small box). kitty, Ghostty, WezTerm, foot, Konsole,
 iTerm2 and Windows Terminal show real pictures; other terminals get
 coloured blocks: eight pixels a character in Windows Terminal, GNOME
 Terminal and the other terminals built on VTE (Xfce Terminal, Tilix,
@@ -523,6 +529,7 @@ updates = yes
 | `updates` | yes, no | yes |
 | `live_sites` | some of youtube, twitch, soop: the sites `L` and `vts check` ask who is live | youtube,twitch,soop |
 | `live_notify` | some of youtube, twitch, soop, or nothing: a notification when a favourite goes live | nothing |
+| `category_streams` | 0 to 10: the most watched streams of each kept category on Twitch's and SOOP's Home | 3 |
 | `new_replays` | some of twitch, soop, or nothing: `vts check` looks for the favourites' new past broadcasts | soop |
 | `sites` | the sites in the top bar, that `b` goes through | youtube,twitch,soop,soundcloud,ytmusic,radio |
 | `start_site` | youtube, twitch, soop, soundcloud, ytmusic, radio, last (the one you quit on) | youtube |

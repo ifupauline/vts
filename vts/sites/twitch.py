@@ -85,6 +85,11 @@ def channel_item(u):
         it.f["stream_title"] = live["title"]
         if live["thumbnail"]:
             it.f["stream_thumbnail"] = live["thumbnail"]
+    else:
+        last = (u.get("lastBroadcast") or {}).get("startedAt")
+        when = util.ago(last) if isinstance(last, str) else None
+        if when:
+            it.f["last_live"] = when
     return it
 
 

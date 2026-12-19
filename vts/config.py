@@ -218,6 +218,13 @@ def check_live_sites(v):
     return ",".join(t for t in LIVE_SITE_NAMES if t in want)
 
 
+def check_category_streams(v):
+    n = util.parse_long(v.strip(), 0, 10)
+    if n is None:
+        raise BadValue("expected a number from 0 to 10")
+    return n
+
+
 def check_bool(v):
     b = util.parse_bool(v)
     if b is None:
@@ -440,6 +447,11 @@ SETTINGS = (
             "The sites L (Live now) and vts check ask who of your "
             "favourites is live. YouTube is the slowest: one question for "
             "each favourite channel.", None, "General"),
+    Setting("category_streams", check_category_streams,
+            "a number from 0 to 10", "3",
+            "On Twitch's and SOOP's Home, under your favourites: the most "
+            "watched live streams of each category you keep (f on a "
+            "category), this many. 0: none.", None, "General"),
     Setting("live_notify", check_live_sites,
             "some of youtube, twitch, soop, with commas, or nothing",
             "nothing", "A desktop notification when a favourite goes live, "
@@ -574,6 +586,7 @@ class Config:
         self.subtitles = ""
         self.thumbnails = "auto"
         self.compact = False
+        self.category_streams = 3
         self.comments = "top"
         self.dislikes = False
         self.sponsorblock = False

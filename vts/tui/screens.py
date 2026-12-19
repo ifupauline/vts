@@ -166,9 +166,12 @@ class SiteHome(Screen):
         # an empty Home says why in its header, not "Nothing here"
         self.done = bool(favs or cats)
         if not favs:
+            for title, top in self.tops(app, cats, set()):
+                self.labels[len(self.items)] = f"Top in {title}"
+                self.items += top
             if cats:
-                self.labels[0] = "Categories"
-                self.items = cats
+                self.labels[len(self.items)] = "Categories"
+                self.items += cats
             return
         name = sites.NAMES[self.site]
         app.busy(f"Who is live on {name}...")
@@ -202,6 +205,11 @@ class SiteHome(Screen):
         if new:
             self.labels[len(self.items)] = "New past broadcasts"
             self.items += new
+        # the most watched of the categories kept (category_streams)
+        shown = {it["id"] for it in self.items}
+        for title, top in self.tops(app, cats, shown):
+            self.labels[len(self.items)] = f"Top in {title}"
+            self.items += top
         if cats:
             self.labels[len(self.items)] = "Categories"
             self.items += cats
@@ -210,6 +218,31 @@ class SiteHome(Screen):
                 "Offline" if not self.failed else
                 f"Your favourites ({name} didn't answer)")
             self.items += offline
+
+    def tops(self, app, cats, shown):
+        """[(category name, its most watched streams now)], those already
+        on Home left out"""
+        n = app.cfg.category_streams
+        if not n or not cats:
+            return []
+        app.busy("The categories' streams...")
+        out = []
+        for c in cats:
+            try:
+                page = sites.get(self.site).category(
+                    c["id"], languages=app.cfg.twitch_languages.split(",")
+                    if self.site == "twitch" and app.cfg.twitch_languages
+                    else ())
+            except sites.SiteError:
+                continue
+            top = [it for it in page.items if it["id"] not in shown][:n]
+            shown.update(it["id"] for it in top)
+            # the name its streams say (the one kept can be old)
+            games = {it["game"] for it in page.items if it["game"]}
+            if top:
+                out.append((games.pop() if len(games) == 1
+                            else c.get("title"), top))
+        return out
 
     def replays(self, app, favs, looked=False):
         """the latest past broadcasts vts check found, of those not

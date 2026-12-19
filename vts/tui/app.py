@@ -451,6 +451,44 @@ class App:
         D.text(y, 0, s, D.cols(), D.pair(D.C_ERROR) | curses.A_BOLD
                if error else D.pair(D.C_DIM))
 
+    @staticmethod
+    def key_hints(hints):
+        """("p", "play")... of "p play  Q quality ..." (two spaces between
+        them; "Esc Esc" is one key)"""
+        out = []
+        for raw in hints.split("  "):
+            seg = raw.strip()
+            if not seg:
+                continue
+            if seg.startswith("Esc Esc "):
+                key, desc = "Esc Esc", seg[8:]
+            else:
+                key, _, desc = seg.partition(" ")
+            out.append((key, desc))
+        return out
+
+    def draw_keys(self, y, x, hints, width, lines=1):
+        """@hints with their keys as small tags and the words dim, from @y,
+        @x, on up to @lines lines of @width: the lines it took"""
+        tag = D.selected(accent=True) | curses.A_BOLD
+        cx, used = x, 1
+        for key, desc in self.key_hints(hints):
+            kw, dw = T.width(key) + 2, T.width(desc)
+            need = kw + (1 + dw if dw else 0)
+            if cx > x and cx + need > x + width:
+                if used == lines:
+                    break
+                used += 1
+                cx = x
+                y += 1
+            if need > width:
+                break
+            D.text(y, cx, f" {key} ", kw, tag)
+            if dw:
+                D.text(y, cx + kw + 1, desc, dw, D.pair(D.C_DIM))
+            cx += need + 2
+        return used
+
     def busy(self, what):
         """say "Loading..." now, before something that takes a while"""
         self.draw_bottom(what)
@@ -596,8 +634,14 @@ class App:
             if "live" in it.f:
                 return parts(None if badge else "LIVE", it["locked"],
                              it["game"], it["views"])
-            return parts(it["handle"], it["subscribers"], "offline"
-                         if "offline" in it.f else None)
+            # its handle only when it says more than its name
+            handle = it["handle"] if (it["handle"] or "").lower() != \
+                (it["title"] or "").lower() else None
+            last = it["last_live"]
+            return parts(handle, it["subscribers"],
+                         ("offline" + (f", last live {last}" if last else ""))
+                         if "offline" in it.f else
+                         (f"last live {last}" if last else None))
         if it.kind == "channel":
             return parts("channel", it["handle"], it["subscribers"])
         if it.kind == "category":
@@ -642,9 +686,12 @@ class App:
                       if "upcoming" in it.f else length)
         channel = None if getattr(s, "one_channel", False) else \
             it["channel"]
+        views = util.tidy_views(it["views"])
+        if "live" in it.f:
+            # a stream on now: how many watch, on the right
+            length, views = views, None
         under = parts("Short" if it.kind == "short" else None, it["locked"],
-                      channel, it["game"], util.tidy_views(it["views"]),
-                      util.tidy_ago(when))
+                      channel, it["game"], views, util.tidy_ago(when))
         return length or "", under, self.progress(it)
 
     def progress(self, it, bar=10):
@@ -846,12 +893,63 @@ class App:
         if self.draw_badge(y, x, it, cols):
             y += 1
         y += D.wrapped(y, x, it.get("title"), cols, 4, curses.A_BOLD)
-        y += D.wrapped(y, x, self.details(it, bool(self.badge(it))), cols,
-                       3, D.pair(D.C_DIM))
-        if it["description"] and y + 1 < bottom:
+        if self.videoish(it):
+            y = self.pane_video(it, y, x, cols)
+        else:
+            y += D.wrapped(y, x, self.details(it, bool(self.badge(it))),
+                           cols, 3, D.pair(D.C_DIM))
+        keys = ""
+        if self.videoish(it) and not it.f.get("private"):
+            # what can be done with it, at the bottom of the pane
+            keys = ("p play  O beside  a sound only  Q quality  "
+                    + ("d record  " + ("R from its start  " if
+                                       sites.site_of(it["id"]) == "twitch"
+                                       else "") + "c channel"
+                       if "live" in it.f else
+                       "d download  w later  + playlist  c channel"))
+        k = 3 if keys else 0
+        if it["description"] and y + 1 < bottom - k - 1:
             D.wrapped(y + 1, x, it["description"], cols,
-                      bottom - 1 - (y + 1))
+                      bottom - k - 2 - (y + 1))
+        if keys and bottom - k > y + 1:
+            self.draw_keys(bottom - k, x, keys, cols, k)
         return want
+
+    def pane_video(self, it, y, x, cols):
+        """the facts of a video under its title in the pane: who, how
+        long, how seen, when; how far you got: the next line"""
+        def parts(*ss):
+            return " · ".join(v for v in ss if v)
+        if it["channel"]:
+            D.text(y, x, it["channel"], cols,
+                   D.pair(D.C_ACCENT) | curses.A_BOLD)
+            y += 1
+        when = it["published"]
+        if not when and it["date"]:
+            when = util.ago(it["date"]) or it["date"]
+        live = "live" in it.f
+        facts = parts("Short" if it.kind == "short" else None,
+                      None if live else it["duration"], it["locked"],
+                      it["game"], util.tidy_views(it["views"]),
+                      util.tidy_ago(when))
+        y += D.wrapped(y, x, facts, cols, 3, D.pair(D.C_DIM))
+        m = self.marks.get(it["id"])
+        if m:
+            pos, length, watched = m
+            if watched:
+                D.text(y + 1, x, "\u2713 watched", cols,
+                       D.pair(D.C_ACCENT))
+                y += 2
+            elif pos > 0:
+                bar = util.progress_bar(pos, length, cols) if length \
+                    else ""
+                if bar:
+                    D.text(y + 1, x, bar, cols, D.pair(D.C_ACCENT))
+                D.text(y + 2, x, f"stopped at {util.format_time(pos)}" + (
+                    f" of {util.format_time(length)}" if length else ""),
+                    cols, D.pair(D.C_DIM))
+                y += 3
+        return y
 
     def _load_marks(self, s):
         ids = [it["id"] for it in s.items[s.top:s.top + 60]
@@ -896,7 +994,9 @@ class App:
         if time.monotonic() < self.message_until:
             self.draw_bottom(self.message, self.message_error)
         else:
-            self.draw_bottom(s.hints if s and s.hints else "? help  q quit")
+            D.clear_line(D.lines() - 1)
+            self.draw_keys(D.lines() - 1, 0, s.hints if s and s.hints
+                           else "? help  q quit", D.cols())
         if self.overlay:
             want = Shown()  # it would cover the menu
         if not want.same(self.shown):

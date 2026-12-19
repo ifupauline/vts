@@ -159,6 +159,13 @@ class Soop(Site):
             it.f["stream_title"] = live["title"]
             if live["thumbnail"]:
                 it.f["stream_thumbnail"] = live["thumbnail"]
+        else:
+            # offline: when its last broadcast began
+            start = st.get("broad_start")
+            when = util.ago(f"{start[:19]}+{self.tz:02d}:00") \
+                if isinstance(start, str) and len(start) >= 19 else None
+            if when:
+                it.f["last_live"] = when
         return it
 
     def live_item(self, a):
