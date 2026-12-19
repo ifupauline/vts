@@ -412,6 +412,30 @@ def _encoded(fmt, size, noise=False):
     return out.getvalue()
 
 
+def test_quarter_blocks():
+    """4 pixels a character: a picture split down its middle keeps its
+    two halves inside each character, which half blocks can't"""
+    pytest.importorskip("PIL")
+    from PIL import Image
+    img = Image.new("RGB", (4, 4), (0, 0, 0))
+    for y in range(4):
+        img.putpixel((0, y), (255, 255, 255))
+        img.putpixel((2, y), (255, 255, 255))
+    text = thumbs.blocks_quarters(img, 2, 2, "full")
+    lines = text.split("\n")
+    assert len(lines) == 2
+    for line in lines:
+        # light on the left of each character, dark on its right
+        assert line.count("\u258c") == 2, repr(line)
+    # all of one colour: one character, front and back alike
+    flat = thumbs.blocks_quarters(Image.new("RGB", (4, 4), (9, 99, 199)),
+                                  2, 2, "full")
+    assert "\u2580" in flat and "38;2;" in flat
+    # half blocks: as before
+    half = thumbs.blocks_pillow(img, 2, 2, "full")
+    assert "\u258c" not in half and "\u2580" in half
+
+
 def test_thumbs_other_pictures(tmp_path, monkeypatch):
     """WebP, GIF, big and heavy pictures are drawn, not refused"""
     pytest.importorskip("PIL")
@@ -424,7 +448,7 @@ def test_thumbs_other_pictures(tmp_path, monkeypatch):
         url.format(k): [(200, v)] for k, v in pics.items()})
     for k in pics:
         got = _picture(t, f"twitch:{k}", url.format(k))
-        assert got and "\u2580" in got.text, k
+        assert got and "\x1b[" in got.text, k
     # what isn't a picture still isn't drawn
     t, _ = _pictures(tmp_path, monkeypatch, {
         url.format("x"): [(200, b"<html>nope</html>")]})

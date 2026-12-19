@@ -13,7 +13,8 @@ CONFIG_MAX = 64 * 1024
 QUALITY_BEST = -1
 QUALITY_AUDIO = 0
 HEIGHTS = (2160, 1440, 1080, 720, 480, 360, 240, 144)
-THUMBNAILS = ("no", "auto", "blocks", "sixel", "kitty", "iterm2")
+THUMBNAILS = ("no", "auto", "blocks", "half-blocks", "sixel", "kitty",
+              "iterm2")
 SOUND_QUALITIES = ("high", "medium", "low")
 START_SITES = ("youtube", "twitch", "soop", "soundcloud", "ytmusic", "radio",
                "last")
@@ -230,7 +231,8 @@ def check_thumbnails(v):
     b = util.parse_bool(v)
     if b is not None:
         return "auto" if b else "no"
-    raise BadValue("expected auto, blocks, sixel, kitty, iterm2 or no")
+    raise BadValue("expected auto, blocks, half-blocks, sixel, kitty, "
+                   "iterm2 or no")
 
 
 def check_downloads(v):
@@ -377,14 +379,17 @@ SETTINGS = (
             "The tabs of a channel Tab goes through: its videos, Shorts, "
             "live streams, playlists, podcasts and posts (what it writes "
             "for its viewers).", None),
-    Setting("thumbnails", check_thumbnails, "auto, blocks, sixel, kitty, "
-            "iterm2 or no", "auto",
+    Setting("thumbnails", check_thumbnails, "auto, blocks, half-blocks, "
+            "sixel, kitty, iterm2 or no", "auto",
             "The pictures of videos in the app (when the terminal is 100 "
             "columns wide or more). auto: real pictures in the terminals "
             "that can show them (kitty, Ghostty, WezTerm, foot, Konsole, "
             "iTerm2), coloured blocks elsewhere. blocks: coloured blocks, "
-            "for every terminal (and inside tmux). sixel, kitty, iterm2: "
-            "that kind of picture, when auto guesses wrong. no: none.",
+            "for every terminal (and inside tmux), 4 pixels a character. "
+            "half-blocks: coarser ones, 2 pixels a character, for a font "
+            "that shows the finer ones as boxes or gaps. sixel, kitty, "
+            "iterm2: that kind of picture, when auto guesses wrong. no: "
+            "none.",
             list(THUMBNAILS[1:]) + ["no"], "General"),
     Setting("notifications", check_bool, "yes or no", "yes",
             "Desktop notifications of what the timer of `vts check` (`vts "

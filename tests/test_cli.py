@@ -1157,6 +1157,10 @@ def test_thumbnails(vts, work):
         check(t.pump("\u2502"), f"pane: {t.text()!r}")
         check(t.wait(lambda: blocks & set(pane(t, 2, 10))),
               f"picture: {pane(t, 1, 12)!r}")
+        if not shutil.which("chafa"):
+            # vts' own blocks: quarters, 4 pixels a character
+            check(set("\u2596\u2597\u2598\u259d\u259a\u259e\u258c\u2590")
+                  & set(pane(t, 2, 10)), f"quarters: {pane(t, 1, 12)!r}")
         check("Building the PERFECT Linux PC" in pane(t, 10, 20),
               f"pane text: {pane(t, 1, 31)!r}")
         check(t.line(1).startswith("\u258cBuilding the PERFECT") and

@@ -8,7 +8,9 @@ anywhere else. Only video identifiers leave vts: the addresses are built
 here, never taken from YouTube's answers.
 
 Pictures are decoded with Pillow; the blocks come from chafa when it is
-installed (they look better), from Pillow's own half blocks otherwise.
+installed, else from vts' own quarter blocks (4 pixels a character, 2
+colours), or half blocks (2 pixels a character) for fonts without the
+quarters.
 """
 
 import base64
@@ -35,7 +37,7 @@ MAX_TRIES = 3  # times, while vts runs
 MAX_DOWNLOADS = 6  # at once
 MAX_RENDERED = 24  # kept ready to draw
 KEEP_DAYS = 30
-MODES = ("blocks", "sixel", "kitty", "iterm2")
+MODES = ("blocks", "half-blocks", "sixel", "kitty", "iterm2")
 
 KITTY_DELETE = "\x1b_Ga=d\x1b\\"
 
@@ -322,6 +324,54 @@ def blocks_pillow(img, cols, rows, depth):
                 line.append(s)
                 last = s
             line.append("▀")
+        line.append("\x1b[0m")
+        out.append("".join(line))
+    return "\n".join(out)
+
+
+# the character of each quarter block: bit 0 top left, 1 top right, 2
+# bottom left, 3 bottom right, set for the quarters in front
+QUARTERS = {1: "\u2598", 2: "\u259d", 3: "\u2580", 4: "\u2596",
+            5: "\u258c", 6: "\u259e", 7: "\u259b", 8: "\u2597",
+            9: "\u259a", 10: "\u2590", 11: "\u259c", 12: "\u2584",
+            13: "\u2599", 14: "\u259f"}
+
+
+def _mean(pixels):
+    n = len(pixels)
+    return (sum(p[0] for p in pixels) // n, sum(p[1] for p in pixels) // n,
+            sum(p[2] for p in pixels) // n)
+
+
+def blocks_quarters(img, cols, rows, depth):
+    """quarter blocks: 2 x 2 pixels a character, the lighter ones in front,
+    the darker behind, each side in its mean colour"""
+    from PIL import Image
+    img = img.convert("RGB").resize((cols * 2, rows * 2),
+                                    Image.Resampling.LANCZOS)
+    px = img.load()
+    out = []
+    for y in range(rows):
+        line = []
+        last = None
+        for x in range(cols):
+            p = (px[2 * x, 2 * y], px[2 * x + 1, 2 * y],
+                 px[2 * x, 2 * y + 1], px[2 * x + 1, 2 * y + 1])
+            lum = [3 * r + 6 * g + b for r, g, b in p]
+            mid = sum(lum) / 4
+            mask = sum(1 << i for i in range(4) if lum[i] > mid)
+            if mask in (0, 15):  # all alike
+                fg = bg = _mean(p)
+                ch = "\u2580"
+            else:
+                fg = _mean([p[i] for i in range(4) if mask >> i & 1])
+                bg = _mean([p[i] for i in range(4) if not mask >> i & 1])
+                ch = QUARTERS[mask]
+            s = _sgr(fg, bg, depth)
+            if s != last:
+                line.append(s)
+                last = s
+            line.append(ch)
         line.append("\x1b[0m")
         out.append("".join(line))
     return "\n".join(out)
@@ -640,12 +690,14 @@ class Thumbs:
             text = iterm2(data, c, r)
         elif self.mode == "sixel":
             text = sixel(img, c, r, cw, ch)
+        elif self.mode == "half-blocks":
+            return Thumb(blocks_pillow(img, c, r, self.depth), c, r, True)
         else:
             text = None
             if self.chafa and path:
                 text = blocks_chafa(self.chafa, path, c, r, self.depth)
             if not text:
-                text = blocks_pillow(img, c, r, self.depth)
+                text = blocks_quarters(img, c, r, self.depth)
             return Thumb(text, c, r, True)
         if self.tmux:
             # through tmux to the terminal

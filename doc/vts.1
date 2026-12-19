@@ -558,9 +558,10 @@ What
 downloads goes into a folder of its own; what it downloaded is skipped
 the next time.
 .TP
-.BR thumbnails " = " auto | blocks | sixel | kitty | iterm2 | no
+.BR thumbnails " = " auto | blocks | half\-blocks | sixel | kitty | iterm2 | no
 How the app shows thumbnails: as the terminal's name says (auto, the
-default), in coloured blocks, or in one of the image formats.
+default), in coloured blocks (four pixels a character; half\-blocks: two,
+for fonts without quarter blocks), or in one of the image formats.
 .TP
 .BR updates " = " yes | no
 Automatic updates of the rules, of yt\-dlp, Streamlink and vts itself.
