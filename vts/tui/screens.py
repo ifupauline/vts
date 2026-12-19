@@ -287,6 +287,60 @@ class SiteHome(Screen):
         return y + 6
 
 
+class Players(Screen):
+    """W: what plays, the one the keys act on first (O plays one more
+    beside it)"""
+    hints = "Enter the keys act on it  Space pause  x stop  O on a video " \
+        "plays it beside"
+    empty = "Nothing plays. O on a video plays it beside what plays."
+
+    def __init__(self, app):
+        super().__init__("What plays")
+        self.reload(app)
+
+    def reload(self, app):
+        self.items = []
+        for p in app.players():
+            cur = p.current()
+            title = (app.playing if p is app.player else
+                     getattr(p, "vts_title", None)) or \
+                (cur.get("title") if cur is not None else "") or "?"
+            _, pos, length = p.now()
+            where = util.format_time(max(0, pos)) + (
+                f"/{util.format_time(length)}" if length else "")
+            it = Item("action", id=f"player{len(self.items)}", title=title,
+                      details=" · ".join(x for x in (
+                          "the keys act on it" if p is app.player else None,
+                          ("paused " if p.paused else "playing ") + where,
+                          "sound only" if getattr(p, "audio", False) else
+                          None) if x))
+            it.data = p
+            self.items.append(it)
+        self.done = True
+        if self.sel >= len(self.items):
+            self.sel = max(0, len(self.items) - 1)
+
+    refresh = reload
+
+    def key(self, app, key):
+        it = self.selected()
+        p = it.data if it is not None else None
+        if key in ("ENTER", "l") and p is not None:
+            app.choose_player(p)
+            app.say(f"The keys act on {it.get('title')}")
+        elif key == " " and p is not None:
+            p.command("cycle", "pause")
+        elif key == "x" and p is not None:
+            app.stop_one(p)
+            app.say(f"Stopped: {it.get('title')}")
+        elif key == "r":
+            pass
+        else:
+            return False
+        self.reload(app)
+        return True
+
+
 class LiveNow(Screen):
     """who of the favourites is live now, on every site asked (the
     live_sites setting), by site"""

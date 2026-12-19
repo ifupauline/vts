@@ -125,6 +125,7 @@ In the app, `?` shows the keys. The main ones:
 | `R`                 | a Twitch live stream from its start |
 | `Y`                 | the lyrics of a YouTube Music song (or of the one playing) |
 | `w` `+` `A`         | Watch later, add to a playlist, add to what plays |
+| `O` `W`             | play beside what plays (up to 4), what plays: choose, pause, stop each |
 | `c` `f` `y`         | the channel, favourite it, copy the link          |
 | `C` `t` `D`         | on a video: comments, chapters, whole description |
 | `D`                 | on a playlist (yours too) or a channel: download all of it (the channel's tab, on every site) |

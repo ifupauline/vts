@@ -24,6 +24,7 @@ MESSAGE_TIME = 4.0
 STARTUP_MESSAGE_TIME = 20.0
 DONE_MESSAGE_TIME = 10.0
 BATCH_ASK = 50  # more videos than this: asked first
+MAX_PLAYERS = 4  # playing at once (O)
 SUGGEST_IDLE = 0.3
 THUMB_TICK = 0.05  # while thumbnails are on their way
 PANE_MIN_COLS = 100  # the preview needs a terminal this wide
@@ -183,6 +184,8 @@ HELP = (
     "  p  play        P  play from here on    a  sound only",
     "  Q  play in a quality you choose        d  download (video or sound)",
     "  u  play with the subtitles you choose  A  add to what plays",
+    "  O  play it beside what plays (up to 4) W  what plays: choose, "
+    "pause, stop",
     "  w  Watch later +  add to a playlist    y  copy the link",
     "  c  its channel f  favourite channel    R  a Twitch live stream "
     "from its start",
@@ -211,7 +214,8 @@ class App:
         self.lib = lib
         self.yt = yt
         self.stack = []
-        self.player = None
+        self.player = None  # the one the keys act on
+        self.others = []  # those playing beside it (O), the last chosen last
         self.playing = None  # title of what plays
         self.quality = cfg.quality  # and in which quality
         self.sound = cfg.sound_quality  # of the sound, for the sound only
@@ -362,8 +366,11 @@ class App:
         a = self.addon
         if not a:
             return
+        for p in [p for p in self.others if p.private]:
+            self.others.remove(p)
+            p.finish()
         if self.player and self.player.private:
-            self.stop_player()
+            self.stop_player(promote=True)
         self.kept_here.clear()
         self.hide_thumb()
         try:
@@ -483,6 +490,9 @@ class App:
         if self.player:
             _, pos, length = self.player.now()
             mark = "❚❚" if self.player.paused else "▶"
+            if self.others:
+                # how many play beside it, before the title can be cut
+                right += f"(+{len(self.others)}) "
             cur = self.player.current()
             if cur is not None and sites.is_radio(cur["id"]):
                 # a radio: how long it played, and what it plays now
@@ -763,6 +773,8 @@ class App:
         if self.thumbs and s and self.has_pictures(s):
             w = self.pane_width()
         self.cols = D.cols() - w - 1 if w else D.cols()
+        if s and hasattr(s, "refresh"):
+            s.refresh(self)  # what changes by itself: what plays
         if s:
             self._load_marks(s)
         D.erase()
@@ -1088,8 +1100,9 @@ class App:
         self.push(S.channel(self, ident))
         return True
 
-    def stop_player(self):
-        """whether mpv ended on its own without playing (said)"""
+    def stop_player(self, promote=False):
+        """whether mpv ended on its own without playing (said); @promote:
+        then the keys act on the one playing beside it last chosen"""
         if not self.player:
             return False
         private = getattr(self.player, "private", False)
@@ -1097,6 +1110,9 @@ class App:
         self.player = None
         self.playing = None
         self.marks.clear()
+        if promote and self.others:
+            self.player = self.others.pop()
+            self.playing = getattr(self.player, "vts_title", None)
         if problem:
             if not private:
                 log.warn(problem)
@@ -1593,19 +1609,86 @@ class App:
             self.say("mpv didn't take it", True)
 
     def poll_player(self):
-        if self.player and not self.player.poll(0) and not self.stop_player():
-            self.say("Finished playing")
+        if self.player and not self.player.poll(0) and \
+                not self.stop_player(promote=True):
+            self.say("Finished playing" + (f": the keys act on "
+                                           f"{self.playing}" if self.player
+                                           and self.playing else ""))
         elif self.player and self.player.notice:
             # SponsorBlock skipped a part
             self.say(self.player.notice)
             self.player.notice = None
+        for p in list(self.others):
+            if not p.poll(0):
+                self.others.remove(p)
+                _, problem = p.finish()
+                self.say(problem or f"Finished playing: "
+                         f"{getattr(p, 'vts_title', None) or 'one of them'}",
+                         bool(problem))
+            elif p.notice:
+                self.say(p.notice)
+                p.notice = None
+
+    def players(self):
+        """all those playing: the chosen one first"""
+        return ([self.player] if self.player else []) + self.others[::-1]
+
+    def play_beside(self, it):
+        """O: @it plays in another player, beside what plays (the keys then
+        act on it)"""
+        if it is None:
+            return
+        if not self.player:
+            self.play_item(it)
+            return
+        if len(self.others) + 1 >= MAX_PLAYERS:
+            self.say(f"{MAX_PLAYERS} play at once already: W stops one",
+                     True)
+            return
+        old, title = self.player, self.playing
+        self.player, self.playing = None, None
+        self.play_item(it)
+        if self.player is None:
+            # it didn't start: as it was
+            self.player, self.playing = old, title
+            return
+        old.vts_title = title
+        self.others.append(old)
+        self.say(f"Playing beside {title or 'the other'}: the keys act on "
+                 "it, W chooses another")
+
+    def play_item(self, it):
+        """p on @it"""
+        if sites.is_radio(it["id"]):
+            self.radio_key(it, "p")
+        else:
+            self.play([it])
+
+    def choose_player(self, p):
+        """the keys act on @p from now on"""
+        if p is self.player or p not in self.others:
+            return
+        self.player.vts_title = self.playing
+        self.others.remove(p)
+        self.others.append(self.player)
+        self.player = p
+        self.playing = getattr(p, "vts_title", None)
+
+    def stop_one(self, p):
+        """@p stopped, whichever it is"""
+        if p is self.player:
+            self.stop_player(promote=True)
+        elif p in self.others:
+            self.others.remove(p)
+            p.finish()
 
     def player_key(self, key):
         """the keys of what plays; whether @key was one"""
         p = self.player
         if key == "x" and p:
-            self.stop_player()
-            self.say("Stopped")
+            self.stop_player(promote=True)
+            self.say("Stopped" + (f": the keys act on {self.playing}"
+                                  if self.player and self.playing else ""))
         elif key == " " and p:
             p.command("cycle", "pause")
         elif key == ">" and p:
@@ -2091,6 +2174,8 @@ class App:
         elif key == "p":
             if it:
                 self.play([it])
+        elif key == "O":
+            self.play_beside(it)
         elif key == "a":
             if it and sites.is_live(as_live(it)["id"]):
                 self.play_live(as_live(it), "audio")
@@ -2224,6 +2309,9 @@ class App:
         elif key == "L":
             if not isinstance(s, S.LiveNow):
                 self.push(S.live_now(self))
+        elif key == "W":
+            if not isinstance(s, S.Players):
+                self.push(S.Players(self))
         elif key in ("/", "s") and self.addon and \
                 self.site == self.addon.key:
             q = self.prompt("Search")
@@ -2527,8 +2615,8 @@ def run(cfg):
     try:
         curses.wrapper(_main, app)
     finally:
-        if app.player:
-            app.player.finish()
+        for p in app.players():
+            p.finish()
         for job in app.downloads:
             job.dl.cancel()
             job.dl.wait(5)

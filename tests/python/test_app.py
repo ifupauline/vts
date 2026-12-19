@@ -811,6 +811,8 @@ def test_channel_posts(app, env):
     assert t.wait(lambda: "Videos  Shorts  Live  Playlists  Podcasts  Posts"
                   in t.text()), t.text()
     # videos: title and details, the next video right under them
+    assert t.wait(lambda: any(ln.startswith("\u258c") for ln in
+                              t.text().splitlines())), t.text()
     lines = t.text().splitlines()
     first = next(n for n, line in enumerate(lines) if line.startswith("▌"))
     assert lines[first + 1].strip() and lines[first + 2].strip() and \
@@ -1105,6 +1107,40 @@ def test_download_channel_tab(app):
     assert t.wait(lambda: "6 " in t.line(0) or "/6" in t.line(0), 10), \
         t.line(0)
     t.keys("X", None, 0.3)
+
+
+def test_several_players(app):
+    # O plays a video beside what plays; W lists them: Enter chooses the
+    # one the keys act on, x stops one; 4 at most
+    t = app()
+    t.keys("/")
+    t.keys("linus torvalds\r", "Building the PERFECT")
+    t.keys("p", "Playing")
+    assert t.wait(lambda: len(mpv_runs(app.log)) == 1), t.text()
+    t.keys("jO", "Playing beside")
+    assert t.wait(lambda: len(mpv_runs(app.log)) == 2), t.text()
+    assert t.wait(lambda: "(+1)" in t.line(0)), t.line(0)
+    t.keys("W", "What plays")
+    assert t.wait(lambda: t.text().count("playing ") == 2), t.text()
+    first = t.line(1)
+    assert "the keys act on it" in t.text(), t.text()
+    # the other one chosen
+    t.keys("j\r", "The keys act on")
+    assert t.wait(lambda: t.line(1) != first), t.text()
+    # x on the screen stops the selected one
+    t.keys("x", "Stopped:")
+    assert t.wait(lambda: t.text().count("playing ") == 1), t.text()
+    assert t.wait(lambda: "(+" not in t.line(0)), t.line(0)
+    # up to 4
+    t.keys("\x1b", None, 0.3)
+    for k in ("O", "jO", "jO"):
+        t.keys(k, None, 0.5)
+    assert t.wait(lambda: "(+3)" in t.line(0)), t.line(0)
+    t.keys("jO", "4 play at once already")
+    # x: the chosen one stops, the keys go to another
+    t.keys("x", "Stopped: the keys act on")
+    assert t.wait(lambda: "(+2)" in t.line(0)), t.line(0)
+    t.keys("q", None, 0.3)
 
 
 def test_notification_buttons(tmp_path, vts, env):

@@ -252,6 +252,7 @@ On any video in a list:
 | `u` | play it with the subtitles you choose, from those it has |
 | `w` | add to Watch later |
 | `A` | add to what plays, after the rest |
+| `O` | play it beside what plays, in another player (up to four at once) |
 | `+` | add to one of your playlists (or a new one) |
 | `d` | download it: the video in a quality you choose, or the sound only (as YouTube has it, or as MP3, M4A, Opus or FLAC), then high, medium or low |
 | `c` | go to its channel |
@@ -308,7 +309,15 @@ top bar shows the position. Space pauses, `,` and `.` go back and
 forward 10 seconds, `9` and `0` turn the volume down and up, `m` mutes,
 `<` and `>` go to the previous and next video of the queue, `T` goes to
 one of its chapters, `x` stops, and `V` goes on in another quality from
-where it is (a live stream from now). The quality of the
+where it is (a live stream from now).
+
+Several can play at once: `O` on a video (a live stream, a song, a
+station) plays it in a player of its own beside what already plays, up
+to four. The keys above act on one of them, the last one started; the
+top bar shows it, with how many play beside it (`(+1)`). `W` lists them
+all: Enter makes the keys act on the selected one, Space pauses it, `x`
+stops it. When the one the keys act on ends or is stopped, they go to
+another. The quality of the
 settings (`quality`, 1080p unless you change it) is the one `p` uses and
 the one the menus start on; when a video has nothing that high, the
 best it has plays.
