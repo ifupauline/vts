@@ -554,6 +554,27 @@
       "file": "soundcloud-resolve-dumb.json"
     },
     {
+      "endpoint": "soundcloud",
+      "match": {
+        "path": "api-v2.soundcloud.com/users/1728899171"
+      },
+      "file": "soundcloud-user-flumelyric.json"
+    },
+    {
+      "endpoint": "soundcloud",
+      "match": {
+        "path": "api-v2.soundcloud.com/users/1728899171/tracks?limit=20&linked_partitioning=1"
+      },
+      "file": "soundcloud-empty.json"
+    },
+    {
+      "endpoint": "soundcloud",
+      "match": {
+        "path": "api-v2.soundcloud.com/users/1728899171/toptracks?limit=20&linked_partitioning=1"
+      },
+      "file": "soundcloud-empty.json"
+    },
+    {
       "endpoint": "ytmusic/search",
       "match": {
         "query": "daft punk",

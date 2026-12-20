@@ -1,0 +1,61 @@
+{
+ "avatar_url": "https://i1.sndcdn.com/avatars-6wnCDL2y0l28cYpv-5vydGg-large.jpg",
+ "city": "NorthPlatte",
+ "comments_count": 0,
+ "country_code": "US",
+ "created_at": null,
+ "creator_subscriptions": [
+  {
+   "product": {
+    "id": "free"
+   }
+  }
+ ],
+ "creator_subscription": {
+  "product": {
+   "id": "free"
+  }
+ },
+ "description": null,
+ "followers_count": 662,
+ "followings_count": 1,
+ "first_name": "Pia",
+ "full_name": "Pia Cory",
+ "groups_count": 0,
+ "id": 1728899171,
+ "kind": "user",
+ "last_modified": "2026-07-20T14:19:29Z",
+ "last_name": "Cory",
+ "likes_count": 9,
+ "playlist_likes_count": 0,
+ "permalink": "flumelyricofyficial",
+ "permalink_url": "https://soundcloud.com/flumelyricofyficial",
+ "playlist_count": 0,
+ "reposts_count": null,
+ "track_count": 1,
+ "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A1728899171",
+ "urn": "soundcloud:users:1728899171",
+ "username": "Flume Lyric",
+ "verified": false,
+ "visuals": {
+  "urn": "soundcloud:users:1728899171",
+  "enabled": true,
+  "visuals": [
+   {
+    "urn": "soundcloud:visuals:270966246",
+    "entry_time": 0,
+    "visual_url": "https://i1.sndcdn.com/visuals-001728899171-BzBkrP-original.jpg"
+   }
+  ],
+  "tracking": null
+ },
+ "badges": {
+  "pro": false,
+  "creator_mid_tier": false,
+  "pro_unlimited": false,
+  "verified": false
+ },
+ "station_urn": "soundcloud:system-playlists:artist-stations:1728899171",
+ "station_permalink": "artist-stations:1728899171",
+ "date_of_birth": null
+}

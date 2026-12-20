@@ -327,7 +327,7 @@ class Players(Screen):
     beside it)"""
     hints = "Enter the keys act on it  Space pause  x stop  O on a video " \
         "plays it beside"
-    empty = "Nothing plays. O on a video plays it beside what plays."
+    nothing_text = "Nothing plays. O on a video plays it beside what plays."
 
     def __init__(self, app):
         super().__init__("What plays")
@@ -1670,7 +1670,8 @@ class KeptHere(Screen):
             return True
         return False
 
-    empty = "Nothing yet: + on a video keeps it here until this closes."
+    nothing_text = "Nothing yet: + on a video keeps it here until this " \
+        "closes."
 
 
 def local(app, name, history=False):

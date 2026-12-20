@@ -778,7 +778,7 @@ class App:
         self.entry_first = s.top
         self.entry_y = []
         if not s.items:
-            D.text(y0 + 1, 2, getattr(s, "empty", "Nothing here.")
+            D.text(y0 + 1, 2, getattr(s, "nothing_text", "Nothing here.")
                    if s.done else "",
                    self.cols - 4, D.pair(D.C_DIM))
             return

@@ -550,6 +550,24 @@ def test_site_channel_tabs(app):
                   t.text()), t.text()
 
 
+def test_empty_tabs(app):
+    """a channel's tab with nothing in it says so"""
+    t = app()
+    t.keys("\x1b4", "No SoundCloud artists yet.")
+    t.keys("/", "Find a SoundCloud artist")
+    assert t.keys("flume\r", "Find: flume"), t.text()
+    assert t.wait(lambda: "Flume Lyric" in t.text()), t.text()
+    for _ in range(5):
+        if "▌Flume Lyric" in t.text().replace("▌ ", "▌"):
+            break
+        t.keys("j", None, 0.2)
+    t.keys("\r", None, 0.3)
+    assert t.wait(lambda: "Nothing here." in t.text(), 10), t.text()
+    t.keys("\t", None, 0.5)
+    assert t.wait(lambda: "Nothing here." in t.text() and "Popular" in
+                  t.text(), 10), t.text()
+
+
 def test_soundcloud(app):
     t = app()
     # Alt+4: SoundCloud, in orange, its Home empty
