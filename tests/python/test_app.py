@@ -75,10 +75,10 @@ def test_settings_screen(app):
     # a list emptied: "nothing", not back to its default
     down_to(t, "looks for the new past broadcasts")
     assert t.keys("\r", "nothing for none"), t.text()
-    for _ in range(4):
+    for _ in range(len("twitch,soop")):
         t.keys("\x7f", None, 0.2)
     assert t.keys("nothing\r", "new_replays = nothing"), t.text()
-    assert "(soop)" not in t.text(), t.text()
+    assert "(twitch,soop)" not in t.text(), t.text()
     with open(app.conf, encoding="utf-8") as f:
         assert "new_replays =\n" in f.read()
     # quality: from a menu, written in the file
@@ -387,6 +387,9 @@ def test_twitch(app, tmp_path):
         t.keys("\r", "Recording")
     assert t.wait(lambda: "● rec" in t.line(0) and "+1" in t.line(0)), \
         t.line(0)
+    # while they go on, X is first in the keys at the bottom
+    assert t.wait(lambda: t.screen.display[-1].startswith(
+        " X  stop recording  "), 8), t.screen.display[-1]
     os.write(t.fd, b"\x1b[<0;96;1M\x1b[<0;96;1m")
     assert t.pump("Stop which one?"), t.text()
     assert t.wait(lambda: "All of them" in t.text()), t.text()
@@ -448,6 +451,24 @@ def test_soop_new_replays(app, env, monkeypatch):
     assert t.wait(lambda: "New past broadcasts" in t.text() and
                   any("7:26:55" in ln and "프로리그" in ln
                       for ln in t.text().splitlines()), 10), t.text()
+    text = t.text()
+    assert text.index("Live now") < text.index("New past broadcasts")
+
+
+def test_twitch_new_replays(app, env, monkeypatch):
+    # Twitch's Home too (new_replays = twitch,soop by default): the new
+    # past broadcasts of the favourites, not one still being recorded
+    for k, v in env.items():
+        monkeypatch.setenv(k, v)
+    from vts.library import Library
+    with Library() as lib:
+        lib.fav_add("twitch:esl_sc2", "ESL_SC2", "esl_sc2")
+    t = app()
+    t.keys("\x1b2", None, 0.3)
+    assert t.wait(lambda: "New past broadcasts" in t.text() and
+                  any("47:59:57" in ln and "Serral vs. Nice" in ln
+                      for ln in t.text().splitlines()), 10), t.text()
+    assert "ByuN vs. Dark" not in t.text()
     text = t.text()
     assert text.index("Live now") < text.index("New past broadcasts")
 
@@ -597,6 +618,17 @@ def test_soundcloud(app):
     run = mpv_runs(app.log)[-1]
     assert any(a.startswith("https://api.soundcloud.com/tracks/")
                for a in run), run
+    t.keys("x", "Stopped")
+    # Q: its one quality in a menu, as on the other sites
+    n = len(mpv_runs(app.log))
+    t.keys("Q", "As SoundCloud has it (the only one listed)")
+    t.keys("\x1b", None, 0.3)
+    assert len(mpv_runs(app.log)) == n
+    t.keys("Q", "As SoundCloud has it")
+    t.keys("\r", "Playing")
+    assert t.wait(lambda: len(mpv_runs(app.log)) > n), t.text()
+    t.keys("V", "Go on in which quality?")
+    t.keys("\r", "Already playing in it")
     t.keys("x", "Stopped")
     # Albums: Enter opens one, all its tracks
     t.keys("\t", None, 0.5)
@@ -1097,8 +1129,7 @@ def test_download_all(app):
               "--yes-playlist" in ln][0]
     assert dl[-1] == ("https://www.youtube.com/playlist?list="
                       "PLFs4vir_WsTxontcYm5ctqp89cNBJKNrs"), dl
-    assert "--ignore-errors" in dl and "--download-archive" in dl
-    assert dl[dl.index("--download-archive") + 1].endswith("downloaded.txt")
+    assert "--ignore-errors" in dl and "--download-archive" not in dl
     out = dl[dl.index("-o") + 1]
     assert os.path.basename(os.path.dirname(out)) != "Downloads", out
 

@@ -72,7 +72,7 @@ class Screen:
 
 
 class Home(Screen):
-    hints = ("Enter open  p play  w later  r new videos  / search  "
+    hints = ("Enter open  p play  w later  r refresh  / search  "
              "4 settings  ? help  q quit")
 
     def load(self, app):
@@ -107,7 +107,8 @@ class Home(Screen):
         if self.items:
             return y
         favs = app.lib.favs()
-        D.text(y + 1, 2, "Nothing new yet: r to look for new videos." if favs
+        D.text(y + 1, 2, "Nothing new yet: r to refresh and look for new "
+               "videos." if favs
                else "No favourite channels yet.", app.cols - 4,
                curses.A_BOLD)
         if not favs:
@@ -142,8 +143,8 @@ class SiteHome(Screen):
     Twitch's and SOOP's Home: their favourite channels, those live now
     first (with their streams), the others greyed
     """
-    hints = ("Enter play  Q quality  a sound  d record  - remove  / find  "
-             "b next site  r again")
+    hints = ("Enter play  Q quality  a sound only  d record  - remove  "
+             "/ search  b next site  r refresh")
 
     def __init__(self, site):
         super().__init__("Home")
@@ -379,8 +380,8 @@ class Players(Screen):
 class LiveNow(Screen):
     """who of the favourites is live now, on every site asked (the
     live_sites setting), by site"""
-    hints = ("Enter play  Q quality  a sound  c channel  R from its start  "
-             "r again  ? help")
+    hints = ("Enter play  Q quality  a sound only  c channel  R from its "
+             "start  r refresh  ? help")
 
     def __init__(self):
         super().__init__("Live now")
@@ -858,8 +859,8 @@ class MusicHome(Screen):
     """SoundCloud's and YouTube Music's Home: what you stopped in the
     middle, then the newest tracks of your favourite artists (r looks for
     new ones, as vts check)"""
-    hints = ("Enter play  P play from here on  d download  w later  r new "
-             "tracks  / find  b next site")
+    hints = ("Enter play  P play all from here  d download  w later  "
+             "r refresh  / search  b next site")
 
     def __init__(self, site="soundcloud"):
         super().__init__("Home")
@@ -916,7 +917,8 @@ class MusicHome(Screen):
             return y
         D.text(y + 1, 2, f"No {sites.NAMES[self.site]} artists yet." if
                not app.lib.favs(self.site) else
-               "Nothing new yet: r to look for new tracks.", app.cols - 4,
+               "Nothing new yet: r to refresh and look for new tracks.",
+               app.cols - 4,
                curses.A_BOLD)
         D.text(y + 3, 2, "/ finds an artist, a track, an album or a "
                "playlist by its name (or a link), and f keeps an artist.",
@@ -989,7 +991,7 @@ class SitePlaylist(Screen):
 
 class Lyrics(Screen):
     """the lyrics of a YouTube Music song, a line an entry"""
-    hints = "j k scroll  PgUp PgDn  p play it  q back"
+    hints = "j k scroll  PgUp PgDn  p play  q back"
     draws_entries = True
 
     def __init__(self, song):
@@ -1285,7 +1287,7 @@ def video(app, ident):
 
 
 class Comments(Screen):
-    hints = "Enter replies  o top/newest  c author's channel  Backspace back"
+    hints = "Enter replies  o top/newest  c channel  Backspace back"
     draws_entries = True
 
     def __init__(self, token, title, replies=False, newest=False):
@@ -1378,8 +1380,8 @@ POST_LINES = 8  # the most lines of a post's text shown
 
 
 class Channel(Screen):
-    hints = ("Tab next tab  / search it  f favourite  Enter open  p play  "
-             "P play all  D download all")
+    hints = ("Tab next tab  / search here  f favourite  Enter open  "
+             "p play  P play all from here  D download all")
 
     def __init__(self, ident, tabs=None):
         super().__init__("Channel")
@@ -1524,7 +1526,7 @@ def channel(app, ident):
 
 
 class Playlist(Screen):
-    hints = ("Enter open  p play  P play from here on  D download all  w "
+    hints = ("Enter open  p play  P play all from here  D download all  w "
              "later  ? help")
 
     def __init__(self, ident):
@@ -1682,8 +1684,8 @@ def local(app, name, history=False):
 
 class Downloads(Screen):
     """what is downloading, and what was downloaded"""
-    hints = ("Enter play the file  - stop or remove from the list  "
-             "X stop one  o where  ? help")
+    hints = ("Enter play the file  - remove  X stop download  o where  "
+             "? help")
 
     def __init__(self):
         super().__init__("Downloads")
@@ -2260,7 +2262,7 @@ def settings(app):
 
 
 class Doctor(Screen):
-    hints = "r again  Backspace back"
+    hints = "r refresh  Backspace back"
     marks = ("ok", "--", "!!", "XX")
 
     def __init__(self):

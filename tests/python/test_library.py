@@ -524,7 +524,7 @@ def test_thumbs_try_again(tmp_path, monkeypatch):
                     "yt-dlp, a script")
 def test_batch(tmp_path, monkeypatch):
     """videos of several sites, one yt-dlp each into the list's folder,
-    what was downloaded before skipped; live streams aren't files"""
+    nothing remembered from before; live streams aren't files"""
     from conftest import FAKE_MPV
     log = tmp_path / "log"
     monkeypatch.setenv("FAKE_LOG", str(log))
@@ -535,7 +535,7 @@ def test_batch(tmp_path, monkeypatch):
              Item("video", id="twitch:live:esl_sc2", title="on now")]
     assert [player.downloadable(it) for it in items] == \
         [True, True, True, False]
-    whole = player.Whole(None, "My list", str(tmp_path / "done.txt"))
+    whole = player.Whole(None, "My list")
     b = player.Batch(FAKE_MPV, str(tmp_path), items[0], items[:3], 720,
                      whole=whole)
     seen = set()
@@ -551,7 +551,8 @@ def test_batch(tmp_path, monkeypatch):
         "https://www.twitch.tv/videos/2941041005",
         "https://vod.sooplive.com/player/150123456"], runs
     for r in runs:
-        assert r[r.index("--download-archive") + 1].endswith("done.txt")
+        assert "--download-archive" not in r
+        assert "--no-continue" in r and "--force-overwrites" in r
         assert r[r.index("-o") + 1].startswith(str(tmp_path / "My list"))
         assert "--no-playlist" in r
 
@@ -580,6 +581,76 @@ def test_batch_failures(tmp_path, monkeypatch):
     runs = [ln for ln in (tmp_path / "log").read_text().splitlines()
             if '"argv"' in ln]
     assert len(runs) == 3  # 2 failed, then 1 begun and stopped
+
+
+def _alive(pid):
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    # a child of the fake that ended but wasn't waited for: gone too
+    try:
+        with open(f"/proc/{pid}/stat") as f:
+            return f.read().split(") ")[1][0] != "Z"
+    except OSError:
+        return True
+
+
+@pytest.mark.skipif(os.name == "nt", reason="runs the fake "
+                    "yt-dlp, a script")
+@pytest.mark.parametrize("batch", [False, True])
+def test_stop_at_once(tmp_path, monkeypatch, batch):
+    """X: yt-dlp and what it started stopped at once, what it left of
+    the video deleted, other files kept"""
+    from conftest import FAKE_MPV
+    helper = tmp_path / "helper"
+    monkeypatch.setenv("FAKE_LOG", str(tmp_path / "log"))
+    monkeypatch.setenv("FAKE_DL_HELPER", str(helper))
+    monkeypatch.setenv("FAKE_DL_STEPS", "100")
+    keep = tmp_path / "Another one [mfv0V1SxbNA].mkv"
+    keep.write_bytes(b"whole")
+    it = Item("video", id="dQw4w9WgXcQ", title="x")
+    if batch:
+        dl = player.Batch(FAKE_MPV, str(tmp_path), it, [it, it], 720)
+    else:
+        dl = player.Download(FAKE_MPV, str(tmp_path), it, 720)
+    end = time.monotonic() + 10
+    while not (helper.exists() and helper.read_text()) or \
+            not dl.progress.pieces:
+        dl.poll()
+        assert time.monotonic() < end
+        time.sleep(0.05)
+    half = [tmp_path / ("x [dQw4w9WgXcQ].f303.webm" + e)
+            for e in (".part", ".part-Frag3", ".ytdl")]
+    assert all(f.exists() for f in half)
+    pid = int(helper.read_text())
+    started = time.monotonic()
+    dl.cancel()
+    assert dl.wait(3) and not dl.ok()
+    while _alive(pid) or any(f.exists() for f in half):
+        assert time.monotonic() - started < 3, (pid, half)
+        time.sleep(0.05)
+    assert keep.read_bytes() == b"whole"
+    runs = [ln for ln in (tmp_path / "log").read_text().splitlines()
+            if '"argv"' in ln]
+    assert len(runs) == 1  # the batch's second never began
+
+
+def test_leftovers(tmp_path):
+    """what is deleted of a video stopped: its half files, a stream
+    downloaded whole but not joined; when stopped joining, all of it
+    unless the joining was over"""
+    v = str(tmp_path / "t [id].f303.webm")
+    a = str(tmp_path / "t [id].f251.webm")
+    m = str(tmp_path / "t [id].mkv")
+    assert set(player.leftovers([v, a], False)) >= {
+        v, v + ".part", v + ".ytdl", a + ".part"}
+    one = str(tmp_path / "t [id].mp4")  # one stream: whole once there
+    assert one not in player.leftovers([one], False)
+    open(v, "w").close()
+    assert m in player.leftovers([v, a, m], True)
+    os.remove(v)
+    assert m not in player.leftovers([v, a, m], True)
 
 
 def test_windows_places(tmp_path, monkeypatch):

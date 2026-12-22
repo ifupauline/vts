@@ -179,9 +179,10 @@ HELP = (
     "  Alt+1 to Alt+6                          YouTube, Twitch, SOOP, "
     "SoundCloud, YT Music, Radio",
     "  /  s                                    search (recent ones first)",
-    "  r                                       reload",
+    "  r                                       refresh (on a Home: also "
+    "new videos, tracks, past broadcasts, who is live)",
     "On a video",
-    "  p  play        P  play from here on    a  sound only",
+    "  p  play        P  play all from here   a  sound only",
     "  Q  play in a quality you choose        d  download (video or sound)",
     "  u  play with the subtitles you choose  A  add to what plays",
     "  O  play it beside what plays (up to 4) W  what plays: choose, "
@@ -222,6 +223,14 @@ class App:
         self.subs = ""  # with which subtitles ("" as the settings say)
         self.no_subs = False  # or none
         self.downloads = []  # DownloadJob
+        # the list D kept until 2026-12-22 (downloads_skip): downloads
+        # remember nothing now
+        d = platform.data_dir()
+        if d:
+            try:
+                os.remove(os.path.join(d, "downloaded.txt"))
+            except OSError:
+                pass
         self.downloads_x = None  # where they are in the top bar
         self.message = ""
         self.message_error = False
@@ -488,6 +497,16 @@ class App:
                 D.text(y, cx + kw + 1, desc, dw, D.pair(D.C_DIM))
             cx += need + 2
         return used
+
+    def stop_hint(self):
+        """"X stop download  " first in the keys at the bottom while a
+        download or a recording goes on"""
+        jobs = [j for j in self.shown_downloads() if j.dl.running()]
+        if not jobs:
+            return ""
+        if all(getattr(j.dl, "recording", False) for j in jobs):
+            return "X stop recording  "
+        return "X stop download  "
 
     def busy(self, what):
         """say "Loading..." now, before something that takes a while"""
@@ -995,8 +1014,8 @@ class App:
             self.draw_bottom(self.message, self.message_error)
         else:
             D.clear_line(D.lines() - 1)
-            self.draw_keys(D.lines() - 1, 0, s.hints if s and s.hints
-                           else "? help  q quit", D.cols())
+            self.draw_keys(D.lines() - 1, 0, self.stop_hint() + (
+                s.hints if s and s.hints else "? help  q quit"), D.cols())
         if self.overlay:
             want = Shown()  # it would cover the menu
         if not want.same(self.shown):
@@ -1490,8 +1509,9 @@ class App:
             return
         site = sites.site_of(it["id"])
         if site == "soundcloud":
-            # the sound, as SoundCloud has it
-            self.play([it])
+            # the sound, as SoundCloud has it: its only quality
+            if self.choose_soundcloud("Play in which quality?"):
+                self.play([it])
             return
         if site not in ("youtube", "ytmusic"):
             q = self.choose_live("Play in which quality?", f"{site}:live:x",
@@ -1579,6 +1599,10 @@ class App:
             if q and self.player:
                 self.play_live(it, q)
             return
+        if it is not None and sites.site_of(it["id"]) == "soundcloud":
+            if self.choose_soundcloud("Go on in which quality?"):
+                self.say("Already playing in it")
+            return
         got = self.choose_quality("Go on in which quality?", self.quality,
                                   self.sound)
         if got is None or not self.player:
@@ -1622,6 +1646,13 @@ class App:
             self.failed(e)
             return None
         return st
+
+    def choose_soundcloud(self, title):
+        """the menu of a SoundCloud track's qualities: SoundCloud gives one
+        without an account, shown as the other sites' are; whether it was
+        chosen"""
+        return self.choose(title, ["As SoundCloud has it (the only one "
+                                   "listed)"], 0) >= 0
 
     def choose_radio_quality(self, st, title):
         """the index of one of the station's qualities, from a menu"""
@@ -1980,8 +2011,7 @@ class App:
             self.say(f"{self.cfg.downloader} didn't start", True)
             return
         self.downloads.append(DownloadJob(dl, it, folder, name))
-        self.say(f"Downloading ({name}): the top bar follows it; X stops "
-                 "it")
+        self.say(f"Downloading ({name}): the top bar follows it")
 
     def choose_download(self, title, site="youtube"):
         """(quality, sound format, sound quality, its name), from a menu;
@@ -2071,14 +2101,8 @@ class App:
         folder = self.downloads_folder()
         if not folder:
             return
-        archive = None
-        if self.cfg.downloads_skip:
-            d = platform.data_dir()
-            if d:
-                platform.mkdirs(d)
-                archive = os.path.join(d, "downloaded.txt")
         whole = player.Whole(url, player.file_name(what) if
-                             self.cfg.downloads_folders else None, archive)
+                             self.cfg.downloads_folders else None)
         owner = it["channel"] or (it["title"] if it.kind == "channel"
                                   else None)
         job_it = Item(it.kind, id=it["id"], title=what, channel=owner)
@@ -2095,8 +2119,7 @@ class App:
             return
         self.downloads.append(DownloadJob(dl, job_it, folder, name))
         self.say(f"Downloading all of {what} ({name}): the top bar follows "
-                 "it, X stops it" + (", what was downloaded before is "
-                                     "skipped" if archive else ""))
+                 "it")
 
     def download_batch(self, what, items, site="youtube", private=False):
         """D on a list vts has (a playlist of yours, a channel's tab): its
@@ -2118,14 +2141,8 @@ class App:
         folder = self.downloads_folder()
         if not folder:
             return
-        archive = None
-        if self.cfg.downloads_skip and not private:
-            d = platform.data_dir()
-            if d:
-                platform.mkdirs(d)
-                archive = os.path.join(d, "downloaded.txt")
         whole = player.Whole(None, player.file_name(what) if
-                             self.cfg.downloads_folders else None, archive)
+                             self.cfg.downloads_folders else None)
         job_it = Item("playlist", id=items[0]["id"], title=what)
         if private:
             job_it.f["private"] = True
@@ -2140,9 +2157,7 @@ class App:
             return
         self.downloads.append(DownloadJob(dl, job_it, folder, name))
         self.say(f"Downloading all of {what} ({n}, {name}): the top bar "
-                 "follows it, X stops it" + (", what was downloaded "
-                                             "before is skipped"
-                                             if archive else ""))
+                 "follows it")
 
     def shown_downloads(self):
         """the downloads to show: an add-on's only while it is open"""

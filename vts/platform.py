@@ -220,6 +220,31 @@ def _popen_flags(detach):
     return kw
 
 
+def kill_tree(proc):
+    """@proc and every program it started, stopped at once (yt-dlp's
+    ffmpeg; on Windows, yt-dlp.exe is itself two processes); @proc was
+    started with _popen_flags(True), so on Linux it leads its own group"""
+    if proc.poll() is not None:
+        return
+    try:
+        if WINDOWS:
+            subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"],
+                           stdin=subprocess.DEVNULL,
+                           stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL, timeout=10,
+                           creationflags=subprocess.CREATE_NO_WINDOW)
+        else:
+            import signal
+            os.killpg(proc.pid, signal.SIGKILL)
+    except (OSError, subprocess.SubprocessError):
+        pass
+    if proc.poll() is None:
+        try:
+            proc.kill()
+        except OSError:
+            pass
+
+
 def spawn(argv, quiet=False, capture=False, capture_err=False, detach=False,
           stdin_null=True):
     """start @argv; OSError when it can't be"""

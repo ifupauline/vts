@@ -10,7 +10,7 @@ newest tracks (YouTube Music: the songs of their newest releases), each
 not seen before new.
 
 The new past broadcasts of favourites, on the sites of new_replays (SOOP
-by default), the same way too.
+and Twitch by default), the same way too.
 
 And who is live now among the favourites of the sites of live_sites:
 said by vts check by hand; with the timer, notified only for the sites of

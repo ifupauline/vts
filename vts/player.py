@@ -749,6 +749,7 @@ class Progress:
         self.finishing = False  # joining, converting: after the downloads
         self.error = ""  # yt-dlp's last error
         self.file = None  # the last file named
+        self.pieces = []  # the files named for the video under way
 
     def percent(self):
         return int(self.done * 100 / self.total) if self.total > 0 else None
@@ -780,6 +781,7 @@ class Progress:
             # the next video of a playlist
             self.item, self.items = int(m.group(1)), int(m.group(2))
             self.files = 0
+            self.pieces = []
             self.done = self.total = self.speed = 0
             self.eta = -1
             self.finishing = False
@@ -789,6 +791,7 @@ class Progress:
             self.done = self.total = self.speed = 0
             self.eta = -1
             self.file = line[len("[download] Destination:"):].strip()
+            self.pieces.append(self.file)
             return True
         m = re.match(r"\[(Merger|ExtractAudio|VideoConvertor|FixupM3u8)\]",
                      line)
@@ -799,6 +802,8 @@ class Progress:
                 i = line.find(marker)
                 if i >= 0:
                     self.file = line[i + len(marker):].rstrip('"').strip()
+                    if self.file not in self.pieces:
+                        self.pieces.append(self.file)
             return True
         m = re.match(r'\[download\] (.*) has already been downloaded', line)
         if m:
@@ -811,15 +816,69 @@ class Progress:
         return False
 
 
-class Whole:
-    """a whole playlist or channel tab to download: its address, the
-    folder of its own it goes in (None: the downloads folder), the file
-    where yt-dlp notes what it downloaded, to skip it next time (or None)"""
+# a piece of a video before its streams are joined: "TITLE [ID].f303.webm"
+_INTERMEDIATE = re.compile(r"\.f[\w-]+\.\w+$")
 
-    def __init__(self, url, subfolder=None, archive=None):
+
+def leftovers(pieces, finishing):
+    """what a download stopped in the middle of a video leaves of it, to
+    delete: nothing is kept for later (a download asked again starts from
+    nothing). @pieces: the files yt-dlp named for that video, the last the
+    joined or converted one when @finishing"""
+    out = []
+    for p in pieces:
+        base, ext = os.path.splitext(p)
+        out += [p + ".part", p + ".ytdl", base + ".temp" + ext]
+        folder = os.path.dirname(p) or "."
+        try:
+            name = os.path.basename(p) + ".part-Frag"
+            out += [os.path.join(folder, f) for f in os.listdir(folder)
+                    if f.startswith(name)]
+        except OSError:
+            pass
+    parts = pieces[:-1] if finishing else pieces
+    if finishing and any(os.path.exists(p) for p in parts):
+        # stopped while joining or converting: none of it is whole
+        out += pieces
+    else:
+        # a stream downloaded whole, not yet joined to the other
+        out += [p for p in parts if _INTERMEDIATE.search(p)]
+    return out
+
+
+def _stop_and_clean(proc, pieces, finishing):
+    """yt-dlp and what it started stopped at once, then what it left of
+    the video under way deleted (Windows lets go of the files a moment
+    after the programs end: tried for 5 s, in the background)"""
+    platform.kill_tree(proc)
+    pieces = list(pieces)
+
+    def clean_up():
+        try:
+            proc.wait(10)
+        except (OSError, subprocess.SubprocessError):
+            pass
+        left = [f for f in leftovers(pieces, finishing) if f]
+        for _ in range(50):
+            left = [f for f in left if os.path.exists(f)]
+            for f in left:
+                try:
+                    os.remove(f)
+                except OSError:
+                    pass
+            if not any(os.path.exists(f) for f in left):
+                return
+            time.sleep(0.1)
+    threading.Thread(target=clean_up, daemon=True).start()
+
+
+class Whole:
+    """a whole playlist or channel tab to download: its address, and the
+    folder of its own it goes in (None: the downloads folder)"""
+
+    def __init__(self, url, subfolder=None):
         self.url = url
         self.subfolder = subfolder
-        self.archive = archive
 
 
 def whole_url(it, tab=None):
@@ -862,13 +921,14 @@ def download_args(ytdlp, folder, items, quality, audio_format=None,
         a = [ytdlp, "--yes-playlist", "--ignore-errors", "-f",
              ytdl_format(quality), "-o",
              os.path.join(where, "%(title)s [%(id)s].%(ext)s")]
-        if whole.archive:
-            a += ["--download-archive", whole.archive]
     else:
         if items[0].f.get("private"):
             own = items[0].f.get("format")
         a = [ytdlp, "--no-playlist", "-f", own or ytdl_format(quality), "-o",
              os.path.join(folder, "%(title)s [%(id)s].%(ext)s")]
+    # nothing remembered from before: no half file taken up again, a file
+    # already there downloaded again
+    a += ["--no-continue", "--force-overwrites"]
     sort = None if own else ytdl_sort(quality, sound, codec)
     if sort:
         a += ["-S", sort]
@@ -961,12 +1021,11 @@ class Download:
         return self.status is None
 
     def cancel(self):
+        """stopped at once, what it left of the video under way deleted"""
         self.cancelled = True
         if self.status is None:
-            try:
-                self.proc.terminate()
-            except OSError:
-                pass
+            _stop_and_clean(self.proc, self.progress.pieces,
+                            self.progress.finishing)
 
     def wait(self, timeout=None):
         end = None if timeout is None else time.monotonic() + timeout
@@ -1044,10 +1103,6 @@ class Batch:
         a = download_args(self.path, self.where, [it], self.quality,
                           self.audio_format, True, self.sound, None,
                           self.sponsor, self.codec)
-        if self.whole.archive:
-            # what was downloaded before, skipped
-            i = a.index("--")
-            a[i:i] = ["--download-archive", self.whole.archive]
         return a
 
     def _start_next(self):
@@ -1061,6 +1116,7 @@ class Batch:
             p.done = p.total = p.speed = 0
             p.eta = -1
             p.finishing = False
+            p.pieces = []
             try:
                 args = self._args(it)
                 os.makedirs(self.where, exist_ok=True)
@@ -1122,12 +1178,11 @@ class Batch:
         return self.status is None
 
     def cancel(self):
+        """stopped at once, what it left of the video under way deleted"""
         self.cancelled = True
         if self.status is None and self.proc is not None:
-            try:
-                self.proc.terminate()
-            except OSError:
-                pass
+            _stop_and_clean(self.proc, self.progress.pieces,
+                            self.progress.finishing)
         if self._lines is None and self.status is None:
             self._end()
 

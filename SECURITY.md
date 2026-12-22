@@ -23,7 +23,8 @@ assumes everything coming from the network is hostile:
   from the network through.
 - **Arguments to other programs.** mpv, yt-dlp, Streamlink, ffmpeg,
   chafa, notify-send, systemctl, and on Windows PowerShell (for
-  notifications) and schtasks are started directly (a list of arguments,
+  notifications), schtasks and taskkill (to stop a download with the
+  programs it started) are started directly (a list of arguments,
   never through a shell).
   Video, channel and playlist identifiers are checked against their
   exact format before use, and the addresses given to mpv and yt-dlp are

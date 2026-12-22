@@ -285,6 +285,11 @@ class Setting:
 
 
 # in the order of `vts config`, with what they mean
+# settings that existed once, still found in old settings files: ignored
+# without a word (downloads_skip: downloads remember nothing since
+# 2026-12-22)
+RETIRED = frozenset({"downloads_skip"})
+
 SETTINGS = (
     Setting("language", check_language, "a language code: fr, en, en-GB, "
             "pt-BR, zh-Hant...", "from your system (LANG), else en",
@@ -429,11 +434,6 @@ SETTINGS = (
             "D downloads a whole playlist or channel: into a folder of its "
             "own, named after it, in the downloads folder. no: with the "
             "other downloads.", ["yes", "no"], "General"),
-    Setting("downloads_skip", check_bool, "yes or no", "yes",
-            "Note what D downloaded (in vts's data folder), so that "
-            "downloading the same playlist or channel again only gets the "
-            "videos it didn't, even if the files were moved since.",
-            ["yes", "no"], "General"),
     Setting("updates", check_bool, "yes or no", "yes",
             "Once a day, fetch the latest description of the sites' "
             "pages and APIs (so that vts keeps working when they change "
@@ -460,7 +460,7 @@ SETTINGS = (
             "Favourites leaves a channel out, as for its new videos.",
             None, "General"),
     Setting("new_replays", check_replay_sites,
-            "some of twitch, soop, with commas, or nothing", "soop",
+            "some of twitch, soop, with commas, or nothing", "twitch,soop",
             "vts check (and r on the site's Home) looks for the new past "
             "broadcasts of your favourites of these sites: printed, "
             "notified like new videos (n on Favourites leaves a channel "
@@ -596,13 +596,12 @@ class Config:
         self.notifier = "notify-send"
         self.downloads = ""
         self.downloads_folders = True
-        self.downloads_skip = True
         self.updates = True
         self.sites = ",".join(ALL_SITES)
         self.start_site = "youtube"
         self.live_sites = "youtube,twitch,soop"
         self.live_notify = ""
-        self.new_replays = "soop"
+        self.new_replays = "twitch,soop"
         self.twitch_quality = "best"
         self.twitch_vod_quality = "best"
         self.twitch_low_latency = False
@@ -703,6 +702,10 @@ class Config:
             # "a value" may be quoted, to keep its spaces visible
             if len(value) >= 2 and value[0] == '"' and value[-1] == '"':
                 value = value[1:-1]
+            if key in RETIRED:
+                # a setting vts no longer has: said nowhere, it changes
+                # nothing
+                continue
             try:
                 self.set(key, value)
             except KeyError:

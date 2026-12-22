@@ -238,7 +238,7 @@ Favourite SoundCloud and YouTube Music artists are checked too: their
 new tracks (YouTube Music: the songs of their newest releases), and the
 favourites of the sites of
 .B new_replays
-(SOOP by default): their new past broadcasts.
+(SOOP and Twitch by default): their new past broadcasts.
 Then say which favourites are live now, on the sites of the
 .B live_sites
 setting (not with
@@ -394,11 +394,12 @@ Move;
 PgUp, PgDn too.
 .TP
 .BR p " " P " " a
-Play, play from here on, the sound only.
+Play, play all from here, the sound only.
 .TP
 .B Q
-Play in a quality chosen from a menu; for the sound only, a second menu
-asks high, medium or low.
+Play in a quality chosen from a menu (a menu even when the site has only
+one, as SoundCloud); for the sound only, a second menu asks high, medium
+or low.
 .TP
 .B u
 Subtitles, chosen from those the video has; while a video plays, its
@@ -420,8 +421,8 @@ On a video page: comments, chapters, the whole description.
 .TP
 .B D
 On a playlist (yours too, and Watch later) or a channel: download all of
-it (the channel's tab, on every site), in a folder of its own, skipping
-what was downloaded before; live streams and radio stations left out.
+it (the channel's tab, on every site), in a folder of its own, all of it
+each time; live streams and radio stations left out.
 .TP
 .BR Space " " < " " > " " x
 While playing: pause, previous, next, stop.
@@ -437,17 +438,21 @@ While playing: go on in another quality, from where it is.
 .TP
 .BR \- ", Delete"
 Remove from a playlist, the history or the favourites; in Downloads,
-stop one or take it off the list (Enter plays the file).
+stop one under way (after asking) or take it off the list (Enter plays
+the file).
 .B C
 in the history clears it.
 .TP
 .B X
 Stop a download or a recording, from any screen (or click on it in the
-top bar): it asks first, or which one when there are several; a
-recording keeps what it recorded.
+top bar), shown with the keys at the bottom while one goes on: it asks
+first, or which one when there are several, then stops it at once; what
+a download left of the video it was on is deleted, a recording keeps
+what it recorded.
 .TP
 .B r
-Load again (on Home: look for new videos).
+Refresh: load the page again (on a Home, also look for new videos,
+tracks or past broadcasts, and who is live).
 .TP
 .B q
 Back, and quit from a section.
@@ -564,11 +569,13 @@ intro, outro, preview, music_offtopic, filler.
 A channel's tabs Tab goes through, with commas: videos, shorts, live,
 playlists, podcasts, posts.
 .TP
-.BR downloads_folders ", " downloads_skip " = " yes | no
+.BR downloads_folders " = " yes | no
 What
 .B D
-downloads goes into a folder of its own; what it downloaded is skipped
-the next time.
+downloads goes into a folder of its own. Downloads remember nothing: a
+download asked again starts from nothing and replaces the files already
+there; X stops one at once and deletes what it left of the video it was
+on.
 .TP
 .BR compact " = " yes | no
 Lists of videos one line each: the title, then its length and when, in
@@ -600,7 +607,7 @@ A notification when a favourite goes live on these sites (some of
 youtube, twitch, soop; nothing by default), with the timer of
 .BR "vts check" .
 .TP
-.BR new_replays " = " soop
+.BR new_replays " = " twitch,soop
 The sites whose favourites'
 new past broadcasts
 .B "vts check"

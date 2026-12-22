@@ -118,8 +118,8 @@ In the app, `?` shows the keys. The main ones:
 | `L`                 | Live now: your favourites live on YouTube, Twitch and SOOP |
 | `/`                 | search (recent searches, suggestions as you type, `F` for filters; Esc cancels); a link or an @handle opens what it names, a handle without its @ is found too |
 | Enter, Backspace    | open, back                                        |
-| `p` `P` `a`         | play, play from here on, sound only               |
-| `Q`                 | play in a quality you choose (144p to 4K, or the sound only: high, medium or low) |
+| `p` `P` `a`         | play, play all from here, sound only              |
+| `Q`                 | play in a quality you choose (144p to 4K, or the sound only: high, medium or low; always a menu, even when a site has one quality) |
 | `u`                 | choose the subtitles (also while it plays)        |
 | `d`                 | download the video in a quality, or the sound (high, medium or low quality); on a Twitch or SOOP live stream or a radio station, record it until you stop it |
 | `R`                 | a Twitch live stream from its start |
@@ -133,7 +133,8 @@ In the app, `?` shows the keys. The main ones:
 | `,` `.` `9` `0` `m` | while playing: back, forward 10 s, volume, mute   |
 | `T` `V`             | while playing: a chapter, go on in another quality |
 | `-`                 | remove from a list, the history, the favourites (`C` in the history clears it all) |
-| `X`                 | stop a download or a recording, from any screen (or click on it in the top bar) |
+| `X`                 | stop a download or a recording at once, from any screen (or click on it in the top bar); shown with the keys at the bottom while one goes on |
+| `r`                 | refresh (on a Home, also new videos, tracks, past broadcasts, who is live) |
 | `N` `i` `e`         | on Favourites (each site has its own): add a channel (@handle, name or link), import, export |
 | `q`                 | back, and quit from a section                     |
 
@@ -301,7 +302,6 @@ sends nothing anywhere: no account, no telemetry.
 | vts updating itself: the newer version to install when you quit (`vts-pending`), the one installed (`vts-commit`), what happened, said at the next start (`self-update.json`) | `%LOCALAPPDATA%\vts` |
 | Cache, safe to delete: thumbnails (`thumbs`), the latest rules (`rules.json`) and descriptions of Twitch, SOOP, SoundCloud, YouTube Music and the radio directories (`twitch.json`, `soop.json`, `soundcloud.json`, `ytmusic.json`, `radio.json`), Radio Garden's cities (`radio-places.json`), SoundCloud's key (`soundcloud-key`), YouTube's web client version (`client`), when updates last ran (`checked-*`), yt-dlp's version (`yt-dlp-version`), the app's log (`vts.log`), mpv's (`mpv.log`) and Streamlink's (`streamlink.log`) | `%LOCALAPPDATA%\vts\cache` |
 | Downloads, and recordings of live streams and radios | your Downloads folder, or the `downloads` setting |
-| What `D` downloaded, to skip it next time (`downloads_skip`) | `%LOCALAPPDATA%\vts\downloaded.txt` |
 | The program | `%USERPROFILE%\.local\bin\vts.exe`, and its Python environment in pipx's folder (`py -m pipx environment` says where), Streamlink (for Twitch's and SOOP's live streams) inside it |
 | Check of new videos, only after `vts check --install` | a task named `vts-check` in Task Scheduler |
 
@@ -322,7 +322,6 @@ Nothing else: no service, nothing at startup.
 | Cache, safe to delete (the same files as on Windows) | `~/.cache/vts` |
 | mpv's connection while a video plays, removed after | `$XDG_RUNTIME_DIR/vts` |
 | Downloads, and recordings of live streams and radios | `~/Downloads`, or the `downloads` setting |
-| What `D` downloaded, to skip it next time | `~/.local/share/vts/downloaded.txt` |
 | The program | `~/.local/bin/vts`, and its Python environment in pipx's folder (`pipx environment` says where), Streamlink inside it |
 | Check of new videos, only after `vts check --install` | `~/.config/systemd/user/vts-check.service` and `vts-check.timer` |
 

@@ -40,11 +40,13 @@ look at it) or `XX` (doesn't work), and what to do about it.
 Run `vts` alone. The screen has a top bar (the sites, where you are,
 what downloads), the list, a line of what plays while something does,
 and a line of keys at the bottom. `?` shows all the
-keys; `q` goes back, and quits from one of the four sections:
+keys, named the same on every site (`r` is always refresh: the page
+again, and on a Home what is new); `q` goes back, and quits from one of
+the four sections:
 
 - `1` **Home**: the videos you were watching and stopped in the middle
-  of, then the latest videos of your favourite channels. `r` looks for
-  new ones.
+  of, then the latest videos of your favourite channels. `r` (refresh)
+  looks for new ones.
 - `2` **Favourites**: your channels. `N` adds one by its @handle or link,
   `n` turns its notifications on or off, `S` whether its Shorts count,
   `g` puts it in a group, `i` imports a subscriptions file and `e`
@@ -67,7 +69,8 @@ keys; `q` goes back, and quits from one of the four sections:
 
 `L` (from anywhere) is **Live now**: who of your favourites is live,
 on YouTube, Twitch and SOOP together, a heading for each site. Enter or
-`p` plays a stream, `c` opens its channel, `r` asks again. The
+`p` plays a stream, `c` opens its channel, `r` (refresh) asks again.
+The
 `live_sites` setting says which sites it asks (YouTube is the slowest:
 one question for each favourite channel).
 
@@ -83,9 +86,12 @@ setting leaves out of the bar (and of `b`) those you don't use.
 
 **Twitch** is for its live streams. Its Home is your Twitch favourites:
 those live now first (with their title, game, viewers on the right and
-how long they have been on), the others below, greyed, with when they
-were last live; it asks again each time you
-come back to it, and with `r`. `/` finds a channel by its name (or opens
+how long they have been on), then the past broadcasts you stopped in
+the middle ("Continue watching") and the new past broadcasts of your
+favourites ("New past broadcasts", those not watched to the end, as on
+SOOP: see the `new_replays` setting), then the others, greyed, with
+when they were last live; it asks again each time you come back to it,
+and with `r`. `/` finds a channel by its name (or opens
 a link to it, `https://www.twitch.tv/...`, typed on any site); Enter
 shows a channel, `f` keeps it, `-` (or `f` again) lets it go.
 
@@ -115,7 +121,7 @@ languages. SOOP's categories work the same way (`/ 스타`, kept in
 (다시보기) of each channel: its Home is your SOOP favourites, those live
 first, then the past broadcasts you stopped in the middle ("Continue
 watching"), then the new past broadcasts of your favourites (those not
-watched to the end; `r` looks again, and `vts check` too: see the
+watched to the end; `r` (refresh) looks again, and `vts check` too: see the
 `new_replays` setting), then the others. `/` finds a channel by its name or its id
 (`momo130`), or opens a SOOP link; it also finds SOOP's videos with these
 words in their title. A channel's page has its live stream if it is on,
@@ -133,7 +139,8 @@ subscribers only (they say so).
 **SoundCloud** (the fourth site, in orange: `b` or Alt+4) has no live
 streams, so its Home is like YouTube's: the tracks you stopped in the
 middle ("Continue listening"), then the newest tracks of your favourite
-artists, newest first (`r` looks for new ones). `/` finds artists,
+artists, newest first (`r`, refresh, looks for new ones). `/` finds
+artists,
 tracks, and playlists and albums, by their name, or opens a SoundCloud
 link. An artist's page has tabs (`soundcloud.tabs`): its tracks, the most
 played ones (Popular), albums, playlists, reposts and likes; Enter on a
@@ -152,7 +159,7 @@ as the 30 s preview SoundCloud gives without an account.
 **YouTube Music** (the fifth site: `b` or Alt+5) works like SoundCloud.
 Its Home is what you stopped in the middle, then the songs of your
 favourite artists' newest releases (their latest albums and singles; `r`
-looks again). `/` finds artists, songs, albums and singles, and
+(refresh) looks again). `/` finds artists, songs, albums and singles, and
 playlists, or opens a music.youtube.com link. An artist's page has tabs
 (`ytmusic.tabs`): its songs, albums, singles and EPs, music videos and
 playlists; scrolling down a tab brings all of them where YouTube Music
@@ -298,10 +305,10 @@ Shorts or Live tab (on its Playlists or Podcasts tab, the one chosen),
 in the quality you pick from the menu: one job that goes through them,
 the top bar showing which video of how many. Each goes into a folder of
 its own named after it (`downloads_folders = no` puts them with the
-others), and vts notes what it downloaded so that the next `D` on the
-same playlist only gets the new videos (`downloads_skip = no` to get
-them all again). Videos that can't be had (private ones) are skipped
-and counted in the message at the end.
+others). Videos that can't be had (private ones) are skipped and
+counted in the message at the end. vts remembers nothing of a download:
+`D` on the same playlist again downloads all of it again, replacing the
+files already there.
 
 `D` works the same way on **your own playlists** and Watch later (in
 the Library, `3`): all their videos, whatever their site, one after the
@@ -342,12 +349,17 @@ Downloads go into your Downloads folder (or the one set with
 `downloads = ~/Videos/YouTube` in the settings) and go on in the
 background:
 the top bar shows how far the first one is (with how many more), and a
-message says when it is done, or why it failed. `X`, from any screen
-(or a click on the top bar's download), stops one: it asks first, or
-which one when there are several ("All of them" too); a recording keeps
-what it recorded, in its file. Quitting while one goes on asks first,
+message says when it is done, or why it failed. While one goes on, the
+keys at the bottom show `X stop download`: `X`, from any screen (or a
+click on the top bar's download), stops one: it asks first, or which
+one when there are several ("All of them" too), then stops it at once,
+yt-dlp and ffmpeg with it. What it left of the video it was on is
+deleted, and nothing is remembered: downloading it again starts from
+nothing, and a file already there is downloaded again over it. Videos
+of a playlist finished before you stopped stay in the folder. A
+recording keeps what it recorded, in its file. Quitting while one goes on asks first,
 since it would stop it. **Downloads**, in the Library,
-lists those under way (`-` stops one) and those done: Enter plays the
+lists those under way (`-` stops one, after asking) and those done: Enter plays the
 file, `o` says where it is, `-` takes it off the list (the file stays).
 MP3, M4A, Opus and FLAC need ffmpeg (`sudo apt install ffmpeg`), as
 does joining the picture and the sound of the higher qualities. Where you stop goes into the
@@ -424,9 +436,9 @@ Your favourite SoundCloud and YouTube Music artists are checked the same
 way: each new track (on YouTube Music, a song of one of the artist's two
 newest releases) is printed and notified like a new video (a track not
 seen before; the first check notes what is there). So are the new past
-broadcasts of your SOOP favourites (`new_replays = soop`, the default;
-`twitch,soop` for Twitch's too, nothing for none), one question to SOOP
-for each favourite.
+broadcasts of your SOOP and Twitch favourites (`new_replays =
+twitch,soop`, the default; `soop` for SOOP's only, nothing for none),
+one question to the site for each favourite.
 
 Run by hand, `vts check` then says which of your favourites are live
 now, on YouTube, Twitch and SOOP (a YouTube channel live on many streams
@@ -525,12 +537,11 @@ updates = yes
 | `sponsorblock_categories` | some of sponsor, selfpromo, interaction, intro, outro, preview, music_offtopic, filler | sponsor,selfpromo,interaction |
 | `channel_tabs` | a channel's tabs to show, with commas | videos,shorts,live,playlists,podcasts,posts |
 | `downloads_folders` | yes, no: `D` puts a playlist in a folder of its own | yes |
-| `downloads_skip` | yes, no: `D` skips what it downloaded before | yes |
 | `updates` | yes, no | yes |
 | `live_sites` | some of youtube, twitch, soop: the sites `L` and `vts check` ask who is live | youtube,twitch,soop |
 | `live_notify` | some of youtube, twitch, soop, or nothing: a notification when a favourite goes live | nothing |
 | `category_streams` | 0 to 10: the most watched streams of each kept category on Twitch's and SOOP's Home | 3 |
-| `new_replays` | some of twitch, soop, or nothing: `vts check` looks for the favourites' new past broadcasts | soop |
+| `new_replays` | some of twitch, soop, or nothing: `vts check` looks for the favourites' new past broadcasts | twitch,soop |
 | `sites` | the sites in the top bar, that `b` goes through | youtube,twitch,soop,soundcloud,ytmusic,radio |
 | `start_site` | youtube, twitch, soop, soundcloud, ytmusic, radio, last (the one you quit on) | youtube |
 | `twitch.quality` | best, 1080, 720, 480, 360, 160, audio: live streams (from their start too, `R`) | best |

@@ -587,11 +587,14 @@ def test_download_whole():
         with pytest.raises(ValueError):
             player.whole_url(*bad)
     a = player.download_args("yt-dlp", "/dl", [], 720, whole=player.Whole(
-        url, "Existential", "/data/downloaded.txt"))
+        url, "Existential"))
     assert "--no-playlist" not in a and "--yes-playlist" in a
     assert a[a.index("-o") + 1] == os.path.join(
         "/dl", "Existential", "%(title)s [%(id)s].%(ext)s")
-    assert a[a.index("--download-archive") + 1] == "/data/downloaded.txt"
+    # nothing remembered: no list of what was downloaded, no half file
+    # taken up again, a file there downloaded again
+    assert "--download-archive" not in a
+    assert "--no-continue" in a and "--force-overwrites" in a
     assert a[-2:] == ["--", url]
     a = player.download_args("yt-dlp", "/dl", [], 720,
                              whole=player.Whole(url))

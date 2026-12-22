@@ -647,6 +647,7 @@ def test_play(vts, work):
             "--no-playlist", "-f",
             "bestvideo[height<=?720]+bestaudio/best[height<=?720]/best",
             "-o", "/tmp/x y/%(title)s [%(id)s].%(ext)s",
+            "--no-continue", "--force-overwrites",
             "-S", "res,proto,vcodec:vp9", "--",
             "https://www.youtube.com/watch?v=dQw4w9WgXcQ"],
             f"download: {argv!r} {err!r}")
@@ -659,9 +660,10 @@ def test_play(vts, work):
                              "--audio-format", "mp3", "mfv0V1SxbNA",
                              env=env)
         argv = mpv_log()[0]["argv"]
-        check(code == 0 and argv[:9] == [
+        check(code == 0 and argv[:11] == [
             "--no-playlist", "-f", "bestaudio/best", "-o",
-            "./%(title)s [%(id)s].%(ext)s", "--extract-audio",
+            "./%(title)s [%(id)s].%(ext)s", "--no-continue",
+            "--force-overwrites", "--extract-audio",
             "--audio-format", "mp3", "--audio-quality"],
             f"download --audio-format: {argv!r}")
         # the sound quality: what is taken from YouTube, the MP3's bitrate

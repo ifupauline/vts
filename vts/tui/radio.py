@@ -47,8 +47,8 @@ def draw_now(app, y):
 class RadioHome(Screen):
     """what plays, where to look, the favourite stations, those played
     lately"""
-    hints = ("Enter play  Q quality  d record  f favourite  - forget  "
-             "/ find  r again  ? help")
+    hints = ("Enter play  Q quality  d record  f favourite  - remove  "
+             "/ search  r refresh  ? help")
 
     def __init__(self):
         super().__init__("Home")
@@ -112,7 +112,7 @@ class RadioList(Screen):
     function giving [(label or None, items)]), and @more (offset -> Page)
     for the next stations"""
     hints = ("Enter open/play  Q quality  d record  f favourite  "
-             "/ find  ? help")
+             "/ search  ? help")
 
     def __init__(self, title, load, more=None, intro=None):
         super().__init__(title)
@@ -165,7 +165,7 @@ class RadioList(Screen):
 
 class GenreList(RadioList):
     """Radio Browser's genres, A to Z; o: the biggest first, and back"""
-    hints = "Enter open  o A to Z / biggest first  / find  ? help"
+    hints = "Enter open  o A to Z / biggest first  / search  ? help"
     by_size = False
 
     def __init__(self, r):

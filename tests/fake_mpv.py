@@ -16,7 +16,9 @@ notify-send, systemctl), it only writes its command line to the log.
 
 With --progress-template (a download from the app), it tells its
 progress like yt-dlp, in FAKE_DL_STEPS steps of 0.4 s (4), or fails when
-the file FAKE_DL_FAIL_FILE exists. With --update alone, it says it
+the file FAKE_DL_FAIL_FILE exists; with FAKE_DL_HELPER it leaves half
+files in the folder and starts a helper program, its number written
+there. With --update alone, it says it
 updated itself (as yt-dlp does); with
 -J, it describes a video with subtitles (none with FAKE_NO_SUBS=1).
 """
@@ -78,7 +80,22 @@ def main():
             print("ERROR: \r[youtube] dQw4w9WgXcQ: Video unavailable",
                   file=sys.stderr, flush=True)
             return 1
-        print("[download] Destination: x.webm", flush=True)
+        dest = "x.webm"
+        helper = os.environ.get("FAKE_DL_HELPER")
+        if helper:
+            # as a real one: a half file in the folder asked, and a helper
+            # program (ffmpeg) whose number goes into FAKE_DL_HELPER
+            folder = os.path.dirname(args[args.index("-o") + 1])
+            dest = os.path.join(folder, "x [dQw4w9WgXcQ].f303.webm")
+            for f in (dest + ".part", dest + ".part-Frag3", dest + ".ytdl"):
+                with open(f, "wb") as fh:
+                    fh.write(b"half")
+            import subprocess
+            child = subprocess.Popen([sys.executable, "-c",
+                                      "import time; time.sleep(120)"])
+            with open(helper, "w") as fh:
+                fh.write(str(child.pid))
+        print(f"[download] Destination: {dest}", flush=True)
         for i in range(steps + 1):
             print(f"vts-progress {i * 250000} NA {steps * 250000} "
                   f"1250000.5 {steps - i}", flush=True)
